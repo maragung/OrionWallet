@@ -322,7 +322,6 @@ const en: Translations = {
   'toast.sendFail': 'Send failed',
 };
 
-
 const zh: Translations = {
   'common.save': '保存',
   'common.cancel': '取消',
@@ -378,14 +377,16 @@ const zh: Translations = {
   'tokens.removeTitle': '移除代币',
   'tokens.removeConfirm': '停止跟踪 {symbol}？这仅影响此钱包视图——您的链上余额不变。',
   'tokens.scan': '重新扫描',
-  'tokens.autoExplainer': '代币会被自动发现：您收到的代币不会在交易历史中留下任何痕迹，因此此钱包会读取活动网络上的每个代币合约，并保留您的地址所持有的那些。已知余额会在每次打开此面板时重新读取。',
+  'tokens.autoExplainer':
+    '代币会被自动发现：您收到的代币不会在交易历史中留下任何痕迹，因此此钱包会读取活动网络上的每个代币合约，并保留您的地址所持有的那些。已知余额会在每次打开此面板时重新读取。',
   'tokens.discovering': '正在查找您的代币…',
   'tokens.scanFound': '找到 {n} 个',
   'tokens.scanDone': '扫描完成——{n} 个代币',
   'tokens.scanCancelled': '扫描已取消',
   'tokens.deployed': '由您部署',
   'tokens.onNetwork': '在 {network} 上',
-  'tokens.partial': '上次扫描无法读取 {n} 个合约，因此可能仍有代币缺失。此操作会自动重试，或者您现在重新扫描。',
+  'tokens.partial':
+    '上次扫描无法读取 {n} 个合约，因此可能仍有代币缺失。此操作会自动重试，或者您现在重新扫描。',
   'tokens.searchingTitle': '正在查找您的代币',
   'tokens.searchingDesc': '正在检查 {network} 上的每个代币合约。找到的代币会显示在此处。',
   'tokens.emptyTitle': '暂无代币',
@@ -395,7 +396,8 @@ const zh: Translations = {
   'tokens.incomplete': '元数据不完整',
   'tokens.unscaledHint': '此合约未发布 decimals 值，因此余额以原始基础单位显示，其真实精度未知。',
   'tokens.rawUnits': '原始',
-  'tokens.spoofWarning': '任何人都可以使用任意名称或符号部署代币。在信任或转账代币之前，请务必核实合约地址。',
+  'tokens.spoofWarning':
+    '任何人都可以使用任意名称或符号部署代币。在信任或转账代币之前，请务必核实合约地址。',
   'tokenTx.title': '发送',
   'tokenTx.send': '发送',
   'tokenTx.recipient': '收款方',
@@ -544,7 +546,8 @@ const zh: Translations = {
   'settings.networkAdded': '已添加网络',
   'settings.networkRemoved': '已移除网络',
   'settings.exportKey': '导出私钥',
-  'settings.exportDesc': '将 64 字节的 Ed25519 私钥（seed||pub）以 base64 形式导出。任何持有此密钥的人都能控制您的钱包——请极其谨慎地保管。',
+  'settings.exportDesc':
+    '将 64 字节的 Ed25519 私钥（seed||pub）以 base64 形式导出。任何持有此密钥的人都能控制您的钱包——请极其谨慎地保管。',
   'settings.exportBtn': '导出私钥',
   'settings.pvac': 'PVAC（FHE）模块——自动加载',
   'settings.pvacDesc': 'PVAC WASM 模块提供加密余额操作（FHE）与零知识证明。钱包解锁时会自动加载。',
@@ -586,7 +589,6 @@ const zh: Translations = {
   'toast.sendFail': '发送失败',
 };
 
-
 const hi: Translations = {
   'common.save': 'सहेजें',
   'common.cancel': 'रद्द करें',
@@ -619,11 +621,13 @@ const hi: Translations = {
   'nav.settings': 'सेटिंग्स',
   'nav.docs': 'दस्तावेज़',
   'docs.title': 'दस्तावेज़ीकरण',
-  'docs.sub': 'उपयोगकर्ता गाइड, डेवलपर संदर्भ और सुरक्षा टिप्पणियाँ, इसी बिल्ड से प्रदान की जाती हैं।',
+  'docs.sub':
+    'उपयोगकर्ता गाइड, डेवलपर संदर्भ और सुरक्षा टिप्पणियाँ, इसी बिल्ड से प्रदान की जाती हैं।',
   'docs.tabGuide': 'उपयोगकर्ता गाइड',
   'docs.tabDeveloper': 'डेवलपर',
   'docs.tabSecurity': 'सुरक्षा',
-  'docs.untranslated': 'यह दस्तावेज़ अभी आपकी भाषा में अनुवादित नहीं हुआ है — अंग्रेज़ी मूल प्रदर्शित है।',
+  'docs.untranslated':
+    'यह दस्तावेज़ अभी आपकी भाषा में अनुवादित नहीं हुआ है — अंग्रेज़ी मूल प्रदर्शित है।',
   'nav.wallet': 'वॉलेट',
   'nav.privacy': 'गोपनीयता',
   'nav.contracts': 'कॉन्ट्रैक्ट',
@@ -632,7 +636,8 @@ const hi: Translations = {
   'nav.more': 'और',
   'nav.receive': 'प्राप्त करें',
   'tokens.title': 'टोकन',
-  'tokens.tooltip': 'OCS01 टोकन स्मार्ट कॉन्ट्रैक्ट हैं। शेष राशि सीधे कॉन्ट्रैक्ट स्टोरेज से पढ़ी जाती है।',
+  'tokens.tooltip':
+    'OCS01 टोकन स्मार्ट कॉन्ट्रैक्ट हैं। शेष राशि सीधे कॉन्ट्रैक्ट स्टोरेज से पढ़ी जाती है।',
   'tokens.holdings': 'आपके टोकन',
   'tokens.addLabel': 'कॉन्ट्रैक्ट पते से टोकन जोड़ें',
   'tokens.add': 'जोड़ें',
@@ -640,26 +645,33 @@ const hi: Translations = {
   'tokens.invalidAddress': 'अमान्य कॉन्ट्रैक्ट पता',
   'tokens.remove': 'हटाएं',
   'tokens.removeTitle': 'टोकन हटाएं',
-  'tokens.removeConfirm': '{symbol} को ट्रैक करना बंद करें? यह केवल इस वॉलेट दृश्य को प्रभावित करता है — आपका ऑन-चेन शेष अपरिवर्तित रहता है।',
+  'tokens.removeConfirm':
+    '{symbol} को ट्रैक करना बंद करें? यह केवल इस वॉलेट दृश्य को प्रभावित करता है — आपका ऑन-चेन शेष अपरिवर्तित रहता है।',
   'tokens.scan': 'फिर से स्कैन करें',
-  'tokens.autoExplainer': 'टोकन स्वचालित रूप से खोजे जाते हैं: आपको प्राप्त कोई टोकन आपके लेन-देन इतिहास में कोई निशान नहीं छोड़ता, इसलिए यह वॉलेट सक्रिय नेटवर्क पर हर टोकन कॉन्ट्रैक्ट को पढ़ता है और उन्हें रखता है जो आपके पते के पास हैं। ज्ञात शेष राशि हर बार जब आप यह पैनल खोलते हैं फिर से पढ़ी जाती है।',
+  'tokens.autoExplainer':
+    'टोकन स्वचालित रूप से खोजे जाते हैं: आपको प्राप्त कोई टोकन आपके लेन-देन इतिहास में कोई निशान नहीं छोड़ता, इसलिए यह वॉलेट सक्रिय नेटवर्क पर हर टोकन कॉन्ट्रैक्ट को पढ़ता है और उन्हें रखता है जो आपके पते के पास हैं। ज्ञात शेष राशि हर बार जब आप यह पैनल खोलते हैं फिर से पढ़ी जाती है।',
   'tokens.discovering': 'आपके टोकन खोजे जा रहे हैं…',
   'tokens.scanFound': '{n} मिले',
   'tokens.scanDone': 'स्कैन पूर्ण — {n} टोकन',
   'tokens.scanCancelled': 'स्कैन रद्द किया गया',
   'tokens.deployed': 'आपके द्वारा डिप्लॉय किया गया',
   'tokens.onNetwork': '{network} पर',
-  'tokens.partial': 'पिछले स्कैन में {n} कॉन्ट्रैक्ट नहीं पढ़े जा सके, इसलिए कोई टोकन अभी भी गायब हो सकता है। यह अपने आप पुनः प्रयास करता है, या अभी फिर से स्कैन करें।',
+  'tokens.partial':
+    'पिछले स्कैन में {n} कॉन्ट्रैक्ट नहीं पढ़े जा सके, इसलिए कोई टोकन अभी भी गायब हो सकता है। यह अपने आप पुनः प्रयास करता है, या अभी फिर से स्कैन करें।',
   'tokens.searchingTitle': 'आपके टोकन खोजे जा रहे हैं',
-  'tokens.searchingDesc': '{network} पर हर टोकन कॉन्ट्रैक्ट की जाँच हो रही है। मिलते ही टोकन यहाँ दिखाई देते हैं।',
+  'tokens.searchingDesc':
+    '{network} पर हर टोकन कॉन्ट्रैक्ट की जाँच हो रही है। मिलते ही टोकन यहाँ दिखाई देते हैं।',
   'tokens.emptyTitle': 'अभी तक कोई टोकन नहीं',
-  'tokens.emptyDesc': 'इस पते के पास {network} पर कोई टोकन शेष नहीं है। यदि आप किसी कॉन्ट्रैक्ट पते को जानते हैं, तो आप इसे हाथ से जोड़ सकते हैं।',
+  'tokens.emptyDesc':
+    'इस पते के पास {network} पर कोई टोकन शेष नहीं है। यदि आप किसी कॉन्ट्रैक्ट पते को जानते हैं, तो आप इसे हाथ से जोड़ सकते हैं।',
   'tokens.unknownSymbol': 'अज्ञात',
   'tokens.manual': 'मैन्युअल रूप से जोड़ा गया',
   'tokens.incomplete': 'अधूरा मेटाडेटा',
-  'tokens.unscaledHint': 'यह कॉन्ट्रैक्ट दशमलव मान प्रकाशित नहीं करता है, इसलिए शेष राशि कच्ची आधार इकाइयों में दिखाई जाती है और इसका वास्तविक पैमाना अज्ञात है।',
+  'tokens.unscaledHint':
+    'यह कॉन्ट्रैक्ट दशमलव मान प्रकाशित नहीं करता है, इसलिए शेष राशि कच्ची आधार इकाइयों में दिखाई जाती है और इसका वास्तविक पैमाना अज्ञात है।',
   'tokens.rawUnits': 'कच्चा',
-  'tokens.spoofWarning': 'कोई भी किसी भी नाम या प्रतीक का उपयोग करके टोकन डिप्लॉय कर सकता है। किसी टोकन पर भरोसा करने या स्थानांतरित करने से पहले हमेशा कॉन्ट्रैक्ट पते को सत्यापित करें।',
+  'tokens.spoofWarning':
+    'कोई भी किसी भी नाम या प्रतीक का उपयोग करके टोकन डिप्लॉय कर सकता है। किसी टोकन पर भरोसा करने या स्थानांतरित करने से पहले हमेशा कॉन्ट्रैक्ट पते को सत्यापित करें।',
   'tokenTx.title': 'भेजें',
   'tokenTx.send': 'भेजें',
   'tokenTx.recipient': 'प्राप्तकर्ता',
@@ -676,11 +688,14 @@ const hi: Translations = {
   'tokenTx.selfTransfer': 'यह टोकन कॉन्ट्रैक्ट आपके अपने पते पर स्थानांतरण अस्वीकार करता है',
   'tokenTx.tooPrecise': 'यह टोकन अधिकतम {n} दशमलव स्थानों का समर्थन करता है',
   'tokenTx.tooLarge': 'राशि इस टोकन के लिए बहुत अधिक है',
-  'tokenTx.unknownDecimals': 'यह कॉन्ट्रैक्ट दशमलव मान प्रकाशित नहीं करता है, इसलिए राशि को सुरक्षित रूप से स्केल नहीं किया जा सकता। भेजना अक्षम है।',
-  'tokenTx.irreversible': 'टोकन स्थानांतरण को वापस नहीं किया जा सकता। प्राप्तकर्ता और कच्ची राशि की सावधानीपूर्वक जाँच करें।',
+  'tokenTx.unknownDecimals':
+    'यह कॉन्ट्रैक्ट दशमलव मान प्रकाशित नहीं करता है, इसलिए राशि को सुरक्षित रूप से स्केल नहीं किया जा सकता। भेजना अक्षम है।',
+  'tokenTx.irreversible':
+    'टोकन स्थानांतरण को वापस नहीं किया जा सकता। प्राप्तकर्ता और कच्ची राशि की सावधानीपूर्वक जाँच करें।',
   'connect.disconnect': 'डिस्कनेक्ट करें',
   'connect.disconnectTitle': 'dApp से डिस्कनेक्ट करें?',
-  'connect.disconnectMessage': 'इससे वर्तमान सत्र समाप्त हो जाता है। अगली बार आपको फिर से कनेक्ट करना होगा और फिर से अनुमोदन देना होगा।',
+  'connect.disconnectMessage':
+    'इससे वर्तमान सत्र समाप्त हो जाता है। अगली बार आपको फिर से कनेक्ट करना होगा और फिर से अनुमोदन देना होगा।',
   'connect.disconnected': 'dApp से डिस्कनेक्ट हो गया',
   'connect.locked': 'वॉलेट लॉक है। कृपया अनलॉक करें और पुनः प्रयास करें।',
   'network.label': 'नेटवर्क',
@@ -698,7 +713,8 @@ const hi: Translations = {
   'network.invalidUrl': 'एक मान्य http(s) URL दर्ज करें',
   'network.invalidName': 'नेटवर्क नाम दर्ज करें',
   'network.duplicate': 'उस ID वाला नेटवर्क पहले से मौजूद है',
-  'network.relayerHint': 'रिलेयर केवल इंटरैक्टिव सर्कल गणना के लिए उपयोग किया जाता है। स्थैतिक ब्राउज़िंग इसके बिना काम करती है।',
+  'network.relayerHint':
+    'रिलेयर केवल इंटरैक्टिव सर्कल गणना के लिए उपयोग किया जाता है। स्थैतिक ब्राउज़िंग इसके बिना काम करती है।',
   'browser.open': 'खोलें',
   'browser.back': 'पीछे',
   'browser.forward': 'आगे',
@@ -708,7 +724,8 @@ const hi: Translations = {
   'browser.noBookmarks': 'अभी तक कोई बुकमार्क नहीं',
   'browser.sealed': 'सीलबंद',
   'browser.public': 'सार्वजनिक',
-  'browser.passphrasePrompt': 'यह सर्कल सीलबंद है। डिक्रिप्ट करने और देखने के लिए इसका पासफ्रेज़ दर्ज करें।',
+  'browser.passphrasePrompt':
+    'यह सर्कल सीलबंद है। डिक्रिप्ट करने और देखने के लिए इसका पासफ्रेज़ दर्ज करें।',
   'browser.passphrase': 'पासफ्रेज़',
   'browser.unlock': 'अनलॉक करें',
   'browser.error': 'लोड करने में विफल',
@@ -738,7 +755,8 @@ const hi: Translations = {
   'create.pin': 'पिन',
   'create.confirmPin': 'पिन की पुष्टि करें',
   'create.mnemonic': 'मेमोनिक (12/15/18/21/24 शब्द)',
-  'create.accept': 'मैं समझता/समझती हूँ कि मेमोनिक केवल एक बार दिखाया जाएगा और इसे सुरक्षित रूप से बैकअप करना मेरी ज़िम्मेदारी है।',
+  'create.accept':
+    'मैं समझता/समझती हूँ कि मेमोनिक केवल एक बार दिखाया जाएगा और इसे सुरक्षित रूप से बैकअप करना मेरी ज़िम्मेदारी है।',
   'create.button': 'वॉलेट बनाएं',
   'create.importButton': 'वॉलेट आयात करें',
   'create.back': 'अनलॉक पर वापस जाएं',
@@ -771,7 +789,8 @@ const hi: Translations = {
   'send.message': 'संदेश (वैकल्पिक)',
   'send.pin': 'पिन',
   'send.button': 'हस्ताक्षर और भेजें',
-  'send.invalidAddr': 'पता 47 वर्णों का होना चाहिए, oct से शुरू होना चाहिए, और मान्य base58 का उपयोग करना चाहिए।',
+  'send.invalidAddr':
+    'पता 47 वर्णों का होना चाहिए, oct से शुरू होना चाहिए, और मान्य base58 का उपयोग करना चाहिए।',
   'send.validAddr': 'मान्य Octra पता',
   'send.submitted': 'लेन-देन सबमिट हो गया',
   'send.copyHash': 'हैश कॉपी करें',
@@ -797,10 +816,12 @@ const hi: Translations = {
   'settings.viewExplorer': 'एक्सप्लोरर पर वॉलेट देखें',
   'settings.viewOnExplorer': 'एक्सप्लोरर पर वॉलेट देखें',
   'settings.relayerUrl': 'रिलेयर URL',
-  'settings.relayerHint': 'oct:// गणना के लिए सर्कल रिलेयर। वैकल्पिक — स्थैतिक ब्राउज़िंग इसके बिना काम करती है।',
+  'settings.relayerHint':
+    'oct:// गणना के लिए सर्कल रिलेयर। वैकल्पिक — स्थैतिक ब्राउज़िंग इसके बिना काम करती है।',
   'settings.invalidUrl': 'अमान्य URL',
   'settings.saveUrls': 'कस्टम URL सहेजें',
-  'settings.networkApplyNote': 'नेटवर्क चयन तुरंत लागू होता है। केवल मैन्युअल URL संपादन को सहेजने की आवश्यकता होती है।',
+  'settings.networkApplyNote':
+    'नेटवर्क चयन तुरंत लागू होता है। केवल मैन्युअल URL संपादन को सहेजने की आवश्यकता होती है।',
   'settings.customNetworks': 'कस्टम नेटवर्क',
   'settings.networkName': 'नेटवर्क नाम',
   'settings.networkNameRequired': 'नेटवर्क नाम आवश्यक है',
@@ -808,10 +829,12 @@ const hi: Translations = {
   'settings.networkAdded': 'नेटवर्क जोड़ा गया',
   'settings.networkRemoved': 'नेटवर्क हटाया गया',
   'settings.exportKey': 'निजी कुंजी निर्यात करें',
-  'settings.exportDesc': '64-बाइट Ed25519 गुप्त कुंजी (seed||pub) को base64 के रूप में निर्यात करता है। इस कुंजी वाला कोई भी व्यक्ति आपके वॉलेट को नियंत्रित कर सकता है — अत्यधिक सावधानी से संभालें।',
+  'settings.exportDesc':
+    '64-बाइट Ed25519 गुप्त कुंजी (seed||pub) को base64 के रूप में निर्यात करता है। इस कुंजी वाला कोई भी व्यक्ति आपके वॉलेट को नियंत्रित कर सकता है — अत्यधिक सावधानी से संभालें।',
   'settings.exportBtn': 'निजी कुंजी निर्यात करें',
   'settings.pvac': 'PVAC (FHE) मॉड्यूल — ऑटो-लोड',
-  'settings.pvacDesc': 'PVAC WASM मॉड्यूल एन्क्रिप्टेड शेष संचालन (FHE) और शून्य-ज्ञान प्रमाण प्रदान करता है। वॉलेट अनलॉक होने पर यह स्वचालित रूप से लोड होता है।',
+  'settings.pvacDesc':
+    'PVAC WASM मॉड्यूल एन्क्रिप्टेड शेष संचालन (FHE) और शून्य-ज्ञान प्रमाण प्रदान करता है। वॉलेट अनलॉक होने पर यह स्वचालित रूप से लोड होता है।',
   'settings.pvacReload': 'PVAC पुनः लोड करें',
   'settings.pvacHow': 'ऑटो-लोड कैसे काम करता है:',
   'settings.language': 'भाषा',
@@ -844,12 +867,12 @@ const hi: Translations = {
   'toast.themeSwitch': 'थीम:',
   'toast.pvacReady': 'PVAC WASM लोड हो गया — FHE संचालन उपलब्ध हैं',
   'toast.pvacFailed': 'PVAC लोड विफल',
-  'toast.pvacUnavailable': 'PVAC FHE मॉड्यूल लोड नहीं हुआ — मानक वॉलेट सुविधाएँ सामान्य रूप से काम करती हैं।',
+  'toast.pvacUnavailable':
+    'PVAC FHE मॉड्यूल लोड नहीं हुआ — मानक वॉलेट सुविधाएँ सामान्य रूप से काम करती हैं।',
   'toast.noWallet': 'कोई वॉलेट लोड नहीं हुआ — PVAC आरंभ नहीं किया जा सकता',
   'toast.sendSuccess': 'लेन-देन सफलतापूर्वक सबमिट हो गया',
   'toast.sendFail': 'भेजना विफल रहा',
 };
-
 
 const es: Translations = {
   'common.save': 'Guardar',
@@ -883,11 +906,13 @@ const es: Translations = {
   'nav.settings': 'Ajustes',
   'nav.docs': 'Documentación',
   'docs.title': 'Documentación',
-  'docs.sub': 'La guía, la referencia para desarrolladores y las notas de seguridad, servidas desde esta compilación.',
+  'docs.sub':
+    'La guía, la referencia para desarrolladores y las notas de seguridad, servidas desde esta compilación.',
   'docs.tabGuide': 'Guía del usuario',
   'docs.tabDeveloper': 'Desarrollador',
   'docs.tabSecurity': 'Seguridad',
-  'docs.untranslated': 'Este documento aún no se ha traducido a tu idioma; se muestra el original en inglés.',
+  'docs.untranslated':
+    'Este documento aún no se ha traducido a tu idioma; se muestra el original en inglés.',
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Privacidad',
   'nav.contracts': 'Contratos',
@@ -896,7 +921,8 @@ const es: Translations = {
   'nav.more': 'Más',
   'nav.receive': 'Recibir',
   'tokens.title': 'Tokens',
-  'tokens.tooltip': 'Los tokens OCS01 son contratos inteligentes. Los saldos se leen directamente del almacenamiento del contrato.',
+  'tokens.tooltip':
+    'Los tokens OCS01 son contratos inteligentes. Los saldos se leen directamente del almacenamiento del contrato.',
   'tokens.holdings': 'Tus tokens',
   'tokens.addLabel': 'Agregar token por dirección de contrato',
   'tokens.add': 'Agregar',
@@ -904,26 +930,33 @@ const es: Translations = {
   'tokens.invalidAddress': 'Dirección de contrato no válida',
   'tokens.remove': 'Quitar',
   'tokens.removeTitle': 'Quitar token',
-  'tokens.removeConfirm': '¿Dejar de rastrear {symbol}? Esto solo afecta esta vista de la wallet; tu saldo en la cadena no cambia.',
+  'tokens.removeConfirm':
+    '¿Dejar de rastrear {symbol}? Esto solo afecta esta vista de la wallet; tu saldo en la cadena no cambia.',
   'tokens.scan': 'Escanear de nuevo',
-  'tokens.autoExplainer': 'Los tokens se encuentran automáticamente: un token que recibiste no deja rastro en tu historial de transacciones, así que esta wallet lee todos los contratos de token de la red activa y conserva los que tu dirección posee. Los saldos conocidos se vuelven a leer cada vez que abres este panel.',
+  'tokens.autoExplainer':
+    'Los tokens se encuentran automáticamente: un token que recibiste no deja rastro en tu historial de transacciones, así que esta wallet lee todos los contratos de token de la red activa y conserva los que tu dirección posee. Los saldos conocidos se vuelven a leer cada vez que abres este panel.',
   'tokens.discovering': 'Buscando tus tokens…',
   'tokens.scanFound': '{n} encontrados',
   'tokens.scanDone': 'Escaneo completo — {n} token(s)',
   'tokens.scanCancelled': 'Escaneo cancelado',
   'tokens.deployed': 'desplegado por ti',
   'tokens.onNetwork': 'en {network}',
-  'tokens.partial': 'No se pudieron leer {n} contrato(s) en el último escaneo, así que un token aún puede faltar. Esto se reintenta solo; o escanea de nuevo ahora.',
+  'tokens.partial':
+    'No se pudieron leer {n} contrato(s) en el último escaneo, así que un token aún puede faltar. Esto se reintenta solo; o escanea de nuevo ahora.',
   'tokens.searchingTitle': 'Buscando tus tokens',
-  'tokens.searchingDesc': 'Revisando cada contrato de token en {network}. Los tokens aparecen aquí a medida que se encuentran.',
+  'tokens.searchingDesc':
+    'Revisando cada contrato de token en {network}. Los tokens aparecen aquí a medida que se encuentran.',
   'tokens.emptyTitle': 'Aún no hay tokens',
-  'tokens.emptyDesc': 'Esta dirección no tiene saldo de tokens en {network}. Si conoces una dirección de contrato, puedes agregarla manualmente.',
+  'tokens.emptyDesc':
+    'Esta dirección no tiene saldo de tokens en {network}. Si conoces una dirección de contrato, puedes agregarla manualmente.',
   'tokens.unknownSymbol': 'Desconocido',
   'tokens.manual': 'agregado manualmente',
   'tokens.incomplete': 'metadatos incompletos',
-  'tokens.unscaledHint': 'Este contrato no publica un valor de decimales, por lo que el saldo se muestra en unidades base sin procesar y su escala real es desconocida.',
+  'tokens.unscaledHint':
+    'Este contrato no publica un valor de decimales, por lo que el saldo se muestra en unidades base sin procesar y su escala real es desconocida.',
   'tokens.rawUnits': 'sin procesar',
-  'tokens.spoofWarning': 'Cualquiera puede desplegar un token con cualquier nombre o símbolo. Verifica siempre la dirección del contrato antes de confiar o transferir un token.',
+  'tokens.spoofWarning':
+    'Cualquiera puede desplegar un token con cualquier nombre o símbolo. Verifica siempre la dirección del contrato antes de confiar o transferir un token.',
   'tokenTx.title': 'Enviar',
   'tokenTx.send': 'Enviar',
   'tokenTx.recipient': 'Destinatario',
@@ -940,11 +973,14 @@ const es: Translations = {
   'tokenTx.selfTransfer': 'Este contrato de token rechaza transferencias a tu propia dirección',
   'tokenTx.tooPrecise': 'Este token admite como máximo {n} decimales',
   'tokenTx.tooLarge': 'La cantidad es demasiado grande para este token',
-  'tokenTx.unknownDecimals': 'Este contrato no publica un valor de decimales, por lo que las cantidades no pueden escalarse de forma segura. El envío está deshabilitado.',
-  'tokenTx.irreversible': 'Las transferencias de tokens no se pueden revertir. Revisa con cuidado el destinatario y la cantidad sin procesar.',
+  'tokenTx.unknownDecimals':
+    'Este contrato no publica un valor de decimales, por lo que las cantidades no pueden escalarse de forma segura. El envío está deshabilitado.',
+  'tokenTx.irreversible':
+    'Las transferencias de tokens no se pueden revertir. Revisa con cuidado el destinatario y la cantidad sin procesar.',
   'connect.disconnect': 'Desconectar',
   'connect.disconnectTitle': '¿Desconectar de la dApp?',
-  'connect.disconnectMessage': 'Esto finaliza la sesión actual. La próxima vez tendrás que reconectarte y aprobar de nuevo.',
+  'connect.disconnectMessage':
+    'Esto finaliza la sesión actual. La próxima vez tendrás que reconectarte y aprobar de nuevo.',
   'connect.disconnected': 'Desconectado de la dApp',
   'connect.locked': 'La wallet está bloqueada. Desbloquéala e inténtalo de nuevo.',
   'network.label': 'Red',
@@ -962,7 +998,8 @@ const es: Translations = {
   'network.invalidUrl': 'Introduce una URL http(s) válida',
   'network.invalidName': 'Introduce un nombre de red',
   'network.duplicate': 'Ya existe una red con ese ID',
-  'network.relayerHint': 'El relayer solo se usa para el cómputo interactivo de círculos. La navegación estática funciona sin él.',
+  'network.relayerHint':
+    'El relayer solo se usa para el cómputo interactivo de círculos. La navegación estática funciona sin él.',
   'browser.open': 'Abrir',
   'browser.back': 'Atrás',
   'browser.forward': 'Adelante',
@@ -972,7 +1009,8 @@ const es: Translations = {
   'browser.noBookmarks': 'Aún no hay marcadores',
   'browser.sealed': 'Sellado',
   'browser.public': 'Público',
-  'browser.passphrasePrompt': 'Este círculo está sellado. Introduce su frase de contraseña para descifrarlo y verlo.',
+  'browser.passphrasePrompt':
+    'Este círculo está sellado. Introduce su frase de contraseña para descifrarlo y verlo.',
   'browser.passphrase': 'Frase de contraseña',
   'browser.unlock': 'Desbloquear',
   'browser.error': 'Error al cargar',
@@ -1002,7 +1040,8 @@ const es: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'Confirmar PIN',
   'create.mnemonic': 'Mnemónico (12/15/18/21/24 palabras)',
-  'create.accept': 'Entiendo que el mnemónico se mostrará una sola vez y que soy responsable de respaldarlo de forma segura.',
+  'create.accept':
+    'Entiendo que el mnemónico se mostrará una sola vez y que soy responsable de respaldarlo de forma segura.',
   'create.button': 'Crear Wallet',
   'create.importButton': 'Importar Wallet',
   'create.back': 'Volver a Desbloqueo',
@@ -1035,7 +1074,8 @@ const es: Translations = {
   'send.message': 'Mensaje (opcional)',
   'send.pin': 'PIN',
   'send.button': 'Firmar y Enviar',
-  'send.invalidAddr': 'La dirección debe tener 47 caracteres, comenzar con "oct" y usar base58 válido.',
+  'send.invalidAddr':
+    'La dirección debe tener 47 caracteres, comenzar con "oct" y usar base58 válido.',
   'send.validAddr': 'Dirección Octra válida',
   'send.submitted': 'Transacción enviada',
   'send.copyHash': 'Copiar hash',
@@ -1061,10 +1101,12 @@ const es: Translations = {
   'settings.viewExplorer': 'Ver wallet en el explorador',
   'settings.viewOnExplorer': 'Ver wallet en el explorador',
   'settings.relayerUrl': 'URL del relayer',
-  'settings.relayerHint': 'Relayer de círculos para cómputo oct://. Opcional — la navegación estática funciona sin él.',
+  'settings.relayerHint':
+    'Relayer de círculos para cómputo oct://. Opcional — la navegación estática funciona sin él.',
   'settings.invalidUrl': 'URL no válida',
   'settings.saveUrls': 'Guardar URL personalizadas',
-  'settings.networkApplyNote': 'La selección de red se aplica de inmediato. Solo las ediciones manuales de URL requieren guardarse.',
+  'settings.networkApplyNote':
+    'La selección de red se aplica de inmediato. Solo las ediciones manuales de URL requieren guardarse.',
   'settings.customNetworks': 'Redes personalizadas',
   'settings.networkName': 'Nombre de la red',
   'settings.networkNameRequired': 'El nombre de la red es obligatorio',
@@ -1072,10 +1114,12 @@ const es: Translations = {
   'settings.networkAdded': 'Red agregada',
   'settings.networkRemoved': 'Red eliminada',
   'settings.exportKey': 'Exportar clave privada',
-  'settings.exportDesc': 'Exporta la clave secreta Ed25519 de 64 bytes (seed||pub) como base64. Cualquiera con esta clave puede controlar tu wallet; manéjala con sumo cuidado.',
+  'settings.exportDesc':
+    'Exporta la clave secreta Ed25519 de 64 bytes (seed||pub) como base64. Cualquiera con esta clave puede controlar tu wallet; manéjala con sumo cuidado.',
   'settings.exportBtn': 'Exportar clave privada',
   'settings.pvac': 'Módulo PVAC (FHE) — Carga automática',
-  'settings.pvacDesc': 'El módulo WASM de PVAC proporciona operaciones de saldo cifradas (FHE) y pruebas de conocimiento cero. Se carga automáticamente cuando se desbloquea una wallet.',
+  'settings.pvacDesc':
+    'El módulo WASM de PVAC proporciona operaciones de saldo cifradas (FHE) y pruebas de conocimiento cero. Se carga automáticamente cuando se desbloquea una wallet.',
   'settings.pvacReload': 'Recargar PVAC',
   'settings.pvacHow': 'Cómo funciona la carga automática:',
   'settings.language': 'Idioma',
@@ -1108,12 +1152,12 @@ const es: Translations = {
   'toast.themeSwitch': 'Tema:',
   'toast.pvacReady': 'PVAC WASM cargado — operaciones FHE disponibles',
   'toast.pvacFailed': 'No se pudo cargar PVAC',
-  'toast.pvacUnavailable': 'El módulo FHE de PVAC no está cargado; las funciones estándar de la wallet funcionan con normalidad.',
+  'toast.pvacUnavailable':
+    'El módulo FHE de PVAC no está cargado; las funciones estándar de la wallet funcionan con normalidad.',
   'toast.noWallet': 'No hay ninguna wallet cargada; no se puede iniciar PVAC',
   'toast.sendSuccess': 'Transacción enviada correctamente',
   'toast.sendFail': 'No se pudo enviar',
 };
-
 
 const fr: Translations = {
   'common.save': 'Enregistrer',
@@ -1147,11 +1191,13 @@ const fr: Translations = {
   'nav.settings': 'Paramètres',
   'nav.docs': 'Documentation',
   'docs.title': 'Documentation',
-  'docs.sub': 'Le guide, la référence développeur et les notes de sécurité, servis depuis cette build.',
-  'docs.tabGuide': 'Guide de l\'utilisateur',
+  'docs.sub':
+    'Le guide, la référence développeur et les notes de sécurité, servis depuis cette build.',
+  'docs.tabGuide': "Guide de l'utilisateur",
   'docs.tabDeveloper': 'Développeur',
   'docs.tabSecurity': 'Sécurité',
-  'docs.untranslated': 'Ce document n\'est pas encore traduit dans votre langue — l\'original anglais est affiché.',
+  'docs.untranslated':
+    "Ce document n'est pas encore traduit dans votre langue — l'original anglais est affiché.",
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Confidentialité',
   'nav.contracts': 'Contrats',
@@ -1160,7 +1206,8 @@ const fr: Translations = {
   'nav.more': 'Plus',
   'nav.receive': 'Recevoir',
   'tokens.title': 'Tokens',
-  'tokens.tooltip': 'Les tokens OCS01 sont des contrats intelligents. Les soldes sont lus directement dans le stockage du contrat.',
+  'tokens.tooltip':
+    'Les tokens OCS01 sont des contrats intelligents. Les soldes sont lus directement dans le stockage du contrat.',
   'tokens.holdings': 'Vos tokens',
   'tokens.addLabel': 'Ajouter un token par adresse de contrat',
   'tokens.add': 'Ajouter',
@@ -1168,26 +1215,33 @@ const fr: Translations = {
   'tokens.invalidAddress': 'Adresse de contrat invalide',
   'tokens.remove': 'Retirer',
   'tokens.removeTitle': 'Retirer le token',
-  'tokens.removeConfirm': 'Cesser de suivre {symbol} ? Cela n\'affecte que la vue de ce wallet — votre solde on-chain est inchangé.',
+  'tokens.removeConfirm':
+    "Cesser de suivre {symbol} ? Cela n'affecte que la vue de ce wallet — votre solde on-chain est inchangé.",
   'tokens.scan': 'Scanner à nouveau',
-  'tokens.autoExplainer': 'Les tokens sont détectés automatiquement : un token que vous avez reçu ne laisse aucune trace dans votre historique de transactions, aussi ce wallet lit chaque contrat de token sur le réseau actif et conserve ceux que votre adresse détient. Les soldes connus sont relus à chaque ouverture de ce panneau.',
+  'tokens.autoExplainer':
+    'Les tokens sont détectés automatiquement : un token que vous avez reçu ne laisse aucune trace dans votre historique de transactions, aussi ce wallet lit chaque contrat de token sur le réseau actif et conserve ceux que votre adresse détient. Les soldes connus sont relus à chaque ouverture de ce panneau.',
   'tokens.discovering': 'Recherche de vos tokens…',
   'tokens.scanFound': '{n} trouvé(s)',
   'tokens.scanDone': 'Analyse terminée — {n} token(s)',
   'tokens.scanCancelled': 'Analyse annulée',
   'tokens.deployed': 'déployé par vous',
   'tokens.onNetwork': 'sur {network}',
-  'tokens.partial': 'Impossible de lire {n} contrat(s) lors de la dernière analyse : un token peut donc encore manquer. Cette analyse se relance automatiquement, ou scannez à nouveau maintenant.',
+  'tokens.partial':
+    'Impossible de lire {n} contrat(s) lors de la dernière analyse : un token peut donc encore manquer. Cette analyse se relance automatiquement, ou scannez à nouveau maintenant.',
   'tokens.searchingTitle': 'Recherche de vos tokens',
-  'tokens.searchingDesc': 'Vérification de chaque contrat de token sur {network}. Les tokens apparaissent ici au fur et à mesure qu\'ils sont trouvés.',
+  'tokens.searchingDesc':
+    "Vérification de chaque contrat de token sur {network}. Les tokens apparaissent ici au fur et à mesure qu'ils sont trouvés.",
   'tokens.emptyTitle': 'Aucun token pour le moment',
-  'tokens.emptyDesc': 'Cette adresse ne détient aucun token sur {network}. Si vous connaissez une adresse de contrat, vous pouvez l\'ajouter manuellement.',
+  'tokens.emptyDesc':
+    "Cette adresse ne détient aucun token sur {network}. Si vous connaissez une adresse de contrat, vous pouvez l'ajouter manuellement.",
   'tokens.unknownSymbol': 'Inconnu',
   'tokens.manual': 'ajouté manuellement',
   'tokens.incomplete': 'métadonnées incomplètes',
-  'tokens.unscaledHint': 'Ce contrat ne publie pas de valeur de décimales : le solde est donc affiché en unités de base brutes et son échelle réelle est inconnue.',
+  'tokens.unscaledHint':
+    'Ce contrat ne publie pas de valeur de décimales : le solde est donc affiché en unités de base brutes et son échelle réelle est inconnue.',
   'tokens.rawUnits': 'brut',
-  'tokens.spoofWarning': 'N\'importe qui peut déployer un token avec n\'importe quel nom ou symbole. Vérifiez toujours l\'adresse du contrat avant de faire confiance à un token ou de le transférer.',
+  'tokens.spoofWarning':
+    "N'importe qui peut déployer un token avec n'importe quel nom ou symbole. Vérifiez toujours l'adresse du contrat avant de faire confiance à un token ou de le transférer.",
   'tokenTx.title': 'Envoyer',
   'tokenTx.send': 'Envoyer',
   'tokenTx.recipient': 'Destinataire',
@@ -1197,24 +1251,28 @@ const fr: Translations = {
   'tokenTx.token': 'Token',
   'tokenTx.contract': 'Contrat',
   'tokenTx.rawUnits': 'Unités de base brutes',
-  'tokenTx.confirm': 'Confirmer l\'envoi',
+  'tokenTx.confirm': "Confirmer l'envoi",
   'tokenTx.sent': 'Transfert soumis :',
   'tokenTx.insufficient': 'Le montant dépasse votre solde',
   'tokenTx.badAmount': 'Saisissez un montant valide',
   'tokenTx.selfTransfer': 'Ce contrat de token refuse les transferts vers votre propre adresse',
   'tokenTx.tooPrecise': 'Ce token prend en charge au plus {n} décimales',
   'tokenTx.tooLarge': 'Le montant est trop élevé pour ce token',
-  'tokenTx.unknownDecimals': 'Ce contrat ne publie pas de valeur de décimales : les montants ne peuvent donc pas être convertis à l\'échelle en toute sécurité. L\'envoi est désactivé.',
-  'tokenTx.irreversible': 'Les transferts de tokens sont irréversibles. Vérifiez soigneusement le destinataire et le montant brut.',
+  'tokenTx.unknownDecimals':
+    "Ce contrat ne publie pas de valeur de décimales : les montants ne peuvent donc pas être convertis à l'échelle en toute sécurité. L'envoi est désactivé.",
+  'tokenTx.irreversible':
+    'Les transferts de tokens sont irréversibles. Vérifiez soigneusement le destinataire et le montant brut.',
   'connect.disconnect': 'Déconnecter',
   'connect.disconnectTitle': 'Se déconnecter de la dApp ?',
-  'connect.disconnectMessage': 'Cela met fin à la session en cours. Vous devrez vous reconnecter et approuver à nouveau la prochaine fois.',
+  'connect.disconnectMessage':
+    'Cela met fin à la session en cours. Vous devrez vous reconnecter et approuver à nouveau la prochaine fois.',
   'connect.disconnected': 'Déconnecté de la dApp',
   'connect.locked': 'Le wallet est verrouillé. Veuillez le déverrouiller et réessayer.',
   'network.label': 'Réseau',
   'network.switched': 'Réseau changé',
   'network.switchFailed': 'Échec du changement de réseau',
-  'network.appliedInstantly': 'Les modifications s\'appliquent immédiatement — aucun redémarrage n\'est nécessaire.',
+  'network.appliedInstantly':
+    "Les modifications s'appliquent immédiatement — aucun redémarrage n'est nécessaire.",
   'network.custom': 'Réseaux personnalisés',
   'network.addCustom': 'Ajouter un réseau personnalisé',
   'network.name': 'Nom du réseau',
@@ -1226,7 +1284,8 @@ const fr: Translations = {
   'network.invalidUrl': 'Saisissez une URL http(s) valide',
   'network.invalidName': 'Saisissez un nom de réseau',
   'network.duplicate': 'Un réseau avec cet ID existe déjà',
-  'network.relayerHint': 'Le relayer n\'est utilisé que pour le calcul interactif des cercles. La navigation statique fonctionne sans lui.',
+  'network.relayerHint':
+    "Le relayer n'est utilisé que pour le calcul interactif des cercles. La navigation statique fonctionne sans lui.",
   'browser.open': 'Ouvrir',
   'browser.back': 'Retour',
   'browser.forward': 'Suivant',
@@ -1236,7 +1295,8 @@ const fr: Translations = {
   'browser.noBookmarks': 'Aucun favori pour le moment',
   'browser.sealed': 'Scellé',
   'browser.public': 'Public',
-  'browser.passphrasePrompt': 'Ce cercle est scellé. Saisissez sa phrase secrète pour déchiffrer et afficher.',
+  'browser.passphrasePrompt':
+    'Ce cercle est scellé. Saisissez sa phrase secrète pour déchiffrer et afficher.',
   'browser.passphrase': 'Phrase secrète',
   'browser.unlock': 'Déverrouiller',
   'browser.error': 'Échec du chargement',
@@ -1266,13 +1326,14 @@ const fr: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'Confirmer le PIN',
   'create.mnemonic': 'Mnémonique (12/15/18/21/24 mots)',
-  'create.accept': 'Je comprends que la mnémonique ne sera affichée qu\'une seule fois et qu\'il me revient de la sauvegarder de manière sécurisée.',
+  'create.accept':
+    "Je comprends que la mnémonique ne sera affichée qu'une seule fois et qu'il me revient de la sauvegarder de manière sécurisée.",
   'create.button': 'Créer le Wallet',
   'create.importButton': 'Importer le Wallet',
   'create.back': 'Retour au déverrouillage',
-  'create.saveMnemonic': 'Enregistrez cette mnémonique — elle n\'est affichée qu\'une seule fois !',
+  'create.saveMnemonic': "Enregistrez cette mnémonique — elle n'est affichée qu'une seule fois !",
   'create.copyMnemonic': 'Copier la mnémonique',
-  'create.continueBtn': 'J\'ai enregistré ma mnémonique — Continuer',
+  'create.continueBtn': "J'ai enregistré ma mnémonique — Continuer",
   'create.pinWeak': 'Faible — un PIN plus long est plus difficile à deviner',
   'create.pinFair': 'Moyen — pensez à allonger le PIN ou à varier les caractères',
   'create.pinGood': 'Bon',
@@ -1299,14 +1360,16 @@ const fr: Translations = {
   'send.message': 'Message (optionnel)',
   'send.pin': 'PIN',
   'send.button': 'Signer et Envoyer',
-  'send.invalidAddr': 'L\'adresse doit faire 47 caractères, commencer par oct et utiliser un base58 valide.',
+  'send.invalidAddr':
+    "L'adresse doit faire 47 caractères, commencer par oct et utiliser un base58 valide.",
   'send.validAddr': 'Adresse Octra valide',
   'send.submitted': 'Transaction soumise',
   'send.copyHash': 'Copier le hash',
   'history.title': 'Historique des transactions',
   'history.empty': 'Aucune transaction pour le moment',
-  'history.emptyDesc': 'Votre historique de transactions apparaîtra ici dès que vous enverrez ou recevrez des OCT.',
-  'history.error': 'Échec du chargement de l\'historique',
+  'history.emptyDesc':
+    'Votre historique de transactions apparaîtra ici dès que vous enverrez ou recevrez des OCT.',
+  'history.error': "Échec du chargement de l'historique",
   'history.cached': 'En cache',
   'history.showing': 'Affichage de',
   'history.of': 'sur',
@@ -1320,15 +1383,17 @@ const fr: Translations = {
   'settings.selectNetwork': 'Réseau',
   'settings.devnet': 'Devnet',
   'settings.mainnet': 'Mainnet',
-  'settings.rpcUrl': 'URL RPC (point d\'accès JSON-RPC)',
-  'settings.explorerUrl': 'URL de l\'explorateur',
-  'settings.viewExplorer': 'Voir le wallet sur l\'explorateur',
-  'settings.viewOnExplorer': 'Voir le wallet sur l\'explorateur',
+  'settings.rpcUrl': "URL RPC (point d'accès JSON-RPC)",
+  'settings.explorerUrl': "URL de l'explorateur",
+  'settings.viewExplorer': "Voir le wallet sur l'explorateur",
+  'settings.viewOnExplorer': "Voir le wallet sur l'explorateur",
   'settings.relayerUrl': 'URL du relayer',
-  'settings.relayerHint': 'Relayer de cercle pour le calcul oct://. Optionnel — la navigation statique fonctionne sans lui.',
+  'settings.relayerHint':
+    'Relayer de cercle pour le calcul oct://. Optionnel — la navigation statique fonctionne sans lui.',
   'settings.invalidUrl': 'URL invalide',
   'settings.saveUrls': 'Enregistrer les URL personnalisées',
-  'settings.networkApplyNote': 'La sélection du réseau est appliquée immédiatement. Seules les modifications manuelles des URL doivent être enregistrées.',
+  'settings.networkApplyNote':
+    'La sélection du réseau est appliquée immédiatement. Seules les modifications manuelles des URL doivent être enregistrées.',
   'settings.customNetworks': 'Réseaux personnalisés',
   'settings.networkName': 'Nom du réseau',
   'settings.networkNameRequired': 'Le nom du réseau est requis',
@@ -1336,10 +1401,12 @@ const fr: Translations = {
   'settings.networkAdded': 'Réseau ajouté',
   'settings.networkRemoved': 'Réseau supprimé',
   'settings.exportKey': 'Exporter la clé privée',
-  'settings.exportDesc': 'Exporte la clé secrète Ed25519 de 64 octets (seed||pub) en base64. Quiconque possède cette clé peut contrôler votre wallet — manipulez-la avec une extrême prudence.',
+  'settings.exportDesc':
+    'Exporte la clé secrète Ed25519 de 64 octets (seed||pub) en base64. Quiconque possède cette clé peut contrôler votre wallet — manipulez-la avec une extrême prudence.',
   'settings.exportBtn': 'Exporter la clé privée',
   'settings.pvac': 'Module PVAC (FHE) — Chargement automatique',
-  'settings.pvacDesc': 'Le module WASM PVAC fournit les opérations de solde chiffré (FHE) et les preuves à divulgation nulle de connaissance. Il est chargé automatiquement lorsqu\'un wallet est déverrouillé.',
+  'settings.pvacDesc':
+    "Le module WASM PVAC fournit les opérations de solde chiffré (FHE) et les preuves à divulgation nulle de connaissance. Il est chargé automatiquement lorsqu'un wallet est déverrouillé.",
   'settings.pvacReload': 'Recharger PVAC',
   'settings.pvacHow': 'Comment fonctionne le chargement automatique :',
   'settings.language': 'Langue',
@@ -1347,7 +1414,7 @@ const fr: Translations = {
   'proc.load': 'Chargement des données du wallet',
   'proc.pvac': 'Chargement du WASM PVAC',
   'proc.rpc': 'Connexion au réseau',
-  'proc.generate': 'Génération de l\'entropie et de la mnémonique',
+  'proc.generate': "Génération de l'entropie et de la mnémonique",
   'proc.derive': 'Dérivation de la paire de clés HD',
   'proc.encrypt': 'Chiffrement du wallet',
   'proc.save': 'Enregistrement dans IndexedDB',
@@ -1372,12 +1439,12 @@ const fr: Translations = {
   'toast.themeSwitch': 'Thème :',
   'toast.pvacReady': 'WASM PVAC chargé — opérations FHE disponibles',
   'toast.pvacFailed': 'Échec du chargement de PVAC',
-  'toast.pvacUnavailable': 'Module FHE PVAC non chargé — les fonctions standard du wallet fonctionnent normalement.',
-  'toast.noWallet': 'Aucun wallet chargé — impossible d\'initialiser PVAC',
+  'toast.pvacUnavailable':
+    'Module FHE PVAC non chargé — les fonctions standard du wallet fonctionnent normalement.',
+  'toast.noWallet': "Aucun wallet chargé — impossible d'initialiser PVAC",
   'toast.sendSuccess': 'Transaction soumise avec succès',
-  'toast.sendFail': 'Échec de l\'envoi',
+  'toast.sendFail': "Échec de l'envoi",
 };
-
 
 const ar: Translations = {
   'common.save': 'حفظ',
@@ -1432,26 +1499,33 @@ const ar: Translations = {
   'tokens.invalidAddress': 'عنوان عقد غير صالح',
   'tokens.remove': 'إزالة',
   'tokens.removeTitle': 'إزالة الرمز',
-  'tokens.removeConfirm': 'إيقاف تتبع {symbol}؟ يؤثر هذا على عرض المحفظة فقط — رصيدك على السلسلة لا يتغير.',
+  'tokens.removeConfirm':
+    'إيقاف تتبع {symbol}؟ يؤثر هذا على عرض المحفظة فقط — رصيدك على السلسلة لا يتغير.',
   'tokens.scan': 'فحص مرة أخرى',
-  'tokens.autoExplainer': 'تُكتشف الرموز تلقائيًا: الرمز الذي تستلمه لا يترك أثرًا في سجل معاملاتك، لذلك تقرأ هذه المحفظة كل عقود الرموز على الشبكة النشطة وتحتفظ بتلك التي يحمل عنوانك رصيدًا منها. وتُعاد قراءة الأرصدة المعروفة في كل مرة تفتح فيها هذه اللوحة.',
+  'tokens.autoExplainer':
+    'تُكتشف الرموز تلقائيًا: الرمز الذي تستلمه لا يترك أثرًا في سجل معاملاتك، لذلك تقرأ هذه المحفظة كل عقود الرموز على الشبكة النشطة وتحتفظ بتلك التي يحمل عنوانك رصيدًا منها. وتُعاد قراءة الأرصدة المعروفة في كل مرة تفتح فيها هذه اللوحة.',
   'tokens.discovering': 'جارٍ البحث عن رموزك…',
   'tokens.scanFound': 'تم العثور على {n}',
   'tokens.scanDone': 'اكتمل الفحص — {n} رمزًا',
   'tokens.scanCancelled': 'تم إلغاء الفحص',
   'tokens.deployed': 'تم نشره بواسطتك',
   'tokens.onNetwork': 'على {network}',
-  'tokens.partial': 'تعذّرت قراءة {n} عقدًا في آخر فحص، لذلك قد يكون هناك رمز ما زال مفقودًا. تتم إعادة المحاولة تلقائيًا، أو يمكنك الفحص مرة أخرى الآن.',
+  'tokens.partial':
+    'تعذّرت قراءة {n} عقدًا في آخر فحص، لذلك قد يكون هناك رمز ما زال مفقودًا. تتم إعادة المحاولة تلقائيًا، أو يمكنك الفحص مرة أخرى الآن.',
   'tokens.searchingTitle': 'جارٍ البحث عن رموزك',
-  'tokens.searchingDesc': 'جارٍ فحص كل عقود الرموز على {network}. ستظهر الرموز هنا فور العثور عليها.',
+  'tokens.searchingDesc':
+    'جارٍ فحص كل عقود الرموز على {network}. ستظهر الرموز هنا فور العثور عليها.',
   'tokens.emptyTitle': 'لا توجد رموز بعد',
-  'tokens.emptyDesc': 'لا يحمل هذا العنوان أي رصيد من الرموز على {network}. إذا كنت تعرف عنوان عقد، يمكنك إضافته يدويًا.',
+  'tokens.emptyDesc':
+    'لا يحمل هذا العنوان أي رصيد من الرموز على {network}. إذا كنت تعرف عنوان عقد، يمكنك إضافته يدويًا.',
   'tokens.unknownSymbol': 'غير معروف',
   'tokens.manual': 'أُضيف يدويًا',
   'tokens.incomplete': 'بيانات تعريفية غير مكتملة',
-  'tokens.unscaledHint': 'لا ينشر هذا العقد قيمة عدد الخانات العشرية، لذلك يُعرض الرصيد بوحدات القاعدة الخام ومقياسه الحقيقي غير معروف.',
+  'tokens.unscaledHint':
+    'لا ينشر هذا العقد قيمة عدد الخانات العشرية، لذلك يُعرض الرصيد بوحدات القاعدة الخام ومقياسه الحقيقي غير معروف.',
   'tokens.rawUnits': 'خام',
-  'tokens.spoofWarning': 'يمكن لأي شخص نشر رمز بأي اسم أو رمز. تحقق دائمًا من عنوان العقد قبل الوثوق بأي رمز أو تحويله.',
+  'tokens.spoofWarning':
+    'يمكن لأي شخص نشر رمز بأي اسم أو رمز. تحقق دائمًا من عنوان العقد قبل الوثوق بأي رمز أو تحويله.',
   'tokenTx.title': 'إرسال',
   'tokenTx.send': 'إرسال',
   'tokenTx.recipient': 'المستلم',
@@ -1468,11 +1542,13 @@ const ar: Translations = {
   'tokenTx.selfTransfer': 'يرفض عقد هذا الرمز التحويلات إلى عنوانك الخاص',
   'tokenTx.tooPrecise': 'عدد الخانات العشرية التي يدعمها هذا الرمز هو {n} كحد أقصى',
   'tokenTx.tooLarge': 'المبلغ كبير جدًا بالنسبة لهذا الرمز',
-  'tokenTx.unknownDecimals': 'لا ينشر هذا العقد قيمة عدد الخانات العشرية، لذلك لا يمكن قياس المبالغ بأمان. الإرسال معطّل.',
+  'tokenTx.unknownDecimals':
+    'لا ينشر هذا العقد قيمة عدد الخانات العشرية، لذلك لا يمكن قياس المبالغ بأمان. الإرسال معطّل.',
   'tokenTx.irreversible': 'لا يمكن عكس تحويلات الرموز. تحقق جيدًا من المستلم ومن المبلغ الخام.',
   'connect.disconnect': 'قطع الاتصال',
   'connect.disconnectTitle': 'قطع الاتصال بالتطبيق اللامركزي؟',
-  'connect.disconnectMessage': 'سينهي هذا الجلسة الحالية. ستحتاج إلى إعادة الاتصال والموافقة مرة أخرى في المرة القادمة.',
+  'connect.disconnectMessage':
+    'سينهي هذا الجلسة الحالية. ستحتاج إلى إعادة الاتصال والموافقة مرة أخرى في المرة القادمة.',
   'connect.disconnected': 'تم قطع الاتصال بالتطبيق اللامركزي',
   'connect.locked': 'المحفظة مقفلة. يرجى فتح القفل والمحاولة مرة أخرى.',
   'network.label': 'الشبكة',
@@ -1500,7 +1576,8 @@ const ar: Translations = {
   'browser.noBookmarks': 'لا توجد إشارات مرجعية بعد',
   'browser.sealed': 'مختوم',
   'browser.public': 'عام',
-  'browser.passphrasePrompt': 'هذه الدائرة مختومة. أدخل عبارة المرور الخاصة بها لفك التشفير والعرض.',
+  'browser.passphrasePrompt':
+    'هذه الدائرة مختومة. أدخل عبارة المرور الخاصة بها لفك التشفير والعرض.',
   'browser.passphrase': 'عبارة المرور',
   'browser.unlock': 'فتح القفل',
   'browser.error': 'فشل التحميل',
@@ -1592,7 +1669,8 @@ const ar: Translations = {
   'settings.relayerHint': 'مرحل الدائرة لحساب oct://. اختياري — يعمل التصفح الثابت بدونه.',
   'settings.invalidUrl': 'عنوان URL غير صالح',
   'settings.saveUrls': 'حفظ عناوين URL المخصصة',
-  'settings.networkApplyNote': 'يتم تطبيق اختيار الشبكة على الفور. تحتاج فقط تعديلات URL اليدوية إلى الحفظ.',
+  'settings.networkApplyNote':
+    'يتم تطبيق اختيار الشبكة على الفور. تحتاج فقط تعديلات URL اليدوية إلى الحفظ.',
   'settings.customNetworks': 'الشبكات المخصصة',
   'settings.networkName': 'اسم الشبكة',
   'settings.networkNameRequired': 'اسم الشبكة مطلوب',
@@ -1600,10 +1678,12 @@ const ar: Translations = {
   'settings.networkAdded': 'تمت إضافة الشبكة',
   'settings.networkRemoved': 'تمت إزالة الشبكة',
   'settings.exportKey': 'تصدير المفتاح الخاص',
-  'settings.exportDesc': 'يصدّر مفتاح Ed25519 السري (64 بايت) بصيغة (seed||pub) كـ base64. أي شخص يمتلك هذا المفتاح يمكنه التحكم في محفظتك — تعامل معه بحذر شديد.',
+  'settings.exportDesc':
+    'يصدّر مفتاح Ed25519 السري (64 بايت) بصيغة (seed||pub) كـ base64. أي شخص يمتلك هذا المفتاح يمكنه التحكم في محفظتك — تعامل معه بحذر شديد.',
   'settings.exportBtn': 'تصدير المفتاح الخاص',
   'settings.pvac': 'وحدة PVAC (FHE) — التحميل التلقائي',
-  'settings.pvacDesc': 'توفر وحدة PVAC WASM عمليات الرصيد المشفر (FHE) وإثباتات المعرفة الصفرية. يتم تحميلها تلقائيًا عند فتح قفل المحفظة.',
+  'settings.pvacDesc':
+    'توفر وحدة PVAC WASM عمليات الرصيد المشفر (FHE) وإثباتات المعرفة الصفرية. يتم تحميلها تلقائيًا عند فتح قفل المحفظة.',
   'settings.pvacReload': 'إعادة تحميل PVAC',
   'settings.pvacHow': 'كيف يعمل التحميل التلقائي:',
   'settings.language': 'اللغة',
@@ -1642,7 +1722,6 @@ const ar: Translations = {
   'toast.sendFail': 'فشل الإرسال',
 };
 
-
 const bn: Translations = {
   'common.save': 'সংরক্ষণ',
   'common.cancel': 'বাতিল',
@@ -1675,7 +1754,8 @@ const bn: Translations = {
   'nav.settings': 'সেটিংস',
   'nav.docs': 'নথি',
   'docs.title': 'ডকুমেন্টেশন',
-  'docs.sub': 'ব্যবহারকারীর নির্দেশিকা, ডেভেলপার রেফারেন্স এবং নিরাপত্তা নোট — এই বিল্ড থেকেই দেওয়া হয়।',
+  'docs.sub':
+    'ব্যবহারকারীর নির্দেশিকা, ডেভেলপার রেফারেন্স এবং নিরাপত্তা নোট — এই বিল্ড থেকেই দেওয়া হয়।',
   'docs.tabGuide': 'ব্যবহারকারীর নির্দেশিকা',
   'docs.tabDeveloper': 'ডেভেলপার',
   'docs.tabSecurity': 'নিরাপত্তা',
@@ -1688,7 +1768,8 @@ const bn: Translations = {
   'nav.more': 'আরও',
   'nav.receive': 'রিসিভ করুন',
   'tokens.title': 'টোকেন',
-  'tokens.tooltip': 'OCS01 টোকেন হলো স্মার্ট কন্ট্রাক্ট। ব্যালেন্স সরাসরি কন্ট্রাক্ট স্টোরেজ থেকে পড়া হয়।',
+  'tokens.tooltip':
+    'OCS01 টোকেন হলো স্মার্ট কন্ট্রাক্ট। ব্যালেন্স সরাসরি কন্ট্রাক্ট স্টোরেজ থেকে পড়া হয়।',
   'tokens.holdings': 'আপনার টোকেন',
   'tokens.addLabel': 'কন্ট্রাক্ট ঠিকানা দিয়ে টোকেন যোগ করুন',
   'tokens.add': 'যোগ করুন',
@@ -1696,26 +1777,33 @@ const bn: Translations = {
   'tokens.invalidAddress': 'অবৈধ কন্ট্রাক্ট ঠিকানা',
   'tokens.remove': 'সরান',
   'tokens.removeTitle': 'টোকেন সরান',
-  'tokens.removeConfirm': '{symbol} ট্র্যাক করা বন্ধ করবেন? এটি শুধুমাত্র এই ওয়ালেট ভিউকে প্রভাবিত করে — আপনার অন-চেইন ব্যালেন্স অপরিবর্তিত থাকবে।',
+  'tokens.removeConfirm':
+    '{symbol} ট্র্যাক করা বন্ধ করবেন? এটি শুধুমাত্র এই ওয়ালেট ভিউকে প্রভাবিত করে — আপনার অন-চেইন ব্যালেন্স অপরিবর্তিত থাকবে।',
   'tokens.scan': 'আবার স্ক্যান করুন',
-  'tokens.autoExplainer': 'টোকেন স্বয়ংক্রিয়ভাবে খুঁজে পাওয়া যায়: আপনি যে টোকেন পেয়েছেন তা আপনার লেনদেনের ইতিহাসে কোনো চিহ্ন রাখে না, তাই এই ওয়ালেট সক্রিয় নেটওয়ার্কের প্রতিটি টোকেন কন্ট্রাক্ট পড়ে এবং আপনার ঠিকানা যেগুলো ধারণ করে সেগুলো রাখে। পরিচিত ব্যালেন্স প্রতিবার এই প্যানেল খোলার সময় আবার পড়া হয়।',
+  'tokens.autoExplainer':
+    'টোকেন স্বয়ংক্রিয়ভাবে খুঁজে পাওয়া যায়: আপনি যে টোকেন পেয়েছেন তা আপনার লেনদেনের ইতিহাসে কোনো চিহ্ন রাখে না, তাই এই ওয়ালেট সক্রিয় নেটওয়ার্কের প্রতিটি টোকেন কন্ট্রাক্ট পড়ে এবং আপনার ঠিকানা যেগুলো ধারণ করে সেগুলো রাখে। পরিচিত ব্যালেন্স প্রতিবার এই প্যানেল খোলার সময় আবার পড়া হয়।',
   'tokens.discovering': 'আপনার টোকেন খোঁজা হচ্ছে…',
   'tokens.scanFound': '{n} পাওয়া গেছে',
   'tokens.scanDone': 'স্ক্যান সম্পূর্ণ — {n}টি টোকেন',
   'tokens.scanCancelled': 'স্ক্যান বাতিল করা হয়েছে',
   'tokens.deployed': 'আপনার দ্বারা ডিপ্লয়কৃত',
   'tokens.onNetwork': '{network}-এ',
-  'tokens.partial': 'সর্বশেষ স্ক্যানে {n}টি কন্ট্রাক্ট পড়া যায়নি, তাই একটি টোকেন অনুপস্থিত থাকতে পারে। এটি নিজে থেকে আবার চেষ্টা করবে, অথবা এখনই আবার স্ক্যান করুন।',
+  'tokens.partial':
+    'সর্বশেষ স্ক্যানে {n}টি কন্ট্রাক্ট পড়া যায়নি, তাই একটি টোকেন অনুপস্থিত থাকতে পারে। এটি নিজে থেকে আবার চেষ্টা করবে, অথবা এখনই আবার স্ক্যান করুন।',
   'tokens.searchingTitle': 'আপনার টোকেন খোঁজা হচ্ছে',
-  'tokens.searchingDesc': '{network}-এর প্রতিটি টোকেন কন্ট্রাক্ট পরীক্ষা করা হচ্ছে। টোকেন পাওয়া যাওয়ার সাথে সাথেই এখানে দেখা যাবে।',
+  'tokens.searchingDesc':
+    '{network}-এর প্রতিটি টোকেন কন্ট্রাক্ট পরীক্ষা করা হচ্ছে। টোকেন পাওয়া যাওয়ার সাথে সাথেই এখানে দেখা যাবে।',
   'tokens.emptyTitle': 'এখনও কোনো টোকেন নেই',
-  'tokens.emptyDesc': 'এই ঠিকানায় {network}-এ কোনো টোকেন ব্যালেন্স নেই। আপনি যদি একটি কন্ট্রাক্ট ঠিকানা জানেন তবে এটি হাতে যোগ করতে পারেন।',
+  'tokens.emptyDesc':
+    'এই ঠিকানায় {network}-এ কোনো টোকেন ব্যালেন্স নেই। আপনি যদি একটি কন্ট্রাক্ট ঠিকানা জানেন তবে এটি হাতে যোগ করতে পারেন।',
   'tokens.unknownSymbol': 'অজানা',
   'tokens.manual': 'হাতে যোগ করা হয়েছে',
   'tokens.incomplete': 'অসম্পূর্ণ মেটাডেটা',
-  'tokens.unscaledHint': 'এই কন্ট্রাক্ট decimals মান প্রকাশ করে না, তাই ব্যালেন্স কাঁচা বেস ইউনিটে দেখানো হয় এবং এর প্রকৃত স্কেল অজানা।',
+  'tokens.unscaledHint':
+    'এই কন্ট্রাক্ট decimals মান প্রকাশ করে না, তাই ব্যালেন্স কাঁচা বেস ইউনিটে দেখানো হয় এবং এর প্রকৃত স্কেল অজানা।',
   'tokens.rawUnits': 'কাঁচা',
-  'tokens.spoofWarning': 'যে কেউ যেকোনো নাম বা প্রতীক ব্যবহার করে একটি টোকেন ডিপ্লয় করতে পারে। কোনো টোকেন বিশ্বাস বা স্থানান্তর করার আগে সর্বদা কন্ট্রাক্ট ঠিকানা যাচাই করুন।',
+  'tokens.spoofWarning':
+    'যে কেউ যেকোনো নাম বা প্রতীক ব্যবহার করে একটি টোকেন ডিপ্লয় করতে পারে। কোনো টোকেন বিশ্বাস বা স্থানান্তর করার আগে সর্বদা কন্ট্রাক্ট ঠিকানা যাচাই করুন।',
   'tokenTx.title': 'পাঠান',
   'tokenTx.send': 'পাঠান',
   'tokenTx.recipient': 'প্রাপক',
@@ -1732,11 +1820,14 @@ const bn: Translations = {
   'tokenTx.selfTransfer': 'এই টোকেন কন্ট্রাক্ট আপনার নিজের ঠিকানায় স্থানান্তর প্রত্যাখ্যান করে',
   'tokenTx.tooPrecise': 'এই টোকেন সর্বাধিক {n} দশমিক স্থান সমর্থন করে',
   'tokenTx.tooLarge': 'পরিমাণ এই টোকেনের জন্য খুব বড়',
-  'tokenTx.unknownDecimals': 'এই কন্ট্রাক্ট decimals মান প্রকাশ করে না, তাই পরিমাণ নিরাপদে স্কেল করা যায় না। পাঠানো নিষ্ক্রিয় করা আছে।',
-  'tokenTx.irreversible': 'টোকেন স্থানান্তর ফেরানো যায় না। প্রাপক এবং কাঁচা পরিমাণ সাবধানে পরীক্ষা করুন।',
+  'tokenTx.unknownDecimals':
+    'এই কন্ট্রাক্ট decimals মান প্রকাশ করে না, তাই পরিমাণ নিরাপদে স্কেল করা যায় না। পাঠানো নিষ্ক্রিয় করা আছে।',
+  'tokenTx.irreversible':
+    'টোকেন স্থানান্তর ফেরানো যায় না। প্রাপক এবং কাঁচা পরিমাণ সাবধানে পরীক্ষা করুন।',
   'connect.disconnect': 'সংযোগ বিচ্ছিন্ন করুন',
   'connect.disconnectTitle': 'dApp থেকে সংযোগ বিচ্ছিন্ন করবেন?',
-  'connect.disconnectMessage': 'এটি বর্তমান সেশন শেষ করবে। পরের বার আপনাকে আবার সংযোগ করে পুনরায় অনুমোদন করতে হবে।',
+  'connect.disconnectMessage':
+    'এটি বর্তমান সেশন শেষ করবে। পরের বার আপনাকে আবার সংযোগ করে পুনরায় অনুমোদন করতে হবে।',
   'connect.disconnected': 'dApp থেকে সংযোগ বিচ্ছিন্ন হয়েছে',
   'connect.locked': 'ওয়ালেট লক করা আছে। অনুগ্রহ করে আনলক করে আবার চেষ্টা করুন।',
   'network.label': 'নেটওয়ার্ক',
@@ -1754,7 +1845,8 @@ const bn: Translations = {
   'network.invalidUrl': 'একটি বৈধ http(s) URL লিখুন',
   'network.invalidName': 'একটি নেটওয়ার্কের নাম লিখুন',
   'network.duplicate': 'সেই আইডি দিয়ে একটি নেটওয়ার্ক আগে থেকেই বিদ্যমান',
-  'network.relayerHint': 'রিলেয়ার শুধুমাত্র ইন্টারঅ্যাকটিভ সার্কেল কম্পিউটের জন্য ব্যবহৃত হয়। স্ট্যাটিক ব্রাউজিং এটি ছাড়াই কাজ করে।',
+  'network.relayerHint':
+    'রিলেয়ার শুধুমাত্র ইন্টারঅ্যাকটিভ সার্কেল কম্পিউটের জন্য ব্যবহৃত হয়। স্ট্যাটিক ব্রাউজিং এটি ছাড়াই কাজ করে।',
   'browser.open': 'খুলুন',
   'browser.back': 'পিছনে',
   'browser.forward': 'এগিয়ে',
@@ -1794,7 +1886,8 @@ const bn: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'PIN নিশ্চিত করুন',
   'create.mnemonic': 'মেমোনিক (১২/১৫/১৮/২১/২৪ শব্দ)',
-  'create.accept': 'আমি বুঝি যে মেমোনিকটি কেবল একবার দেখানো হবে এবং এটি নিরাপদে ব্যাকআপ করার দায়িত্ব আমার।',
+  'create.accept':
+    'আমি বুঝি যে মেমোনিকটি কেবল একবার দেখানো হবে এবং এটি নিরাপদে ব্যাকআপ করার দায়িত্ব আমার।',
   'create.button': 'ওয়ালেট তৈরি করুন',
   'create.importButton': 'ওয়ালেট আমদানি করুন',
   'create.back': 'আনলকে ফিরে যান',
@@ -1827,7 +1920,8 @@ const bn: Translations = {
   'send.message': 'বার্তা (ঐচ্ছিক)',
   'send.pin': 'PIN',
   'send.button': 'স্বাক্ষর ও পাঠান',
-  'send.invalidAddr': 'ঠিকানাটি ৪৭ অক্ষরের হতে হবে, oct দিয়ে শুরু হতে হবে এবং বৈধ base58 ব্যবহার করতে হবে।',
+  'send.invalidAddr':
+    'ঠিকানাটি ৪৭ অক্ষরের হতে হবে, oct দিয়ে শুরু হতে হবে এবং বৈধ base58 ব্যবহার করতে হবে।',
   'send.validAddr': 'বৈধ Octra ঠিকানা',
   'send.submitted': 'লেনদেন জমা দেওয়া হয়েছে',
   'send.copyHash': 'হ্যাশ কপি করুন',
@@ -1853,10 +1947,12 @@ const bn: Translations = {
   'settings.viewExplorer': 'এক্সপ্লোরারে ওয়ালেট দেখুন',
   'settings.viewOnExplorer': 'এক্সপ্লোরারে ওয়ালেট দেখুন',
   'settings.relayerUrl': 'রিলেয়ার URL',
-  'settings.relayerHint': 'oct:// গণনার জন্য সার্কেল রিলেয়ার। ঐচ্ছিক — স্ট্যাটিক ব্রাউজিং এটি ছাড়াই কাজ করে।',
+  'settings.relayerHint':
+    'oct:// গণনার জন্য সার্কেল রিলেয়ার। ঐচ্ছিক — স্ট্যাটিক ব্রাউজিং এটি ছাড়াই কাজ করে।',
   'settings.invalidUrl': 'অবৈধ URL',
   'settings.saveUrls': 'কাস্টম URL সংরক্ষণ করুন',
-  'settings.networkApplyNote': 'নেটওয়ার্ক নির্বাচন অবিলম্বে প্রয়োগ হয়। শুধুমাত্র ম্যানুয়াল URL সম্পাদনা সংরক্ষণ করা প্রয়োজন।',
+  'settings.networkApplyNote':
+    'নেটওয়ার্ক নির্বাচন অবিলম্বে প্রয়োগ হয়। শুধুমাত্র ম্যানুয়াল URL সম্পাদনা সংরক্ষণ করা প্রয়োজন।',
   'settings.customNetworks': 'কাস্টম নেটওয়ার্ক',
   'settings.networkName': 'নেটওয়ার্কের নাম',
   'settings.networkNameRequired': 'নেটওয়ার্কের নাম আবশ্যক',
@@ -1864,10 +1960,12 @@ const bn: Translations = {
   'settings.networkAdded': 'নেটওয়ার্ক যোগ করা হয়েছে',
   'settings.networkRemoved': 'নেটওয়ার্ক সরানো হয়েছে',
   'settings.exportKey': 'প্রাইভেট কী এক্সপোর্ট করুন',
-  'settings.exportDesc': '৬৪-বাইট Ed25519 সিক্রেট কী (seed||pub) base64 হিসেবে এক্সপোর্ট হয়। এই কী যার কাছে থাকবে সে আপনার ওয়ালেট নিয়ন্ত্রণ করতে পারবে — অত্যন্ত সতর্কতার সাথে এটি ব্যবহার করুন।',
+  'settings.exportDesc':
+    '৬৪-বাইট Ed25519 সিক্রেট কী (seed||pub) base64 হিসেবে এক্সপোর্ট হয়। এই কী যার কাছে থাকবে সে আপনার ওয়ালেট নিয়ন্ত্রণ করতে পারবে — অত্যন্ত সতর্কতার সাথে এটি ব্যবহার করুন।',
   'settings.exportBtn': 'প্রাইভেট কী এক্সপোর্ট করুন',
   'settings.pvac': 'PVAC (FHE) মডিউল — অটো-লোড',
-  'settings.pvacDesc': 'PVAC WASM মডিউল এনক্রিপ্টেড ব্যালেন্স অপারেশন (FHE) এবং জিরো-নলেজ প্রুফ সরবরাহ করে। একটি ওয়ালেট আনলক করা হলে এটি স্বয়ংক্রিয়ভাবে লোড হয়।',
+  'settings.pvacDesc':
+    'PVAC WASM মডিউল এনক্রিপ্টেড ব্যালেন্স অপারেশন (FHE) এবং জিরো-নলেজ প্রুফ সরবরাহ করে। একটি ওয়ালেট আনলক করা হলে এটি স্বয়ংক্রিয়ভাবে লোড হয়।',
   'settings.pvacReload': 'PVAC পুনরায় লোড করুন',
   'settings.pvacHow': 'অটো-লোড যেভাবে কাজ করে:',
   'settings.language': 'ভাষা',
@@ -1890,7 +1988,8 @@ const bn: Translations = {
   'proc.importing': 'ওয়ালেট আমদানি করা হচ্ছে',
   'proc.unlocking': 'ওয়ালেট আনলক করা হচ্ছে',
   'toast.unlocked': 'ওয়ালেট আনলক হয়েছে — PVAC WASM ব্যাকগ্রাউন্ডে লোড হচ্ছে',
-  'toast.created': 'ওয়ালেট তৈরি হয়েছে। আপনার মেমোনিক সংরক্ষণ করুন, তারপর চালিয়ে যান-এ ক্লিক করুন।',
+  'toast.created':
+    'ওয়ালেট তৈরি হয়েছে। আপনার মেমোনিক সংরক্ষণ করুন, তারপর চালিয়ে যান-এ ক্লিক করুন।',
   'toast.imported': 'ওয়ালেট সফলভাবে আমদানি হয়েছে',
   'toast.activated': 'ওয়ালেট সক্রিয় হয়েছে — PVAC WASM ব্যাকগ্রাউন্ডে লোড হচ্ছে',
   'toast.copied': 'ঠিকানা কপি করা হয়েছে',
@@ -1900,12 +1999,12 @@ const bn: Translations = {
   'toast.themeSwitch': 'থিম:',
   'toast.pvacReady': 'PVAC WASM লোড হয়েছে — FHE অপারেশন উপলব্ধ',
   'toast.pvacFailed': 'PVAC লোড ব্যর্থ হয়েছে',
-  'toast.pvacUnavailable': 'PVAC FHE মডিউল লোড হয়নি — স্ট্যান্ডার্ড ওয়ালেট বৈশিষ্ট্যগুলো স্বাভাবিকভাবে কাজ করে।',
+  'toast.pvacUnavailable':
+    'PVAC FHE মডিউল লোড হয়নি — স্ট্যান্ডার্ড ওয়ালেট বৈশিষ্ট্যগুলো স্বাভাবিকভাবে কাজ করে।',
   'toast.noWallet': 'কোনো ওয়ালেট লোড নেই — PVAC আরম্ভ করা যাচ্ছে না',
   'toast.sendSuccess': 'লেনদেন সফলভাবে জমা দেওয়া হয়েছে',
   'toast.sendFail': 'পাঠানো ব্যর্থ হয়েছে',
 };
-
 
 const ru: Translations = {
   'common.save': 'Сохранить',
@@ -1939,7 +2038,8 @@ const ru: Translations = {
   'nav.settings': 'Настройки',
   'nav.docs': 'Документация',
   'docs.title': 'Документация',
-  'docs.sub': 'Руководство пользователя, справочник разработчика и заметки о безопасности — в составе этой сборки.',
+  'docs.sub':
+    'Руководство пользователя, справочник разработчика и заметки о безопасности — в составе этой сборки.',
   'docs.tabGuide': 'Руководство пользователя',
   'docs.tabDeveloper': 'Разработчику',
   'docs.tabSecurity': 'Безопасность',
@@ -1952,7 +2052,8 @@ const ru: Translations = {
   'nav.more': 'Ещё',
   'nav.receive': 'Получить',
   'tokens.title': 'Токены',
-  'tokens.tooltip': 'Токены OCS01 — это смарт-контракты. Балансы считываются напрямую из хранилища контракта.',
+  'tokens.tooltip':
+    'Токены OCS01 — это смарт-контракты. Балансы считываются напрямую из хранилища контракта.',
   'tokens.holdings': 'Ваши токены',
   'tokens.addLabel': 'Добавить токен по адресу контракта',
   'tokens.add': 'Добавить',
@@ -1960,26 +2061,33 @@ const ru: Translations = {
   'tokens.invalidAddress': 'Недействительный адрес контракта',
   'tokens.remove': 'Удалить',
   'tokens.removeTitle': 'Удалить токен',
-  'tokens.removeConfirm': 'Прекратить отслеживание {symbol}? Это повлияет только на отображение в этом кошельке — ваш баланс в сети не изменится.',
+  'tokens.removeConfirm':
+    'Прекратить отслеживание {symbol}? Это повлияет только на отображение в этом кошельке — ваш баланс в сети не изменится.',
   'tokens.scan': 'Сканировать снова',
-  'tokens.autoExplainer': 'Токены находятся автоматически: полученный вами токен не оставляет следов в истории транзакций, поэтому этот кошелёк считывает каждый контракт токенов в активной сети и сохраняет те, что есть на вашем адресе. Известные балансы перечитываются при каждом открытии этой панели.',
+  'tokens.autoExplainer':
+    'Токены находятся автоматически: полученный вами токен не оставляет следов в истории транзакций, поэтому этот кошелёк считывает каждый контракт токенов в активной сети и сохраняет те, что есть на вашем адресе. Известные балансы перечитываются при каждом открытии этой панели.',
   'tokens.discovering': 'Ищем ваши токены…',
   'tokens.scanFound': 'Найдено: {n}',
   'tokens.scanDone': 'Сканирование завершено — {n} токен(ов)',
   'tokens.scanCancelled': 'Сканирование отменено',
   'tokens.deployed': 'развёрнут вами',
   'tokens.onNetwork': 'в сети {network}',
-  'tokens.partial': 'Не удалось прочитать {n} контракт(ов) при последнем сканировании, поэтому какой-то токен может отсутствовать. Повтор произойдёт автоматически — либо нажмите «Сканировать снова».',
+  'tokens.partial':
+    'Не удалось прочитать {n} контракт(ов) при последнем сканировании, поэтому какой-то токен может отсутствовать. Повтор произойдёт автоматически — либо нажмите «Сканировать снова».',
   'tokens.searchingTitle': 'Поиск ваших токенов',
-  'tokens.searchingDesc': 'Проверяем каждый контракт токенов в сети {network}. Найденные токены будут появляться здесь.',
+  'tokens.searchingDesc':
+    'Проверяем каждый контракт токенов в сети {network}. Найденные токены будут появляться здесь.',
   'tokens.emptyTitle': 'Пока нет токенов',
-  'tokens.emptyDesc': 'На этом адресе нет баланса токенов в сети {network}. Если вы знаете адрес контракта, добавьте его вручную.',
+  'tokens.emptyDesc':
+    'На этом адресе нет баланса токенов в сети {network}. Если вы знаете адрес контракта, добавьте его вручную.',
   'tokens.unknownSymbol': 'Неизвестно',
   'tokens.manual': 'добавлен вручную',
   'tokens.incomplete': 'неполные метаданные',
-  'tokens.unscaledHint': 'Этот контракт не публикует значение decimals, поэтому баланс показан в сырых базовых единицах и его истинный масштаб неизвестен.',
+  'tokens.unscaledHint':
+    'Этот контракт не публикует значение decimals, поэтому баланс показан в сырых базовых единицах и его истинный масштаб неизвестен.',
   'tokens.rawUnits': 'raw',
-  'tokens.spoofWarning': 'Любой может развернуть токен под любым именем или символом. Всегда проверяйте адрес контракта, прежде чем доверять токену или переводить его.',
+  'tokens.spoofWarning':
+    'Любой может развернуть токен под любым именем или символом. Всегда проверяйте адрес контракта, прежде чем доверять токену или переводить его.',
   'tokenTx.title': 'Отправить',
   'tokenTx.send': 'Отправить',
   'tokenTx.recipient': 'Получатель',
@@ -1996,11 +2104,14 @@ const ru: Translations = {
   'tokenTx.selfTransfer': 'Контракт этого токена запрещает переводы на ваш собственный адрес',
   'tokenTx.tooPrecise': 'Этот токен поддерживает не более {n} знаков после запятой',
   'tokenTx.tooLarge': 'Сумма слишком велика для этого токена',
-  'tokenTx.unknownDecimals': 'Этот контракт не публикует значение decimals, поэтому сумму нельзя безопасно масштабировать. Отправка отключена.',
-  'tokenTx.irreversible': 'Переводы токенов нельзя отменить. Внимательно проверьте получателя и точную сумму.',
+  'tokenTx.unknownDecimals':
+    'Этот контракт не публикует значение decimals, поэтому сумму нельзя безопасно масштабировать. Отправка отключена.',
+  'tokenTx.irreversible':
+    'Переводы токенов нельзя отменить. Внимательно проверьте получателя и точную сумму.',
   'connect.disconnect': 'Отключиться',
   'connect.disconnectTitle': 'Отключиться от dApp?',
-  'connect.disconnectMessage': 'Это завершит текущий сеанс. В следующий раз нужно будет снова подключиться и подтвердить доступ.',
+  'connect.disconnectMessage':
+    'Это завершит текущий сеанс. В следующий раз нужно будет снова подключиться и подтвердить доступ.',
   'connect.disconnected': 'Отключено от dApp',
   'connect.locked': 'Кошелёк заблокирован. Разблокируйте его и попробуйте снова.',
   'network.label': 'Сеть',
@@ -2018,7 +2129,8 @@ const ru: Translations = {
   'network.invalidUrl': 'Введите действительный http(s) URL',
   'network.invalidName': 'Введите название сети',
   'network.duplicate': 'Сеть с таким ID уже существует',
-  'network.relayerHint': 'Релеер используется только для интерактивных вычислений кругов. Статический просмотр работает без него.',
+  'network.relayerHint':
+    'Релеер используется только для интерактивных вычислений кругов. Статический просмотр работает без него.',
   'browser.open': 'Открыть',
   'browser.back': 'Назад',
   'browser.forward': 'Вперёд',
@@ -2028,7 +2140,8 @@ const ru: Translations = {
   'browser.noBookmarks': 'Пока нет закладок',
   'browser.sealed': 'Запечатано',
   'browser.public': 'Публичный',
-  'browser.passphrasePrompt': 'Этот круг запечатан. Введите его кодовую фразу для расшифровки и просмотра.',
+  'browser.passphrasePrompt':
+    'Этот круг запечатан. Введите его кодовую фразу для расшифровки и просмотра.',
   'browser.passphrase': 'Кодовая фраза',
   'browser.unlock': 'Разблокировать',
   'browser.error': 'Не удалось загрузить',
@@ -2058,7 +2171,8 @@ const ru: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'Подтвердите PIN',
   'create.mnemonic': 'Мнемоника (12/15/18/21/24 слов)',
-  'create.accept': 'Я понимаю, что мнемоника будет показана только один раз и что я отвечаю за её надёжное резервное копирование.',
+  'create.accept':
+    'Я понимаю, что мнемоника будет показана только один раз и что я отвечаю за её надёжное резервное копирование.',
   'create.button': 'Создать кошелёк',
   'create.importButton': 'Импортировать кошелёк',
   'create.back': 'Назад к разблокировке',
@@ -2091,13 +2205,15 @@ const ru: Translations = {
   'send.message': 'Сообщение (необязательно)',
   'send.pin': 'PIN',
   'send.button': 'Подписать и отправить',
-  'send.invalidAddr': 'Адрес должен содержать 47 символов, начинаться с «oct» и использовать корректный base58.',
+  'send.invalidAddr':
+    'Адрес должен содержать 47 символов, начинаться с «oct» и использовать корректный base58.',
   'send.validAddr': 'Действительный адрес Octra',
   'send.submitted': 'Транзакция отправлена',
   'send.copyHash': 'Копировать хеш',
   'history.title': 'История транзакций',
   'history.empty': 'Пока нет транзакций',
-  'history.emptyDesc': 'Ваша история транзакций появится здесь после того, как вы отправите или получите OCT.',
+  'history.emptyDesc':
+    'Ваша история транзакций появится здесь после того, как вы отправите или получите OCT.',
   'history.error': 'Не удалось загрузить историю',
   'history.cached': 'Кэш',
   'history.showing': 'Показано',
@@ -2117,10 +2233,12 @@ const ru: Translations = {
   'settings.viewExplorer': 'Посмотреть кошелёк в обозревателе',
   'settings.viewOnExplorer': 'Посмотреть кошелёк в обозревателе',
   'settings.relayerUrl': 'URL релеера',
-  'settings.relayerHint': 'Релеер круга для вычислений oct://. Необязательно — статический просмотр работает без него.',
+  'settings.relayerHint':
+    'Релеер круга для вычислений oct://. Необязательно — статический просмотр работает без него.',
   'settings.invalidUrl': 'Недействительный URL',
   'settings.saveUrls': 'Сохранить пользовательские URL',
-  'settings.networkApplyNote': 'Выбор сети применяется немедленно. Сохранения требуют только ручные изменения URL.',
+  'settings.networkApplyNote':
+    'Выбор сети применяется немедленно. Сохранения требуют только ручные изменения URL.',
   'settings.customNetworks': 'Пользовательские сети',
   'settings.networkName': 'Название сети',
   'settings.networkNameRequired': 'Название сети обязательно',
@@ -2128,10 +2246,12 @@ const ru: Translations = {
   'settings.networkAdded': 'Сеть добавлена',
   'settings.networkRemoved': 'Сеть удалена',
   'settings.exportKey': 'Экспорт закрытого ключа',
-  'settings.exportDesc': 'Экспортирует 64-байтовый секретный ключ Ed25519 (seed||pub) в формате base64. Любой, у кого окажется этот ключ, сможет управлять вашим кошельком — обращайтесь с ним предельно осторожно.',
+  'settings.exportDesc':
+    'Экспортирует 64-байтовый секретный ключ Ed25519 (seed||pub) в формате base64. Любой, у кого окажется этот ключ, сможет управлять вашим кошельком — обращайтесь с ним предельно осторожно.',
   'settings.exportBtn': 'Экспортировать закрытый ключ',
   'settings.pvac': 'Модуль PVAC (FHE) — автозагрузка',
-  'settings.pvacDesc': 'Модуль PVAC WASM обеспечивает операции с зашифрованным балансом (FHE) и доказательства с нулевым разглашением. Он автоматически загружается при разблокировке кошелька.',
+  'settings.pvacDesc':
+    'Модуль PVAC WASM обеспечивает операции с зашифрованным балансом (FHE) и доказательства с нулевым разглашением. Он автоматически загружается при разблокировке кошелька.',
   'settings.pvacReload': 'Перезагрузить PVAC',
   'settings.pvacHow': 'Как работает автозагрузка:',
   'settings.language': 'Язык',
@@ -2164,12 +2284,12 @@ const ru: Translations = {
   'toast.themeSwitch': 'Тема:',
   'toast.pvacReady': 'PVAC WASM загружен — операции FHE доступны',
   'toast.pvacFailed': 'Не удалось загрузить PVAC',
-  'toast.pvacUnavailable': 'Модуль PVAC FHE не загружен — стандартные функции кошелька работают в обычном режиме.',
+  'toast.pvacUnavailable':
+    'Модуль PVAC FHE не загружен — стандартные функции кошелька работают в обычном режиме.',
   'toast.noWallet': 'Кошелёк не загружен — невозможно инициализировать PVAC',
   'toast.sendSuccess': 'Транзакция успешно отправлена',
   'toast.sendFail': 'Не удалось отправить',
 };
-
 
 const pt: Translations = {
   'common.save': 'Salvar',
@@ -2203,11 +2323,13 @@ const pt: Translations = {
   'nav.settings': 'Configurações',
   'nav.docs': 'Documentação',
   'docs.title': 'Documentação',
-  'docs.sub': 'O guia, a referência para desenvolvedores e as notas de segurança, servidos desta build.',
+  'docs.sub':
+    'O guia, a referência para desenvolvedores e as notas de segurança, servidos desta build.',
   'docs.tabGuide': 'Guia do usuário',
   'docs.tabDeveloper': 'Desenvolvedor',
   'docs.tabSecurity': 'Segurança',
-  'docs.untranslated': 'Este documento ainda não foi traduzido para o seu idioma — a versão original em inglês está sendo exibida.',
+  'docs.untranslated':
+    'Este documento ainda não foi traduzido para o seu idioma — a versão original em inglês está sendo exibida.',
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Privacidade',
   'nav.contracts': 'Contratos',
@@ -2216,7 +2338,8 @@ const pt: Translations = {
   'nav.more': 'Mais',
   'nav.receive': 'Receber',
   'tokens.title': 'Tokens',
-  'tokens.tooltip': 'Os tokens OCS01 são contratos inteligentes. Os saldos são lidos diretamente do armazenamento do contrato.',
+  'tokens.tooltip':
+    'Os tokens OCS01 são contratos inteligentes. Os saldos são lidos diretamente do armazenamento do contrato.',
   'tokens.holdings': 'Os seus tokens',
   'tokens.addLabel': 'Adicionar token por endereço de contrato',
   'tokens.add': 'Adicionar',
@@ -2224,26 +2347,33 @@ const pt: Translations = {
   'tokens.invalidAddress': 'Endereço de contrato inválido',
   'tokens.remove': 'Remover',
   'tokens.removeTitle': 'Remover token',
-  'tokens.removeConfirm': 'Deixar de monitorizar {symbol}? Isto afeta apenas esta vista da wallet — o seu saldo na cadeia não é alterado.',
+  'tokens.removeConfirm':
+    'Deixar de monitorizar {symbol}? Isto afeta apenas esta vista da wallet — o seu saldo na cadeia não é alterado.',
   'tokens.scan': 'Procurar novamente',
-  'tokens.autoExplainer': 'Os tokens são encontrados automaticamente: um token que recebeu não deixa rasto no seu histórico de transações, por isso esta wallet lê todos os contratos de token na rede ativa e mantém os que o seu endereço possui. Os saldos conhecidos são relidos sempre que abre este painel.',
+  'tokens.autoExplainer':
+    'Os tokens são encontrados automaticamente: um token que recebeu não deixa rasto no seu histórico de transações, por isso esta wallet lê todos os contratos de token na rede ativa e mantém os que o seu endereço possui. Os saldos conhecidos são relidos sempre que abre este painel.',
   'tokens.discovering': 'À procura dos seus tokens…',
   'tokens.scanFound': '{n} encontrado(s)',
   'tokens.scanDone': 'Verificação concluída — {n} token(s)',
   'tokens.scanCancelled': 'Verificação cancelada',
   'tokens.deployed': 'implementado por si',
   'tokens.onNetwork': 'em {network}',
-  'tokens.partial': 'Não foi possível ler {n} contrato(s) na última verificação, pelo que um token pode ainda estar em falta. Isto é repetido automaticamente, ou verifique novamente agora.',
+  'tokens.partial':
+    'Não foi possível ler {n} contrato(s) na última verificação, pelo que um token pode ainda estar em falta. Isto é repetido automaticamente, ou verifique novamente agora.',
   'tokens.searchingTitle': 'À procura dos seus tokens',
-  'tokens.searchingDesc': 'A verificar todos os contratos de token em {network}. Os tokens aparecem aqui à medida que são encontrados.',
+  'tokens.searchingDesc':
+    'A verificar todos os contratos de token em {network}. Os tokens aparecem aqui à medida que são encontrados.',
   'tokens.emptyTitle': 'Ainda sem tokens',
-  'tokens.emptyDesc': 'Este endereço não tem saldo de tokens em {network}. Se conhecer um endereço de contrato, pode adicioná-lo manualmente.',
+  'tokens.emptyDesc':
+    'Este endereço não tem saldo de tokens em {network}. Se conhecer um endereço de contrato, pode adicioná-lo manualmente.',
   'tokens.unknownSymbol': 'Desconhecido',
   'tokens.manual': 'adicionado manualmente',
   'tokens.incomplete': 'metadados incompletos',
-  'tokens.unscaledHint': 'Este contrato não publica um valor de decimais, pelo que o saldo é apresentado em unidades-base brutas e a sua escala real é desconhecida.',
+  'tokens.unscaledHint':
+    'Este contrato não publica um valor de decimais, pelo que o saldo é apresentado em unidades-base brutas e a sua escala real é desconhecida.',
   'tokens.rawUnits': 'bruto',
-  'tokens.spoofWarning': 'Qualquer pessoa pode implementar um token com qualquer nome ou símbolo. Verifique sempre o endereço do contrato antes de confiar ou transferir um token.',
+  'tokens.spoofWarning':
+    'Qualquer pessoa pode implementar um token com qualquer nome ou símbolo. Verifique sempre o endereço do contrato antes de confiar ou transferir um token.',
   'tokenTx.title': 'Enviar',
   'tokenTx.send': 'Enviar',
   'tokenTx.recipient': 'Destinatário',
@@ -2257,20 +2387,25 @@ const pt: Translations = {
   'tokenTx.sent': 'Transferência submetida:',
   'tokenTx.insufficient': 'O montante excede o seu saldo',
   'tokenTx.badAmount': 'Introduza um montante válido',
-  'tokenTx.selfTransfer': 'Este contrato de token rejeita transferências para o seu próprio endereço',
+  'tokenTx.selfTransfer':
+    'Este contrato de token rejeita transferências para o seu próprio endereço',
   'tokenTx.tooPrecise': 'Este token suporta no máximo {n} casas decimais',
   'tokenTx.tooLarge': 'O montante é demasiado grande para este token',
-  'tokenTx.unknownDecimals': 'Este contrato não publica um valor de decimais, pelo que os montantes não podem ser escalados com segurança. O envio está desativado.',
-  'tokenTx.irreversible': 'As transferências de tokens não podem ser revertidas. Verifique cuidadosamente o destinatário e o montante bruto.',
+  'tokenTx.unknownDecimals':
+    'Este contrato não publica um valor de decimais, pelo que os montantes não podem ser escalados com segurança. O envio está desativado.',
+  'tokenTx.irreversible':
+    'As transferências de tokens não podem ser revertidas. Verifique cuidadosamente o destinatário e o montante bruto.',
   'connect.disconnect': 'Desligar',
   'connect.disconnectTitle': 'Desligar da dApp?',
-  'connect.disconnectMessage': 'Isto termina a sessão atual. Terá de voltar a ligar e a aprovar novamente da próxima vez.',
+  'connect.disconnectMessage':
+    'Isto termina a sessão atual. Terá de voltar a ligar e a aprovar novamente da próxima vez.',
   'connect.disconnected': 'Desligado da dApp',
   'connect.locked': 'A wallet está bloqueada. Desbloqueie e tente novamente.',
   'network.label': 'Rede',
   'network.switched': 'Rede alterada',
   'network.switchFailed': 'Falha ao alterar a rede',
-  'network.appliedInstantly': 'As alterações são aplicadas imediatamente — não é necessário reiniciar.',
+  'network.appliedInstantly':
+    'As alterações são aplicadas imediatamente — não é necessário reiniciar.',
   'network.custom': 'Redes personalizadas',
   'network.addCustom': 'Adicionar rede personalizada',
   'network.name': 'Nome da rede',
@@ -2282,7 +2417,8 @@ const pt: Translations = {
   'network.invalidUrl': 'Introduza um URL http(s) válido',
   'network.invalidName': 'Introduza um nome de rede',
   'network.duplicate': 'Já existe uma rede com esse ID',
-  'network.relayerHint': 'O relayer é utilizado apenas para computação interativa de círculos. A navegação estática funciona sem ele.',
+  'network.relayerHint':
+    'O relayer é utilizado apenas para computação interativa de círculos. A navegação estática funciona sem ele.',
   'browser.open': 'Abrir',
   'browser.back': 'Voltar',
   'browser.forward': 'Avançar',
@@ -2292,7 +2428,8 @@ const pt: Translations = {
   'browser.noBookmarks': 'Ainda não há favoritos',
   'browser.sealed': 'Selado',
   'browser.public': 'Público',
-  'browser.passphrasePrompt': 'Este círculo está selado. Digite sua frase-senha para descriptografar e visualizar.',
+  'browser.passphrasePrompt':
+    'Este círculo está selado. Digite sua frase-senha para descriptografar e visualizar.',
   'browser.passphrase': 'Frase-senha',
   'browser.unlock': 'Desbloquear',
   'browser.error': 'Falha ao carregar',
@@ -2310,7 +2447,8 @@ const pt: Translations = {
   'unlock.pin': 'PIN',
   'unlock.button': 'Desbloquear Wallet',
   'unlock.create': 'Criar Nova Wallet',
-  'unlock.noWallet': 'Não foi encontrada nenhuma wallet guardada. Crie uma nova wallet para começar.',
+  'unlock.noWallet':
+    'Não foi encontrada nenhuma wallet guardada. Crie uma nova wallet para começar.',
   'unlock.pinReq': 'Requisitos do PIN:',
   'unlock.pinReq1': '6–64 caracteres',
   'unlock.pinReq2': 'Quaisquer caracteres à sua escolha',
@@ -2322,7 +2460,8 @@ const pt: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'Confirmar PIN',
   'create.mnemonic': 'Mnemónica (12/15/18/21/24 palavras)',
-  'create.accept': 'Compreendo que a mnemónica será mostrada apenas uma vez e que sou responsável por fazer a sua cópia de segurança.',
+  'create.accept':
+    'Compreendo que a mnemónica será mostrada apenas uma vez e que sou responsável por fazer a sua cópia de segurança.',
   'create.button': 'Criar Wallet',
   'create.importButton': 'Importar Wallet',
   'create.back': 'Voltar ao Desbloqueio',
@@ -2361,7 +2500,8 @@ const pt: Translations = {
   'send.copyHash': 'Copiar Hash',
   'history.title': 'Histórico de Transações',
   'history.empty': 'Ainda sem transações',
-  'history.emptyDesc': 'O seu histórico de transações aparecerá aqui depois de enviar ou receber OCT.',
+  'history.emptyDesc':
+    'O seu histórico de transações aparecerá aqui depois de enviar ou receber OCT.',
   'history.error': 'Falha ao carregar o histórico',
   'history.cached': 'Em cache',
   'history.showing': 'A mostrar',
@@ -2381,10 +2521,12 @@ const pt: Translations = {
   'settings.viewExplorer': 'Ver wallet no explorador',
   'settings.viewOnExplorer': 'Ver wallet no explorador',
   'settings.relayerUrl': 'URL do relayer',
-  'settings.relayerHint': 'Relayer de círculo para computação oct://. Opcional — a navegação estática funciona sem ele.',
+  'settings.relayerHint':
+    'Relayer de círculo para computação oct://. Opcional — a navegação estática funciona sem ele.',
   'settings.invalidUrl': 'URL inválida',
   'settings.saveUrls': 'Salvar URLs personalizadas',
-  'settings.networkApplyNote': 'A seleção de rede é aplicada imediatamente. Apenas edições manuais de URL precisam ser salvas.',
+  'settings.networkApplyNote':
+    'A seleção de rede é aplicada imediatamente. Apenas edições manuais de URL precisam ser salvas.',
   'settings.customNetworks': 'Redes personalizadas',
   'settings.networkName': 'Nome da rede',
   'settings.networkNameRequired': 'O nome da rede é obrigatório',
@@ -2392,10 +2534,12 @@ const pt: Translations = {
   'settings.networkAdded': 'Rede adicionada',
   'settings.networkRemoved': 'Rede removida',
   'settings.exportKey': 'Exportar Chave Privada',
-  'settings.exportDesc': 'Exporta a chave secreta Ed25519 de 64 bytes (seed||pub) como base64. Quem tiver esta chave pode controlar a sua wallet — manuseie com extremo cuidado.',
+  'settings.exportDesc':
+    'Exporta a chave secreta Ed25519 de 64 bytes (seed||pub) como base64. Quem tiver esta chave pode controlar a sua wallet — manuseie com extremo cuidado.',
   'settings.exportBtn': 'Exportar Chave Privada',
   'settings.pvac': 'Módulo PVAC (FHE) — Carregamento Automático',
-  'settings.pvacDesc': 'O módulo WASM do PVAC fornece operações de saldo cifrado (FHE) e provas de conhecimento zero. É carregado automaticamente quando uma wallet é desbloqueada.',
+  'settings.pvacDesc':
+    'O módulo WASM do PVAC fornece operações de saldo cifrado (FHE) e provas de conhecimento zero. É carregado automaticamente quando uma wallet é desbloqueada.',
   'settings.pvacReload': 'Recarregar PVAC',
   'settings.pvacHow': 'Como funciona o carregamento automático:',
   'settings.language': 'Idioma',
@@ -2428,12 +2572,12 @@ const pt: Translations = {
   'toast.themeSwitch': 'Tema:',
   'toast.pvacReady': 'WASM do PVAC carregado — operações FHE disponíveis',
   'toast.pvacFailed': 'Falha ao carregar o PVAC',
-  'toast.pvacUnavailable': 'Módulo FHE do PVAC não carregado — as funcionalidades padrão da wallet funcionam normalmente.',
+  'toast.pvacUnavailable':
+    'Módulo FHE do PVAC não carregado — as funcionalidades padrão da wallet funcionam normalmente.',
   'toast.noWallet': 'Nenhuma wallet carregada — não é possível iniciar o PVAC',
   'toast.sendSuccess': 'Transação submetida com sucesso',
   'toast.sendFail': 'Falha ao enviar',
 };
-
 
 const id: Translations = {
   'common.save': 'Simpan',
@@ -2467,11 +2611,13 @@ const id: Translations = {
   'nav.settings': 'Pengaturan',
   'nav.docs': 'Dokumentasi',
   'docs.title': 'Dokumentasi',
-  'docs.sub': 'Panduan pengguna, referensi pengembang, dan catatan keamanan — disajikan langsung dari build ini.',
+  'docs.sub':
+    'Panduan pengguna, referensi pengembang, dan catatan keamanan — disajikan langsung dari build ini.',
   'docs.tabGuide': 'Panduan Pengguna',
   'docs.tabDeveloper': 'Pengembang',
   'docs.tabSecurity': 'Keamanan',
-  'docs.untranslated': 'Dokumen ini belum diterjemahkan ke bahasa yang Anda pilih — menampilkan versi asli bahasa Inggris.',
+  'docs.untranslated':
+    'Dokumen ini belum diterjemahkan ke bahasa yang Anda pilih — menampilkan versi asli bahasa Inggris.',
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Privasi',
   'nav.contracts': 'Kontrak',
@@ -2480,7 +2626,8 @@ const id: Translations = {
   'nav.more': 'Lainnya',
   'nav.receive': 'Terima',
   'tokens.title': 'Token',
-  'tokens.tooltip': 'Token OCS01 adalah kontrak pintar. Saldo dibaca langsung dari penyimpanan kontrak.',
+  'tokens.tooltip':
+    'Token OCS01 adalah kontrak pintar. Saldo dibaca langsung dari penyimpanan kontrak.',
   'tokens.holdings': 'Token Anda',
   'tokens.addLabel': 'Tambahkan token melalui alamat kontrak',
   'tokens.add': 'Tambah',
@@ -2488,26 +2635,33 @@ const id: Translations = {
   'tokens.invalidAddress': 'Alamat kontrak tidak valid',
   'tokens.remove': 'Hapus',
   'tokens.removeTitle': 'Hapus token',
-  'tokens.removeConfirm': 'Berhenti melacak {symbol}? Ini hanya memengaruhi tampilan wallet ini — saldo on-chain Anda tidak berubah.',
+  'tokens.removeConfirm':
+    'Berhenti melacak {symbol}? Ini hanya memengaruhi tampilan wallet ini — saldo on-chain Anda tidak berubah.',
   'tokens.scan': 'Pindai lagi',
-  'tokens.autoExplainer': 'Token ditemukan secara otomatis: token yang Anda terima tidak meninggalkan jejak di riwayat transaksi Anda, jadi wallet ini membaca setiap kontrak token di jaringan aktif dan menyimpan yang dimiliki alamat Anda. Saldo yang diketahui dibaca ulang setiap kali Anda membuka panel ini.',
+  'tokens.autoExplainer':
+    'Token ditemukan secara otomatis: token yang Anda terima tidak meninggalkan jejak di riwayat transaksi Anda, jadi wallet ini membaca setiap kontrak token di jaringan aktif dan menyimpan yang dimiliki alamat Anda. Saldo yang diketahui dibaca ulang setiap kali Anda membuka panel ini.',
   'tokens.discovering': 'Mencari token Anda…',
   'tokens.scanFound': '{n} ditemukan',
   'tokens.scanDone': 'Pemindaian selesai — {n} token',
   'tokens.scanCancelled': 'Pemindaian dibatalkan',
   'tokens.deployed': 'di-deploy oleh Anda',
   'tokens.onNetwork': 'di {network}',
-  'tokens.partial': 'Tidak dapat membaca {n} kontrak pada pemindaian terakhir, jadi mungkin masih ada token yang hilang. Ini akan dicoba lagi secara otomatis, atau pindai lagi sekarang.',
+  'tokens.partial':
+    'Tidak dapat membaca {n} kontrak pada pemindaian terakhir, jadi mungkin masih ada token yang hilang. Ini akan dicoba lagi secara otomatis, atau pindai lagi sekarang.',
   'tokens.searchingTitle': 'Mencari token Anda',
-  'tokens.searchingDesc': 'Memeriksa setiap kontrak token di {network}. Token akan muncul di sini begitu ditemukan.',
+  'tokens.searchingDesc':
+    'Memeriksa setiap kontrak token di {network}. Token akan muncul di sini begitu ditemukan.',
   'tokens.emptyTitle': 'Belum ada token',
-  'tokens.emptyDesc': 'Alamat ini tidak memiliki saldo token di {network}. Jika Anda mengetahui alamat kontrak, Anda dapat menambahkannya secara manual.',
+  'tokens.emptyDesc':
+    'Alamat ini tidak memiliki saldo token di {network}. Jika Anda mengetahui alamat kontrak, Anda dapat menambahkannya secara manual.',
   'tokens.unknownSymbol': 'Tidak diketahui',
   'tokens.manual': 'ditambahkan secara manual',
   'tokens.incomplete': 'metadata tidak lengkap',
-  'tokens.unscaledHint': 'Kontrak ini tidak memublikasikan nilai decimals, sehingga saldo ditampilkan dalam unit dasar mentah dan skala aslinya tidak diketahui.',
+  'tokens.unscaledHint':
+    'Kontrak ini tidak memublikasikan nilai decimals, sehingga saldo ditampilkan dalam unit dasar mentah dan skala aslinya tidak diketahui.',
   'tokens.rawUnits': 'mentah',
-  'tokens.spoofWarning': 'Siapa pun dapat membuat token dengan nama atau simbol apa pun. Selalu verifikasi alamat kontrak sebelum mempercayai atau mentransfer token.',
+  'tokens.spoofWarning':
+    'Siapa pun dapat membuat token dengan nama atau simbol apa pun. Selalu verifikasi alamat kontrak sebelum mempercayai atau mentransfer token.',
   'tokenTx.title': 'Kirim',
   'tokenTx.send': 'Kirim',
   'tokenTx.recipient': 'Penerima',
@@ -2524,11 +2678,14 @@ const id: Translations = {
   'tokenTx.selfTransfer': 'Kontrak token ini menolak transfer ke alamat Anda sendiri',
   'tokenTx.tooPrecise': 'Token ini mendukung paling banyak {n} angka desimal',
   'tokenTx.tooLarge': 'Jumlah terlalu besar untuk token ini',
-  'tokenTx.unknownDecimals': 'Kontrak ini tidak memublikasikan nilai decimals, sehingga jumlah tidak dapat diskalakan dengan aman. Pengiriman dinonaktifkan.',
-  'tokenTx.irreversible': 'Transfer token tidak dapat dibatalkan. Periksa penerima dan jumlah mentahnya dengan cermat.',
+  'tokenTx.unknownDecimals':
+    'Kontrak ini tidak memublikasikan nilai decimals, sehingga jumlah tidak dapat diskalakan dengan aman. Pengiriman dinonaktifkan.',
+  'tokenTx.irreversible':
+    'Transfer token tidak dapat dibatalkan. Periksa penerima dan jumlah mentahnya dengan cermat.',
   'connect.disconnect': 'Putuskan sambungan',
   'connect.disconnectTitle': 'Putuskan sambungan dari dApp?',
-  'connect.disconnectMessage': 'Ini akan mengakhiri sesi saat ini. Anda perlu menyambung kembali dan menyetujui lagi lain kali.',
+  'connect.disconnectMessage':
+    'Ini akan mengakhiri sesi saat ini. Anda perlu menyambung kembali dan menyetujui lagi lain kali.',
   'connect.disconnected': 'Terputus dari dApp',
   'connect.locked': 'Wallet terkunci. Buka kunci lalu coba lagi.',
   'network.label': 'Jaringan',
@@ -2546,7 +2703,8 @@ const id: Translations = {
   'network.invalidUrl': 'Masukkan URL http(s) yang valid',
   'network.invalidName': 'Masukkan nama jaringan',
   'network.duplicate': 'Jaringan dengan ID tersebut sudah ada',
-  'network.relayerHint': 'Relayer hanya digunakan untuk komputasi lingkaran interaktif. Penjelajahan statis berfungsi tanpanya.',
+  'network.relayerHint':
+    'Relayer hanya digunakan untuk komputasi lingkaran interaktif. Penjelajahan statis berfungsi tanpanya.',
   'browser.open': 'Buka',
   'browser.back': 'Kembali',
   'browser.forward': 'Maju',
@@ -2556,7 +2714,8 @@ const id: Translations = {
   'browser.noBookmarks': 'Belum ada markah',
   'browser.sealed': 'Tersegel',
   'browser.public': 'Publik',
-  'browser.passphrasePrompt': 'Lingkaran ini tersegel. Masukkan frasa sandinya untuk mendekripsi dan melihat.',
+  'browser.passphrasePrompt':
+    'Lingkaran ini tersegel. Masukkan frasa sandinya untuk mendekripsi dan melihat.',
   'browser.passphrase': 'Frasa sandi',
   'browser.unlock': 'Buka kunci',
   'browser.error': 'Gagal memuat',
@@ -2586,7 +2745,8 @@ const id: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'Konfirmasi PIN',
   'create.mnemonic': 'Mnemonic (12/15/18/21/24 kata)',
-  'create.accept': 'Saya memahami bahwa mnemonic hanya akan ditampilkan sekali dan saya bertanggung jawab untuk mencadangkannya dengan aman.',
+  'create.accept':
+    'Saya memahami bahwa mnemonic hanya akan ditampilkan sekali dan saya bertanggung jawab untuk mencadangkannya dengan aman.',
   'create.button': 'Buat Wallet',
   'create.importButton': 'Impor Wallet',
   'create.back': 'Kembali ke Buka Kunci',
@@ -2625,7 +2785,8 @@ const id: Translations = {
   'send.copyHash': 'Salin Hash',
   'history.title': 'Riwayat Transaksi',
   'history.empty': 'Belum ada transaksi',
-  'history.emptyDesc': 'Riwayat transaksi Anda akan muncul di sini setelah Anda mengirim atau menerima OCT.',
+  'history.emptyDesc':
+    'Riwayat transaksi Anda akan muncul di sini setelah Anda mengirim atau menerima OCT.',
   'history.error': 'Gagal memuat riwayat',
   'history.cached': 'Cache',
   'history.showing': 'Menampilkan',
@@ -2645,10 +2806,12 @@ const id: Translations = {
   'settings.viewExplorer': 'Lihat wallet di explorer',
   'settings.viewOnExplorer': 'Lihat wallet di explorer',
   'settings.relayerUrl': 'URL relayer',
-  'settings.relayerHint': 'Relayer lingkaran untuk komputasi oct://. Opsional — penjelajahan statis berfungsi tanpanya.',
+  'settings.relayerHint':
+    'Relayer lingkaran untuk komputasi oct://. Opsional — penjelajahan statis berfungsi tanpanya.',
   'settings.invalidUrl': 'URL tidak valid',
   'settings.saveUrls': 'Simpan URL khusus',
-  'settings.networkApplyNote': 'Pemilihan jaringan berlaku segera. Hanya pengeditan URL manual yang perlu disimpan.',
+  'settings.networkApplyNote':
+    'Pemilihan jaringan berlaku segera. Hanya pengeditan URL manual yang perlu disimpan.',
   'settings.customNetworks': 'Jaringan Khusus',
   'settings.networkName': 'Nama jaringan',
   'settings.networkNameRequired': 'Nama jaringan wajib diisi',
@@ -2656,10 +2819,12 @@ const id: Translations = {
   'settings.networkAdded': 'Jaringan ditambahkan',
   'settings.networkRemoved': 'Jaringan dihapus',
   'settings.exportKey': 'Ekspor Kunci Pribadi',
-  'settings.exportDesc': 'Mengekspor kunci rahasia Ed25519 64-byte (seed||pub) sebagai base64. Siapa pun yang memiliki kunci ini dapat mengontrol wallet Anda — tangani dengan sangat hati-hati.',
+  'settings.exportDesc':
+    'Mengekspor kunci rahasia Ed25519 64-byte (seed||pub) sebagai base64. Siapa pun yang memiliki kunci ini dapat mengontrol wallet Anda — tangani dengan sangat hati-hati.',
   'settings.exportBtn': 'Ekspor Kunci Pribadi',
   'settings.pvac': 'Modul PVAC (FHE) — Muat Otomatis',
-  'settings.pvacDesc': 'Modul WASM PVAC menyediakan operasi saldo terenkripsi (FHE) dan bukti tanpa pengetahuan. Modul ini dimuat otomatis saat wallet dibuka kuncinya.',
+  'settings.pvacDesc':
+    'Modul WASM PVAC menyediakan operasi saldo terenkripsi (FHE) dan bukti tanpa pengetahuan. Modul ini dimuat otomatis saat wallet dibuka kuncinya.',
   'settings.pvacReload': 'Muat Ulang PVAC',
   'settings.pvacHow': 'Cara kerja muat otomatis:',
   'settings.language': 'Bahasa',
@@ -2692,12 +2857,12 @@ const id: Translations = {
   'toast.themeSwitch': 'Tema:',
   'toast.pvacReady': 'WASM PVAC dimuat — operasi FHE tersedia',
   'toast.pvacFailed': 'Gagal memuat PVAC',
-  'toast.pvacUnavailable': 'Modul FHE PVAC tidak dimuat — fitur wallet standar tetap berfungsi normal.',
+  'toast.pvacUnavailable':
+    'Modul FHE PVAC tidak dimuat — fitur wallet standar tetap berfungsi normal.',
   'toast.noWallet': 'Tidak ada wallet yang dimuat — tidak dapat menginisialisasi PVAC',
   'toast.sendSuccess': 'Transaksi berhasil dikirim',
   'toast.sendFail': 'Pengiriman gagal',
 };
-
 
 const ur: Translations = {
   'common.save': 'محفوظ کریں',
@@ -2735,7 +2900,8 @@ const ur: Translations = {
   'docs.tabGuide': 'صارف گائیڈ',
   'docs.tabDeveloper': 'ڈویلپر',
   'docs.tabSecurity': 'سیکیورٹی',
-  'docs.untranslated': 'یہ دستاویز ابھی آپ کی منتخب کردہ زبان میں ترجمہ نہیں ہوئی — اصل انگریزی متن دکھایا جا رہا ہے۔',
+  'docs.untranslated':
+    'یہ دستاویز ابھی آپ کی منتخب کردہ زبان میں ترجمہ نہیں ہوئی — اصل انگریزی متن دکھایا جا رہا ہے۔',
   'nav.wallet': 'والیٹ',
   'nav.privacy': 'پرائیویسی',
   'nav.contracts': 'کنٹریکٹس',
@@ -2744,7 +2910,8 @@ const ur: Translations = {
   'nav.more': 'مزید',
   'nav.receive': 'وصول کریں',
   'tokens.title': 'ٹوکنز',
-  'tokens.tooltip': 'OCS01 ٹوکنز سمارٹ کنٹریکٹس ہیں۔ بیلنسز براہِ راست کنٹریکٹ اسٹوریج سے پڑھے جاتے ہیں۔',
+  'tokens.tooltip':
+    'OCS01 ٹوکنز سمارٹ کنٹریکٹس ہیں۔ بیلنسز براہِ راست کنٹریکٹ اسٹوریج سے پڑھے جاتے ہیں۔',
   'tokens.holdings': 'آپ کے ٹوکنز',
   'tokens.addLabel': 'کنٹریکٹ پتے کے ذریعے ٹوکن شامل کریں',
   'tokens.add': 'شامل کریں',
@@ -2752,26 +2919,33 @@ const ur: Translations = {
   'tokens.invalidAddress': 'غلط کنٹریکٹ پتہ',
   'tokens.remove': 'ہٹائیں',
   'tokens.removeTitle': 'ٹوکن ہٹائیں',
-  'tokens.removeConfirm': '{symbol} کی ٹریکنگ بند کریں؟ اس کا اثر صرف اس والیٹ ویو پر ہوتا ہے — آپ کا آن-چین بیلنس تبدیل نہیں ہوتا۔',
+  'tokens.removeConfirm':
+    '{symbol} کی ٹریکنگ بند کریں؟ اس کا اثر صرف اس والیٹ ویو پر ہوتا ہے — آپ کا آن-چین بیلنس تبدیل نہیں ہوتا۔',
   'tokens.scan': 'دوبارہ اسکین کریں',
-  'tokens.autoExplainer': 'ٹوکنز خود بخود مل جاتے ہیں: جو ٹوکن آپ کو موصول ہوا وہ آپ کی لین دین کی تاریخ میں کوئی نشان نہیں چھوڑتا، لہٰذا یہ والیٹ فعال نیٹ ورک پر موجود ہر ٹوکن کنٹریکٹ کو پڑھتا ہے اور صرف انہیں رکھتا ہے جو آپ کے پتے کے پاس ہیں۔ معلوم بیلنسز ہر بار جب آپ یہ پینل کھولتے ہیں دوبارہ پڑھے جاتے ہیں۔',
+  'tokens.autoExplainer':
+    'ٹوکنز خود بخود مل جاتے ہیں: جو ٹوکن آپ کو موصول ہوا وہ آپ کی لین دین کی تاریخ میں کوئی نشان نہیں چھوڑتا، لہٰذا یہ والیٹ فعال نیٹ ورک پر موجود ہر ٹوکن کنٹریکٹ کو پڑھتا ہے اور صرف انہیں رکھتا ہے جو آپ کے پتے کے پاس ہیں۔ معلوم بیلنسز ہر بار جب آپ یہ پینل کھولتے ہیں دوبارہ پڑھے جاتے ہیں۔',
   'tokens.discovering': 'آپ کے ٹوکنز تلاش کیے جا رہے ہیں…',
   'tokens.scanFound': '{n} ملے',
   'tokens.scanDone': 'اسکین مکمل — {n} ٹوکن(ز)',
   'tokens.scanCancelled': 'اسکین منسوخ کر دیا گیا',
   'tokens.deployed': 'آپ کے ذریعے ڈیپلائے کردہ',
   'tokens.onNetwork': '{network} پر',
-  'tokens.partial': 'پچھلے اسکین میں {n} کنٹریکٹ(ز) نہیں پڑھے جا سکے، لہٰذا کوئی ٹوکن ابھی غائب ہو سکتا ہے۔ یہ خود بخود دوبارہ کوشش کرتا ہے، یا اب دوبارہ اسکین کریں۔',
+  'tokens.partial':
+    'پچھلے اسکین میں {n} کنٹریکٹ(ز) نہیں پڑھے جا سکے، لہٰذا کوئی ٹوکن ابھی غائب ہو سکتا ہے۔ یہ خود بخود دوبارہ کوشش کرتا ہے، یا اب دوبارہ اسکین کریں۔',
   'tokens.searchingTitle': 'آپ کے ٹوکنز تلاش کیے جا رہے ہیں',
-  'tokens.searchingDesc': '{network} پر ہر ٹوکن کنٹریکٹ کی جانچ کی جا رہی ہے۔ ٹوکنز یہاں ظاہر ہوتے ہیں جیسے ہی ملتے ہیں۔',
+  'tokens.searchingDesc':
+    '{network} پر ہر ٹوکن کنٹریکٹ کی جانچ کی جا رہی ہے۔ ٹوکنز یہاں ظاہر ہوتے ہیں جیسے ہی ملتے ہیں۔',
   'tokens.emptyTitle': 'ابھی کوئی ٹوکن نہیں',
-  'tokens.emptyDesc': 'اس پتے کے پاس {network} پر کوئی ٹوکن بیلنس نہیں۔ اگر آپ کو کنٹریکٹ کا پتہ معلوم ہے تو آپ اسے دستی طور پر شامل کر سکتے ہیں۔',
+  'tokens.emptyDesc':
+    'اس پتے کے پاس {network} پر کوئی ٹوکن بیلنس نہیں۔ اگر آپ کو کنٹریکٹ کا پتہ معلوم ہے تو آپ اسے دستی طور پر شامل کر سکتے ہیں۔',
   'tokens.unknownSymbol': 'نامعلوم',
   'tokens.manual': 'دستی طور پر شامل کردہ',
   'tokens.incomplete': 'نامکمل میٹا ڈیٹا',
-  'tokens.unscaledHint': 'یہ کنٹریکٹ decimals کی قدر شائع نہیں کرتا، لہٰذا بیلنس خام بیس یونٹس میں دکھایا گیا ہے اور اس کا حقیقی پیمانہ معلوم نہیں۔',
+  'tokens.unscaledHint':
+    'یہ کنٹریکٹ decimals کی قدر شائع نہیں کرتا، لہٰذا بیلنس خام بیس یونٹس میں دکھایا گیا ہے اور اس کا حقیقی پیمانہ معلوم نہیں۔',
   'tokens.rawUnits': 'خام',
-  'tokens.spoofWarning': 'کوئی بھی شخص کسی بھی نام یا علامت کے ساتھ ٹوکن ڈیپلائے کر سکتا ہے۔ کسی ٹوکن پر بھروسہ کرنے یا منتقل کرنے سے پہلے ہمیشہ کنٹریکٹ پتے کی تصدیق کریں۔',
+  'tokens.spoofWarning':
+    'کوئی بھی شخص کسی بھی نام یا علامت کے ساتھ ٹوکن ڈیپلائے کر سکتا ہے۔ کسی ٹوکن پر بھروسہ کرنے یا منتقل کرنے سے پہلے ہمیشہ کنٹریکٹ پتے کی تصدیق کریں۔',
   'tokenTx.title': 'بھیجیں',
   'tokenTx.send': 'بھیجیں',
   'tokenTx.recipient': 'وصول کنندہ',
@@ -2788,11 +2962,14 @@ const ur: Translations = {
   'tokenTx.selfTransfer': 'یہ ٹوکن کنٹریکٹ آپ کے اپنے پتے پر منتقلی کو مسترد کرتا ہے',
   'tokenTx.tooPrecise': 'یہ ٹوکن زیادہ سے زیادہ {n} اعشاریہ مقامات کی حمایت کرتا ہے',
   'tokenTx.tooLarge': 'رقم اس ٹوکن کے لیے بہت زیادہ ہے',
-  'tokenTx.unknownDecimals': 'یہ کنٹریکٹ decimals کی قدر شائع نہیں کرتا، لہٰذا رقم کو محفوظ طریقے سے اسکیل نہیں کیا جا سکتا۔ بھیجنا غیر فعال ہے۔',
-  'tokenTx.irreversible': 'ٹوکن منتقلی کو واپس نہیں کیا جا سکتا۔ وصول کنندہ اور خام رقم کو احتیاط سے چیک کریں۔',
+  'tokenTx.unknownDecimals':
+    'یہ کنٹریکٹ decimals کی قدر شائع نہیں کرتا، لہٰذا رقم کو محفوظ طریقے سے اسکیل نہیں کیا جا سکتا۔ بھیجنا غیر فعال ہے۔',
+  'tokenTx.irreversible':
+    'ٹوکن منتقلی کو واپس نہیں کیا جا سکتا۔ وصول کنندہ اور خام رقم کو احتیاط سے چیک کریں۔',
   'connect.disconnect': 'منقطع کریں',
   'connect.disconnectTitle': 'dApp سے منقطع ہوں؟',
-  'connect.disconnectMessage': 'اس سے موجودہ سیشن ختم ہو جائے گا۔ اگلی بار آپ کو دوبارہ جڑنا اور دوبارہ منظوری دینی ہوگی۔',
+  'connect.disconnectMessage':
+    'اس سے موجودہ سیشن ختم ہو جائے گا۔ اگلی بار آپ کو دوبارہ جڑنا اور دوبارہ منظوری دینی ہوگی۔',
   'connect.disconnected': 'dApp سے منقطع ہو گیا',
   'connect.locked': 'والیٹ مقفل ہے۔ براہِ کرم اَن لاک کر کے دوبارہ کوشش کریں۔',
   'network.label': 'نیٹ ورک',
@@ -2810,7 +2987,8 @@ const ur: Translations = {
   'network.invalidUrl': 'ایک درست http(s) URL درج کریں',
   'network.invalidName': 'نیٹ ورک کا نام درج کریں',
   'network.duplicate': 'اس ID والا نیٹ ورک پہلے سے موجود ہے',
-  'network.relayerHint': 'ریلیئر صرف انٹرایکٹو سرکل کمپیوٹ کے لیے استعمال ہوتا ہے۔ جامد براؤزنگ اس کے بغیر کام کرتی ہے۔',
+  'network.relayerHint':
+    'ریلیئر صرف انٹرایکٹو سرکل کمپیوٹ کے لیے استعمال ہوتا ہے۔ جامد براؤزنگ اس کے بغیر کام کرتی ہے۔',
   'browser.open': 'کھولیں',
   'browser.back': 'پیچھے',
   'browser.forward': 'آگے',
@@ -2820,7 +2998,8 @@ const ur: Translations = {
   'browser.noBookmarks': 'ابھی تک کوئی بک مارک نہیں',
   'browser.sealed': 'مہربند',
   'browser.public': 'عوامی',
-  'browser.passphrasePrompt': 'یہ حلقہ مہربند ہے۔ اسے ڈکرپٹ کرنے اور دیکھنے کے لیے اس کا پاس فریز درج کریں۔',
+  'browser.passphrasePrompt':
+    'یہ حلقہ مہربند ہے۔ اسے ڈکرپٹ کرنے اور دیکھنے کے لیے اس کا پاس فریز درج کریں۔',
   'browser.passphrase': 'پاس فریز',
   'browser.unlock': 'اَن لاک کریں',
   'browser.error': 'لوڈ کرنے میں ناکام',
@@ -2850,7 +3029,8 @@ const ur: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'PIN کی تصدیق کریں',
   'create.mnemonic': 'مینمونک (12/15/18/21/24 الفاظ)',
-  'create.accept': 'میں سمجھتا ہوں کہ مینمونک صرف ایک بار دکھایا جائے گا اور میں اسے محفوظ طریقے سے بیک اپ کرنے کا ذمہ دار ہوں۔',
+  'create.accept':
+    'میں سمجھتا ہوں کہ مینمونک صرف ایک بار دکھایا جائے گا اور میں اسے محفوظ طریقے سے بیک اپ کرنے کا ذمہ دار ہوں۔',
   'create.button': 'والیٹ بنائیں',
   'create.importButton': 'والیٹ درآمد کریں',
   'create.back': 'اَن لاک پر واپس جائیں',
@@ -2883,13 +3063,15 @@ const ur: Translations = {
   'send.message': 'پیغام (اختیاری)',
   'send.pin': 'PIN',
   'send.button': 'دستخط کریں اور بھیجیں',
-  'send.invalidAddr': 'پتہ 47 حروف پر مشتمل ہونا چاہیے، oct سے شروع ہو اور درست base58 استعمال کرے۔',
+  'send.invalidAddr':
+    'پتہ 47 حروف پر مشتمل ہونا چاہیے، oct سے شروع ہو اور درست base58 استعمال کرے۔',
   'send.validAddr': 'درست Octra پتہ',
   'send.submitted': 'لین دین جمع کر دیا گیا',
   'send.copyHash': 'ہیش کاپی کریں',
   'history.title': 'لین دین کی تاریخ',
   'history.empty': 'ابھی کوئی لین دین نہیں',
-  'history.emptyDesc': 'جب آپ OCT بھیجیں گے یا وصول کریں گے تو آپ کی لین دین کی تاریخ یہاں ظاہر ہوگی۔',
+  'history.emptyDesc':
+    'جب آپ OCT بھیجیں گے یا وصول کریں گے تو آپ کی لین دین کی تاریخ یہاں ظاہر ہوگی۔',
   'history.error': 'تاریخ لوڈ کرنے میں ناکام',
   'history.cached': 'کیشڈ',
   'history.showing': 'دکھائے جا رہے ہیں',
@@ -2909,10 +3091,12 @@ const ur: Translations = {
   'settings.viewExplorer': 'ایکسپلورر پر والیٹ دیکھیں',
   'settings.viewOnExplorer': 'ایکسپلورر پر والیٹ دیکھیں',
   'settings.relayerUrl': 'ریلیئر URL',
-  'settings.relayerHint': 'oct:// کمپیوٹ کے لیے حلقہ ریلیئر۔ اختیاری — جامد براؤزنگ اس کے بغیر کام کرتی ہے۔',
+  'settings.relayerHint':
+    'oct:// کمپیوٹ کے لیے حلقہ ریلیئر۔ اختیاری — جامد براؤزنگ اس کے بغیر کام کرتی ہے۔',
   'settings.invalidUrl': 'غلط URL',
   'settings.saveUrls': 'حسب ضرورت URLs محفوظ کریں',
-  'settings.networkApplyNote': 'نیٹ ورک کا انتخاب فوری طور پر لاگو ہوتا ہے۔ صرف دستی URL ترامیم کو محفوظ کرنے کی ضرورت ہے۔',
+  'settings.networkApplyNote':
+    'نیٹ ورک کا انتخاب فوری طور پر لاگو ہوتا ہے۔ صرف دستی URL ترامیم کو محفوظ کرنے کی ضرورت ہے۔',
   'settings.customNetworks': 'حسب ضرورت نیٹ ورکس',
   'settings.networkName': 'نیٹ ورک کا نام',
   'settings.networkNameRequired': 'نیٹ ورک کا نام درکار ہے',
@@ -2920,10 +3104,12 @@ const ur: Translations = {
   'settings.networkAdded': 'نیٹ ورک شامل کر دیا گیا',
   'settings.networkRemoved': 'نیٹ ورک ہٹا دیا گیا',
   'settings.exportKey': 'پرائیویٹ کلید برآمد کریں',
-  'settings.exportDesc': '64 بائٹ Ed25519 خفیہ کلید (seed||pub) کو base64 کے طور پر برآمد کرتا ہے۔ جس کے پاس بھی یہ کلید ہوگی وہ آپ کے والیٹ کو کنٹرول کر سکتا ہے — انتہائی احتیاط سے نمٹیں۔',
+  'settings.exportDesc':
+    '64 بائٹ Ed25519 خفیہ کلید (seed||pub) کو base64 کے طور پر برآمد کرتا ہے۔ جس کے پاس بھی یہ کلید ہوگی وہ آپ کے والیٹ کو کنٹرول کر سکتا ہے — انتہائی احتیاط سے نمٹیں۔',
   'settings.exportBtn': 'پرائیویٹ کلید برآمد کریں',
   'settings.pvac': 'PVAC (FHE) ماڈیول — خودکار لوڈ',
-  'settings.pvacDesc': 'PVAC WASM ماڈیول خفیہ کردہ بیلنس آپریشنز (FHE) اور زیرو-نالج پروفز فراہم کرتا ہے۔ جب والیٹ اَن لاک ہوتا ہے تو یہ خود بخود لوڈ ہو جاتا ہے۔',
+  'settings.pvacDesc':
+    'PVAC WASM ماڈیول خفیہ کردہ بیلنس آپریشنز (FHE) اور زیرو-نالج پروفز فراہم کرتا ہے۔ جب والیٹ اَن لاک ہوتا ہے تو یہ خود بخود لوڈ ہو جاتا ہے۔',
   'settings.pvacReload': 'PVAC دوبارہ لوڈ کریں',
   'settings.pvacHow': 'خودکار لوڈ کیسے کام کرتا ہے:',
   'settings.language': 'زبان',
@@ -2956,12 +3142,12 @@ const ur: Translations = {
   'toast.themeSwitch': 'تھیم:',
   'toast.pvacReady': 'PVAC WASM لوڈ ہو گیا — FHE آپریشنز دستیاب ہیں',
   'toast.pvacFailed': 'PVAC لوڈ ناکام',
-  'toast.pvacUnavailable': 'PVAC FHE ماڈیول لوڈ نہیں ہوا — والیٹ کی معیاری خصوصیات معمول کے مطابق کام کرتی ہیں۔',
+  'toast.pvacUnavailable':
+    'PVAC FHE ماڈیول لوڈ نہیں ہوا — والیٹ کی معیاری خصوصیات معمول کے مطابق کام کرتی ہیں۔',
   'toast.noWallet': 'کوئی والیٹ لوڈ نہیں — PVAC شروع نہیں کیا جا سکتا',
   'toast.sendSuccess': 'لین دین کامیابی سے جمع کر دیا گیا',
   'toast.sendFail': 'بھیجنے میں ناکام',
 };
-
 
 const de: Translations = {
   'common.save': 'Speichern',
@@ -2995,11 +3181,13 @@ const de: Translations = {
   'nav.settings': 'Einstellungen',
   'nav.docs': 'Dokumentation',
   'docs.title': 'Dokumentation',
-  'docs.sub': 'Die Anleitung, die Entwicklerreferenz und die Sicherheitshinweise — direkt aus diesem Build.',
+  'docs.sub':
+    'Die Anleitung, die Entwicklerreferenz und die Sicherheitshinweise — direkt aus diesem Build.',
   'docs.tabGuide': 'Benutzerhandbuch',
   'docs.tabDeveloper': 'Entwickler',
   'docs.tabSecurity': 'Sicherheit',
-  'docs.untranslated': 'Dieses Dokument ist noch nicht in die gewählte Sprache übersetzt — die englische Originalfassung wird angezeigt.',
+  'docs.untranslated':
+    'Dieses Dokument ist noch nicht in die gewählte Sprache übersetzt — die englische Originalfassung wird angezeigt.',
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Datenschutz',
   'nav.contracts': 'Verträge',
@@ -3008,7 +3196,8 @@ const de: Translations = {
   'nav.more': 'Mehr',
   'nav.receive': 'Empfangen',
   'tokens.title': 'Tokens',
-  'tokens.tooltip': 'OCS01-Tokens sind Smart Contracts. Guthaben werden direkt aus dem Vertragsspeicher gelesen.',
+  'tokens.tooltip':
+    'OCS01-Tokens sind Smart Contracts. Guthaben werden direkt aus dem Vertragsspeicher gelesen.',
   'tokens.holdings': 'Ihre Tokens',
   'tokens.addLabel': 'Token per Vertragsadresse hinzufügen',
   'tokens.add': 'Hinzufügen',
@@ -3016,26 +3205,33 @@ const de: Translations = {
   'tokens.invalidAddress': 'Ungültige Vertragsadresse',
   'tokens.remove': 'Entfernen',
   'tokens.removeTitle': 'Token entfernen',
-  'tokens.removeConfirm': 'Möchten Sie die Überwachung von {symbol} beenden? Dies betrifft nur diese Wallet-Ansicht — Ihr On-Chain-Guthaben bleibt unverändert.',
+  'tokens.removeConfirm':
+    'Möchten Sie die Überwachung von {symbol} beenden? Dies betrifft nur diese Wallet-Ansicht — Ihr On-Chain-Guthaben bleibt unverändert.',
   'tokens.scan': 'Erneut scannen',
-  'tokens.autoExplainer': 'Tokens werden automatisch gefunden: Ein empfangenes Token hinterlässt keine Spur in Ihrem Transaktionsverlauf. Dieses Wallet liest daher jeden Token-Vertrag im aktiven Netzwerk aus und behält diejenigen, die Ihre Adresse besitzt. Bekannte Guthaben werden bei jedem Öffnen dieses Bereichs erneut ausgelesen.',
+  'tokens.autoExplainer':
+    'Tokens werden automatisch gefunden: Ein empfangenes Token hinterlässt keine Spur in Ihrem Transaktionsverlauf. Dieses Wallet liest daher jeden Token-Vertrag im aktiven Netzwerk aus und behält diejenigen, die Ihre Adresse besitzt. Bekannte Guthaben werden bei jedem Öffnen dieses Bereichs erneut ausgelesen.',
   'tokens.discovering': 'Suche nach Ihren Tokens…',
   'tokens.scanFound': '{n} gefunden',
   'tokens.scanDone': 'Scan abgeschlossen — {n} Token(s)',
   'tokens.scanCancelled': 'Scan abgebrochen',
   'tokens.deployed': 'von Ihnen bereitgestellt',
   'tokens.onNetwork': 'auf {network}',
-  'tokens.partial': 'Beim letzten Scan konnten {n} Verträge nicht gelesen werden, sodass ein Token möglicherweise noch fehlt. Dies wird automatisch erneut versucht — oder Sie scannen jetzt erneut.',
+  'tokens.partial':
+    'Beim letzten Scan konnten {n} Verträge nicht gelesen werden, sodass ein Token möglicherweise noch fehlt. Dies wird automatisch erneut versucht — oder Sie scannen jetzt erneut.',
   'tokens.searchingTitle': 'Suche nach Ihren Tokens',
-  'tokens.searchingDesc': 'Es wird jeder Token-Vertrag auf {network} geprüft. Tokens erscheinen hier, sobald sie gefunden werden.',
+  'tokens.searchingDesc':
+    'Es wird jeder Token-Vertrag auf {network} geprüft. Tokens erscheinen hier, sobald sie gefunden werden.',
   'tokens.emptyTitle': 'Noch keine Tokens',
-  'tokens.emptyDesc': 'Diese Adresse hält kein Token-Guthaben auf {network}. Wenn Sie eine Vertragsadresse kennen, können Sie sie manuell hinzufügen.',
+  'tokens.emptyDesc':
+    'Diese Adresse hält kein Token-Guthaben auf {network}. Wenn Sie eine Vertragsadresse kennen, können Sie sie manuell hinzufügen.',
   'tokens.unknownSymbol': 'Unbekannt',
   'tokens.manual': 'manuell hinzugefügt',
   'tokens.incomplete': 'unvollständige Metadaten',
-  'tokens.unscaledHint': 'Dieser Vertrag veröffentlicht keinen Dezimalstellenwert, daher wird das Guthaben in rohen Basiseinheiten angezeigt und sein tatsächlicher Maßstab ist unbekannt.',
+  'tokens.unscaledHint':
+    'Dieser Vertrag veröffentlicht keinen Dezimalstellenwert, daher wird das Guthaben in rohen Basiseinheiten angezeigt und sein tatsächlicher Maßstab ist unbekannt.',
   'tokens.rawUnits': 'roh',
-  'tokens.spoofWarning': 'Jeder kann ein Token unter beliebigem Namen oder Symbol bereitstellen. Überprüfen Sie vor dem Vertrauen in ein Token oder dessen Übertragung immer die Vertragsadresse.',
+  'tokens.spoofWarning':
+    'Jeder kann ein Token unter beliebigem Namen oder Symbol bereitstellen. Überprüfen Sie vor dem Vertrauen in ein Token oder dessen Übertragung immer die Vertragsadresse.',
   'tokenTx.title': 'Senden',
   'tokenTx.send': 'Senden',
   'tokenTx.recipient': 'Empfänger',
@@ -3052,17 +3248,21 @@ const de: Translations = {
   'tokenTx.selfTransfer': 'Dieser Token-Vertrag lehnt Übertragungen an Ihre eigene Adresse ab',
   'tokenTx.tooPrecise': 'Dieses Token unterstützt höchstens {n} Dezimalstellen',
   'tokenTx.tooLarge': 'Der Betrag ist für dieses Token zu groß',
-  'tokenTx.unknownDecimals': 'Dieser Vertrag veröffentlicht keinen Dezimalstellenwert, daher können Beträge nicht sicher skaliert werden. Das Senden ist deaktiviert.',
-  'tokenTx.irreversible': 'Token-Übertragungen können nicht rückgängig gemacht werden. Prüfen Sie den Empfänger und den Rohbetrag sorgfältig.',
+  'tokenTx.unknownDecimals':
+    'Dieser Vertrag veröffentlicht keinen Dezimalstellenwert, daher können Beträge nicht sicher skaliert werden. Das Senden ist deaktiviert.',
+  'tokenTx.irreversible':
+    'Token-Übertragungen können nicht rückgängig gemacht werden. Prüfen Sie den Empfänger und den Rohbetrag sorgfältig.',
   'connect.disconnect': 'Verbindung trennen',
   'connect.disconnectTitle': 'Von dApp trennen?',
-  'connect.disconnectMessage': 'Dies beendet die aktuelle Sitzung. Sie müssen sich beim nächsten Mal erneut verbinden und wieder genehmigen.',
+  'connect.disconnectMessage':
+    'Dies beendet die aktuelle Sitzung. Sie müssen sich beim nächsten Mal erneut verbinden und wieder genehmigen.',
   'connect.disconnected': 'Von dApp getrennt',
   'connect.locked': 'Das Wallet ist gesperrt. Bitte entsperren Sie es und versuchen Sie es erneut.',
   'network.label': 'Netzwerk',
   'network.switched': 'Netzwerk gewechselt',
   'network.switchFailed': 'Netzwerkwechsel fehlgeschlagen',
-  'network.appliedInstantly': 'Änderungen werden sofort wirksam — ein Neustart ist nicht erforderlich.',
+  'network.appliedInstantly':
+    'Änderungen werden sofort wirksam — ein Neustart ist nicht erforderlich.',
   'network.custom': 'Benutzerdefinierte Netzwerke',
   'network.addCustom': 'Benutzerdefiniertes Netzwerk hinzufügen',
   'network.name': 'Netzwerkname',
@@ -3074,7 +3274,8 @@ const de: Translations = {
   'network.invalidUrl': 'Geben Sie eine gültige http(s)-URL ein',
   'network.invalidName': 'Geben Sie einen Netzwerknamen ein',
   'network.duplicate': 'Ein Netzwerk mit dieser ID ist bereits vorhanden',
-  'network.relayerHint': 'Der Relayer wird nur für interaktive Kreis-Berechnungen verwendet. Statisches Durchsuchen funktioniert auch ohne ihn.',
+  'network.relayerHint':
+    'Der Relayer wird nur für interaktive Kreis-Berechnungen verwendet. Statisches Durchsuchen funktioniert auch ohne ihn.',
   'browser.open': 'Öffnen',
   'browser.back': 'Zurück',
   'browser.forward': 'Vorwärts',
@@ -3084,7 +3285,8 @@ const de: Translations = {
   'browser.noBookmarks': 'Noch keine Lesezeichen',
   'browser.sealed': 'Versiegelt',
   'browser.public': 'Öffentlich',
-  'browser.passphrasePrompt': 'Dieser Kreis ist versiegelt. Geben Sie seine Passphrase ein, um ihn zu entschlüsseln und anzuzeigen.',
+  'browser.passphrasePrompt':
+    'Dieser Kreis ist versiegelt. Geben Sie seine Passphrase ein, um ihn zu entschlüsseln und anzuzeigen.',
   'browser.passphrase': 'Passphrase',
   'browser.unlock': 'Entsperren',
   'browser.error': 'Laden fehlgeschlagen',
@@ -3102,7 +3304,8 @@ const de: Translations = {
   'unlock.pin': 'PIN',
   'unlock.button': 'Wallet entsperren',
   'unlock.create': 'Neues Wallet erstellen',
-  'unlock.noWallet': 'Kein gespeichertes Wallet gefunden. Erstellen Sie ein neues Wallet, um zu beginnen.',
+  'unlock.noWallet':
+    'Kein gespeichertes Wallet gefunden. Erstellen Sie ein neues Wallet, um zu beginnen.',
   'unlock.pinReq': 'PIN-Anforderungen:',
   'unlock.pinReq1': '6–64 Zeichen',
   'unlock.pinReq2': 'Beliebige Zeichen',
@@ -3114,7 +3317,8 @@ const de: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'PIN bestätigen',
   'create.mnemonic': 'Mnemonic (12/15/18/21/24 Wörter)',
-  'create.accept': 'Ich verstehe, dass die Mnemonic nur einmal angezeigt wird und ich für die sichere Aufbewahrung verantwortlich bin.',
+  'create.accept':
+    'Ich verstehe, dass die Mnemonic nur einmal angezeigt wird und ich für die sichere Aufbewahrung verantwortlich bin.',
   'create.button': 'Wallet erstellen',
   'create.importButton': 'Wallet importieren',
   'create.back': 'Zurück zum Entsperren',
@@ -3147,13 +3351,15 @@ const de: Translations = {
   'send.message': 'Nachricht (optional)',
   'send.pin': 'PIN',
   'send.button': 'Signieren & Senden',
-  'send.invalidAddr': 'Die Adresse muss 47 Zeichen lang sein, mit „oct“ beginnen und gültiges base58 verwenden.',
+  'send.invalidAddr':
+    'Die Adresse muss 47 Zeichen lang sein, mit „oct“ beginnen und gültiges base58 verwenden.',
   'send.validAddr': 'Gültige Octra-Adresse',
   'send.submitted': 'Transaktion übermittelt',
   'send.copyHash': 'Hash kopieren',
   'history.title': 'Transaktionsverlauf',
   'history.empty': 'Noch keine Transaktionen',
-  'history.emptyDesc': 'Ihr Transaktionsverlauf erscheint hier, sobald Sie OCT senden oder empfangen.',
+  'history.emptyDesc':
+    'Ihr Transaktionsverlauf erscheint hier, sobald Sie OCT senden oder empfangen.',
   'history.error': 'Verlauf konnte nicht geladen werden',
   'history.cached': 'Zwischengespeichert',
   'history.showing': 'Angezeigt',
@@ -3173,10 +3379,12 @@ const de: Translations = {
   'settings.viewExplorer': 'Wallet im Explorer anzeigen',
   'settings.viewOnExplorer': 'Wallet im Explorer anzeigen',
   'settings.relayerUrl': 'Relayer-URL',
-  'settings.relayerHint': 'Kreis-Relayer für oct://-Berechnung. Optional — statisches Durchsuchen funktioniert auch ohne.',
+  'settings.relayerHint':
+    'Kreis-Relayer für oct://-Berechnung. Optional — statisches Durchsuchen funktioniert auch ohne.',
   'settings.invalidUrl': 'Ungültige URL',
   'settings.saveUrls': 'Benutzerdefinierte URLs speichern',
-  'settings.networkApplyNote': 'Die Netzwerkauswahl wird sofort übernommen. Nur manuelle URL-Änderungen müssen gespeichert werden.',
+  'settings.networkApplyNote':
+    'Die Netzwerkauswahl wird sofort übernommen. Nur manuelle URL-Änderungen müssen gespeichert werden.',
   'settings.customNetworks': 'Benutzerdefinierte Netzwerke',
   'settings.networkName': 'Netzwerkname',
   'settings.networkNameRequired': 'Netzwerkname ist erforderlich',
@@ -3184,10 +3392,12 @@ const de: Translations = {
   'settings.networkAdded': 'Netzwerk hinzugefügt',
   'settings.networkRemoved': 'Netzwerk entfernt',
   'settings.exportKey': 'Privaten Schlüssel exportieren',
-  'settings.exportDesc': 'Exportiert den 64-Byte-Ed25519-Geheimschlüssel (seed||pub) als base64. Wer diesen Schlüssel besitzt, kann Ihr Wallet steuern — gehen Sie äußerst vorsichtig damit um.',
+  'settings.exportDesc':
+    'Exportiert den 64-Byte-Ed25519-Geheimschlüssel (seed||pub) als base64. Wer diesen Schlüssel besitzt, kann Ihr Wallet steuern — gehen Sie äußerst vorsichtig damit um.',
   'settings.exportBtn': 'Privaten Schlüssel exportieren',
   'settings.pvac': 'PVAC-Modul (FHE) — automatisches Laden',
-  'settings.pvacDesc': 'Das PVAC-WASM-Modul stellt verschlüsselte Guthabenoperationen (FHE) und Zero-Knowledge-Beweise bereit. Es wird automatisch geladen, sobald ein Wallet entsperrt wird.',
+  'settings.pvacDesc':
+    'Das PVAC-WASM-Modul stellt verschlüsselte Guthabenoperationen (FHE) und Zero-Knowledge-Beweise bereit. Es wird automatisch geladen, sobald ein Wallet entsperrt wird.',
   'settings.pvacReload': 'PVAC neu laden',
   'settings.pvacHow': 'So funktioniert das automatische Laden:',
   'settings.language': 'Sprache',
@@ -3220,12 +3430,12 @@ const de: Translations = {
   'toast.themeSwitch': 'Design:',
   'toast.pvacReady': 'PVAC-WASM geladen — FHE-Operationen verfügbar',
   'toast.pvacFailed': 'PVAC-Laden fehlgeschlagen',
-  'toast.pvacUnavailable': 'PVAC-FHE-Modul nicht geladen — die Standard-Wallet-Funktionen funktionieren normal.',
+  'toast.pvacUnavailable':
+    'PVAC-FHE-Modul nicht geladen — die Standard-Wallet-Funktionen funktionieren normal.',
   'toast.noWallet': 'Kein Wallet geladen — PVAC kann nicht initialisiert werden',
   'toast.sendSuccess': 'Transaktion erfolgreich übermittelt',
   'toast.sendFail': 'Senden fehlgeschlagen',
 };
-
 
 const ja: Translations = {
   'common.save': '保存',
@@ -3263,7 +3473,8 @@ const ja: Translations = {
   'docs.tabGuide': 'ユーザーガイド',
   'docs.tabDeveloper': '開発者',
   'docs.tabSecurity': 'セキュリティ',
-  'docs.untranslated': 'このドキュメントはまだ選択した言語に翻訳されていません。英語の原文を表示しています。',
+  'docs.untranslated':
+    'このドキュメントはまだ選択した言語に翻訳されていません。英語の原文を表示しています。',
   'nav.wallet': 'ウォレット',
   'nav.privacy': 'プライバシー',
   'nav.contracts': 'コントラクト',
@@ -3272,7 +3483,8 @@ const ja: Translations = {
   'nav.more': 'その他',
   'nav.receive': '受け取り',
   'tokens.title': 'トークン',
-  'tokens.tooltip': 'OCS01 トークンはスマートコントラクトです。残高はコントラクトのストレージから直接読み取られます。',
+  'tokens.tooltip':
+    'OCS01 トークンはスマートコントラクトです。残高はコントラクトのストレージから直接読み取られます。',
   'tokens.holdings': 'あなたのトークン',
   'tokens.addLabel': 'コントラクトアドレスでトークンを追加',
   'tokens.add': '追加',
@@ -3280,26 +3492,33 @@ const ja: Translations = {
   'tokens.invalidAddress': '無効なコントラクトアドレス',
   'tokens.remove': '削除',
   'tokens.removeTitle': 'トークンを削除',
-  'tokens.removeConfirm': '{symbol} の追跡を停止しますか？ これはこのウォレット表示にのみ影響し、オンチェーン残高は変わりません。',
+  'tokens.removeConfirm':
+    '{symbol} の追跡を停止しますか？ これはこのウォレット表示にのみ影響し、オンチェーン残高は変わりません。',
   'tokens.scan': '再スキャン',
-  'tokens.autoExplainer': 'トークンは自動的に検出されます。受信したトークンは取引履歴に痕跡を残さないため、このウォレットはアクティブなネットワーク上のすべてのトークンコントラクトを読み取り、あなたのアドレスが保有するものを保持します。既知の残高はこのパネルを開くたびに再読み込みされます。',
+  'tokens.autoExplainer':
+    'トークンは自動的に検出されます。受信したトークンは取引履歴に痕跡を残さないため、このウォレットはアクティブなネットワーク上のすべてのトークンコントラクトを読み取り、あなたのアドレスが保有するものを保持します。既知の残高はこのパネルを開くたびに再読み込みされます。',
   'tokens.discovering': 'トークンを探しています…',
   'tokens.scanFound': '{n} 件見つかりました',
   'tokens.scanDone': 'スキャン完了 — {n} 件のトークン',
   'tokens.scanCancelled': 'スキャンをキャンセルしました',
   'tokens.deployed': 'あなたがデプロイ',
   'tokens.onNetwork': '{network} 上',
-  'tokens.partial': '前回のスキャンで {n} 件のコントラクトを読み取れなかったため、トークンがまだ見つからない可能性があります。これは自動的に再試行されるか、今すぐ再スキャンできます。',
+  'tokens.partial':
+    '前回のスキャンで {n} 件のコントラクトを読み取れなかったため、トークンがまだ見つからない可能性があります。これは自動的に再試行されるか、今すぐ再スキャンできます。',
   'tokens.searchingTitle': 'トークンを探しています',
-  'tokens.searchingDesc': '{network} 上のすべてのトークンコントラクトを確認しています。見つかったトークンはここに表示されます。',
+  'tokens.searchingDesc':
+    '{network} 上のすべてのトークンコントラクトを確認しています。見つかったトークンはここに表示されます。',
   'tokens.emptyTitle': 'まだトークンがありません',
-  'tokens.emptyDesc': 'このアドレスは {network} 上にトークン残高を保有していません。コントラクトアドレスが分かっている場合は、手動で追加できます。',
+  'tokens.emptyDesc':
+    'このアドレスは {network} 上にトークン残高を保有していません。コントラクトアドレスが分かっている場合は、手動で追加できます。',
   'tokens.unknownSymbol': '不明',
   'tokens.manual': '手動で追加',
   'tokens.incomplete': 'メタデータが不完全',
-  'tokens.unscaledHint': 'このコントラクトは decimals 値を公開していないため、残高は生の基本単位で表示され、実際のスケールは不明です。',
+  'tokens.unscaledHint':
+    'このコントラクトは decimals 値を公開していないため、残高は生の基本単位で表示され、実際のスケールは不明です。',
   'tokens.rawUnits': '未スケール',
-  'tokens.spoofWarning': '誰でも任意の名前やシンボルでトークンをデプロイできます。トークンを信頼または転送する前に、必ずコントラクトアドレスを確認してください。',
+  'tokens.spoofWarning':
+    '誰でも任意の名前やシンボルでトークンをデプロイできます。トークンを信頼または転送する前に、必ずコントラクトアドレスを確認してください。',
   'tokenTx.title': '送信',
   'tokenTx.send': '送信',
   'tokenTx.recipient': '受信者',
@@ -3316,11 +3535,13 @@ const ja: Translations = {
   'tokenTx.selfTransfer': 'このトークンコントラクトは、自分のアドレスへの転送を拒否します',
   'tokenTx.tooPrecise': 'このトークンは最大 {n} 桁の小数をサポートしています',
   'tokenTx.tooLarge': 'このトークンには金額が大きすぎます',
-  'tokenTx.unknownDecimals': 'このコントラクトは decimals 値を公開していないため、金額を安全にスケーリングできません。送信は無効になっています。',
+  'tokenTx.unknownDecimals':
+    'このコントラクトは decimals 値を公開していないため、金額を安全にスケーリングできません。送信は無効になっています。',
   'tokenTx.irreversible': 'トークン転送は元に戻せません。受信者と生の金額をよく確認してください。',
   'connect.disconnect': '切断',
   'connect.disconnectTitle': 'dApp から切断しますか？',
-  'connect.disconnectMessage': 'これにより現在のセッションが終了します。次回は再接続して再度承認する必要があります。',
+  'connect.disconnectMessage':
+    'これにより現在のセッションが終了します。次回は再接続して再度承認する必要があります。',
   'connect.disconnected': 'dApp から切断しました',
   'connect.locked': 'ウォレットはロックされています。ロックを解除してもう一度お試しください。',
   'network.label': 'ネットワーク',
@@ -3338,7 +3559,8 @@ const ja: Translations = {
   'network.invalidUrl': '有効な http(s) URL を入力してください',
   'network.invalidName': 'ネットワーク名を入力してください',
   'network.duplicate': 'その ID のネットワークはすでに存在します',
-  'network.relayerHint': 'リレーヤーはインタラクティブなサークル計算にのみ使用されます。静的閲覧はリレーヤーなしで機能します。',
+  'network.relayerHint':
+    'リレーヤーはインタラクティブなサークル計算にのみ使用されます。静的閲覧はリレーヤーなしで機能します。',
   'browser.open': '開く',
   'browser.back': '戻る',
   'browser.forward': '進む',
@@ -3348,13 +3570,15 @@ const ja: Translations = {
   'browser.noBookmarks': 'ブックマークはまだありません',
   'browser.sealed': '封印済み',
   'browser.public': '公開',
-  'browser.passphrasePrompt': 'このサークルは封印されています。復号して表示するにはパスフレーズを入力してください。',
+  'browser.passphrasePrompt':
+    'このサークルは封印されています。復号して表示するにはパスフレーズを入力してください。',
   'browser.passphrase': 'パスフレーズ',
   'browser.unlock': 'ロック解除',
   'browser.error': '読み込みに失敗しました',
   'browser.invalidUri': '有効な oct:// アドレスを入力してください',
   'browser.noRpc': 'ノード接続がありません',
-  'browser.sealedNeedsWallet': '封印されたサークルを表示するにはウォレットのロックを解除してください',
+  'browser.sealedNeedsWallet':
+    '封印されたサークルを表示するにはウォレットのロックを解除してください',
   'browser.emptyHint': 'サークルを閲覧するには oct:// アドレスを入力してください。',
   'account.label': 'アカウント',
   'account.manage': 'アカウントを管理',
@@ -3366,7 +3590,8 @@ const ja: Translations = {
   'unlock.pin': 'PIN',
   'unlock.button': 'ウォレットをロック解除',
   'unlock.create': '新しいウォレットを作成',
-  'unlock.noWallet': '保存されたウォレットが見つかりません。新しいウォレットを作成して始めてください。',
+  'unlock.noWallet':
+    '保存されたウォレットが見つかりません。新しいウォレットを作成して始めてください。',
   'unlock.pinReq': 'PIN の要件:',
   'unlock.pinReq1': '6〜64 文字',
   'unlock.pinReq2': '任意の文字',
@@ -3378,7 +3603,8 @@ const ja: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'PIN を確認',
   'create.mnemonic': 'ニーモニック（12/15/18/21/24 語）',
-  'create.accept': 'ニーモニックは一度だけ表示され、安全にバックアップする責任があることを理解しました。',
+  'create.accept':
+    'ニーモニックは一度だけ表示され、安全にバックアップする責任があることを理解しました。',
   'create.button': 'ウォレットを作成',
   'create.importButton': 'ウォレットをインポート',
   'create.back': 'ロック解除に戻る',
@@ -3437,10 +3663,12 @@ const ja: Translations = {
   'settings.viewExplorer': 'エクスプローラーでウォレットを表示',
   'settings.viewOnExplorer': 'エクスプローラーでウォレットを表示',
   'settings.relayerUrl': 'リレーヤー URL',
-  'settings.relayerHint': 'oct:// 計算用のサークルリレーヤー。任意 — 静的閲覧はこれなしで機能します。',
+  'settings.relayerHint':
+    'oct:// 計算用のサークルリレーヤー。任意 — 静的閲覧はこれなしで機能します。',
   'settings.invalidUrl': '無効な URL',
   'settings.saveUrls': 'カスタム URL を保存',
-  'settings.networkApplyNote': 'ネットワークの選択は即座に適用されます。手動の URL 編集のみ保存が必要です。',
+  'settings.networkApplyNote':
+    'ネットワークの選択は即座に適用されます。手動の URL 編集のみ保存が必要です。',
   'settings.customNetworks': 'カスタムネットワーク',
   'settings.networkName': 'ネットワーク名',
   'settings.networkNameRequired': 'ネットワーク名は必須です',
@@ -3448,10 +3676,12 @@ const ja: Translations = {
   'settings.networkAdded': 'ネットワークを追加しました',
   'settings.networkRemoved': 'ネットワークを削除しました',
   'settings.exportKey': '秘密鍵をエクスポート',
-  'settings.exportDesc': '64 バイトの Ed25519 秘密鍵（seed||pub）を base64 としてエクスポートします。この鍵を入手した人は誰でもあなたのウォレットを制御できます。細心の注意を払って取り扱ってください。',
+  'settings.exportDesc':
+    '64 バイトの Ed25519 秘密鍵（seed||pub）を base64 としてエクスポートします。この鍵を入手した人は誰でもあなたのウォレットを制御できます。細心の注意を払って取り扱ってください。',
   'settings.exportBtn': '秘密鍵をエクスポート',
   'settings.pvac': 'PVAC（FHE）モジュール — 自動読み込み',
-  'settings.pvacDesc': 'PVAC WASM モジュールは、暗号化残高の操作（FHE）とゼロ知識証明を提供します。ウォレットのロックが解除されると自動的に読み込まれます。',
+  'settings.pvacDesc':
+    'PVAC WASM モジュールは、暗号化残高の操作（FHE）とゼロ知識証明を提供します。ウォレットのロックが解除されると自動的に読み込まれます。',
   'settings.pvacReload': 'PVAC を再読み込み',
   'settings.pvacHow': '自動読み込みの仕組み:',
   'settings.language': '言語',
@@ -3474,7 +3704,8 @@ const ja: Translations = {
   'proc.importing': 'ウォレットをインポート中',
   'proc.unlocking': 'ウォレットをロック解除中',
   'toast.unlocked': 'ウォレットのロックを解除しました — PVAC WASM をバックグラウンドで読み込み中',
-  'toast.created': 'ウォレットを作成しました。ニーモニックを保存してから「続行」をクリックしてください。',
+  'toast.created':
+    'ウォレットを作成しました。ニーモニックを保存してから「続行」をクリックしてください。',
   'toast.imported': 'ウォレットを正常にインポートしました',
   'toast.activated': 'ウォレットをアクティブ化しました — PVAC WASM をバックグラウンドで読み込み中',
   'toast.copied': 'アドレスをコピーしました',
@@ -3484,12 +3715,12 @@ const ja: Translations = {
   'toast.themeSwitch': 'テーマ:',
   'toast.pvacReady': 'PVAC WASM を読み込みました — FHE 操作を利用できます',
   'toast.pvacFailed': 'PVAC の読み込みに失敗しました',
-  'toast.pvacUnavailable': 'PVAC FHE モジュールが読み込まれていません — 標準のウォレット機能は通常どおり動作します。',
+  'toast.pvacUnavailable':
+    'PVAC FHE モジュールが読み込まれていません — 標準のウォレット機能は通常どおり動作します。',
   'toast.noWallet': 'ウォレットが読み込まれていません — PVAC を初期化できません',
   'toast.sendSuccess': '取引を正常に送信しました',
   'toast.sendFail': '送信に失敗しました',
 };
-
 
 const sw: Translations = {
   'common.save': 'Hifadhi',
@@ -3523,11 +3754,13 @@ const sw: Translations = {
   'nav.settings': 'Mipangilio',
   'nav.docs': 'Nyaraka',
   'docs.title': 'Nyaraka',
-  'docs.sub': 'Mwongozo wa mtumiaji, rejea ya wasanidi programu na vidokezo vya usalama — hutolewa kutoka ujenzi huu.',
+  'docs.sub':
+    'Mwongozo wa mtumiaji, rejea ya wasanidi programu na vidokezo vya usalama — hutolewa kutoka ujenzi huu.',
   'docs.tabGuide': 'Mwongozo wa Mtumiaji',
   'docs.tabDeveloper': 'Msanidi Programu',
   'docs.tabSecurity': 'Usalama',
-  'docs.untranslated': 'Hati hii bado haijatafsiriwa kwa lugha uliyochagua — toleo la asili la Kiingereza linaonyeshwa.',
+  'docs.untranslated':
+    'Hati hii bado haijatafsiriwa kwa lugha uliyochagua — toleo la asili la Kiingereza linaonyeshwa.',
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Usiri',
   'nav.contracts': 'Mikataba',
@@ -3536,7 +3769,8 @@ const sw: Translations = {
   'nav.more': 'Zaidi',
   'nav.receive': 'Pokea',
   'tokens.title': 'Token',
-  'tokens.tooltip': 'Token za OCS01 ni mikataba mahiri. Salio husomwa moja kwa moja kutoka kwenye hifadhi ya mkataba.',
+  'tokens.tooltip':
+    'Token za OCS01 ni mikataba mahiri. Salio husomwa moja kwa moja kutoka kwenye hifadhi ya mkataba.',
   'tokens.holdings': 'Token zako',
   'tokens.addLabel': 'Ongeza token kwa anwani ya mkataba',
   'tokens.add': 'Ongeza',
@@ -3544,26 +3778,33 @@ const sw: Translations = {
   'tokens.invalidAddress': 'Anwani batili ya mkataba',
   'tokens.remove': 'Ondoa',
   'tokens.removeTitle': 'Ondoa token',
-  'tokens.removeConfirm': 'Acha kufuatilia {symbol}? Hii inaathiri muonekano huu wa wallet pekee — salio lako kwenye mnyororo halibadiliki.',
+  'tokens.removeConfirm':
+    'Acha kufuatilia {symbol}? Hii inaathiri muonekano huu wa wallet pekee — salio lako kwenye mnyororo halibadiliki.',
   'tokens.scan': 'Changanua tena',
-  'tokens.autoExplainer': 'Token hupatikana kiotomatiki: token uliyopokea haiachi alama kwenye historia yako ya miamala, kwa hiyo wallet hii husoma kila mkataba wa token kwenye mtandao unaotumika na kuhifadhi zile anwani yako inazoshikilia. Salio zinazojulikana husomwa upya kila wakati unapofungua paneli hii.',
+  'tokens.autoExplainer':
+    'Token hupatikana kiotomatiki: token uliyopokea haiachi alama kwenye historia yako ya miamala, kwa hiyo wallet hii husoma kila mkataba wa token kwenye mtandao unaotumika na kuhifadhi zile anwani yako inazoshikilia. Salio zinazojulikana husomwa upya kila wakati unapofungua paneli hii.',
   'tokens.discovering': 'Kutafuta token zako…',
   'tokens.scanFound': '{n} zimepatikana',
   'tokens.scanDone': 'Uchanganuzi umekamilika — token {n}',
   'tokens.scanCancelled': 'Uchanganuzi umesitishwa',
   'tokens.deployed': 'uliochapishwa na wewe',
   'tokens.onNetwork': 'kwenye {network}',
-  'tokens.partial': 'Hakuweza kusoma mikataba {n} katika uchanganuzi uliopita, kwa hiyo token inaweza kuwa haipo. Hii inajirudia yenyewe, au changanua tena sasa.',
+  'tokens.partial':
+    'Hakuweza kusoma mikataba {n} katika uchanganuzi uliopita, kwa hiyo token inaweza kuwa haipo. Hii inajirudia yenyewe, au changanua tena sasa.',
   'tokens.searchingTitle': 'Kutafuta token zako',
-  'tokens.searchingDesc': 'Kukagua kila mkataba wa token kwenye {network}. Token zitaonekana hapa zinapopatikana.',
+  'tokens.searchingDesc':
+    'Kukagua kila mkataba wa token kwenye {network}. Token zitaonekana hapa zinapopatikana.',
   'tokens.emptyTitle': 'Hakuna token bado',
-  'tokens.emptyDesc': 'Anwani hii haina salio la token kwenye {network}. Ikiwa unajua anwani ya mkataba, unaweza kuiongeza kwa mkono.',
+  'tokens.emptyDesc':
+    'Anwani hii haina salio la token kwenye {network}. Ikiwa unajua anwani ya mkataba, unaweza kuiongeza kwa mkono.',
   'tokens.unknownSymbol': 'Haijulikani',
   'tokens.manual': 'imeongezwa kwa mkono',
   'tokens.incomplete': 'metadata haijakamilika',
-  'tokens.unscaledHint': 'Mkataba huu hauchapishi thamani ya desimali, kwa hiyo salio linaonyeshwa katika vitengo vya msingi vya raw na kipimo chake halisi hakijulikani.',
+  'tokens.unscaledHint':
+    'Mkataba huu hauchapishi thamani ya desimali, kwa hiyo salio linaonyeshwa katika vitengo vya msingi vya raw na kipimo chake halisi hakijulikani.',
   'tokens.rawUnits': 'raw',
-  'tokens.spoofWarning': 'Mtu yeyote anaweza kuchapisha token kwa jina au ishara yoyote. Daima thibitisha anwani ya mkataba kabla ya kuamini au kuhamisha token.',
+  'tokens.spoofWarning':
+    'Mtu yeyote anaweza kuchapisha token kwa jina au ishara yoyote. Daima thibitisha anwani ya mkataba kabla ya kuamini au kuhamisha token.',
   'tokenTx.title': 'Tuma',
   'tokenTx.send': 'Tuma',
   'tokenTx.recipient': 'Mpokeaji',
@@ -3580,11 +3821,14 @@ const sw: Translations = {
   'tokenTx.selfTransfer': 'Mkataba huu wa token unakataa uhamisho kwa anwani yako mwenyewe',
   'tokenTx.tooPrecise': 'Token hii inasaidia hadi nafasi {n} za desimali',
   'tokenTx.tooLarge': 'Kiasi ni kikubwa sana kwa token hii',
-  'tokenTx.unknownDecimals': 'Mkataba huu hauchapishi thamani ya desimali, kwa hiyo kiasi hakiwezi kupimwa kwa usalama. Kutuma kumezimwa.',
-  'tokenTx.irreversible': 'Uhamisho wa token hauwezi kutenduliwa. Angalia mpokeaji na kiasi raw kwa uangalifu.',
+  'tokenTx.unknownDecimals':
+    'Mkataba huu hauchapishi thamani ya desimali, kwa hiyo kiasi hakiwezi kupimwa kwa usalama. Kutuma kumezimwa.',
+  'tokenTx.irreversible':
+    'Uhamisho wa token hauwezi kutenduliwa. Angalia mpokeaji na kiasi raw kwa uangalifu.',
   'connect.disconnect': 'Tenganisha',
   'connect.disconnectTitle': 'Tenganisha na dApp?',
-  'connect.disconnectMessage': 'Hii inamaliza kikao cha sasa. Utahitaji kuunganisha tena na kuidhinisha upya wakati ujao.',
+  'connect.disconnectMessage':
+    'Hii inamaliza kikao cha sasa. Utahitaji kuunganisha tena na kuidhinisha upya wakati ujao.',
   'connect.disconnected': 'Imetenganishwa na dApp',
   'connect.locked': 'Wallet imefungwa. Tafadhali ifungue na ujaribu tena.',
   'network.label': 'Mtandao',
@@ -3602,7 +3846,8 @@ const sw: Translations = {
   'network.invalidUrl': 'Weka URL halali ya http(s)',
   'network.invalidName': 'Weka jina la mtandao',
   'network.duplicate': 'Mtandao wenye ID hiyo tayari upo',
-  'network.relayerHint': 'Relayer hutumika tu kwa hesabu shirikishi za duara. Kuvinjari tuli hufanya kazi bila hiyo.',
+  'network.relayerHint':
+    'Relayer hutumika tu kwa hesabu shirikishi za duara. Kuvinjari tuli hufanya kazi bila hiyo.',
   'browser.open': 'Fungua',
   'browser.back': 'Nyuma',
   'browser.forward': 'Mbele',
@@ -3612,7 +3857,8 @@ const sw: Translations = {
   'browser.noBookmarks': 'Hakuna alamisho bado',
   'browser.sealed': 'Imefungwa',
   'browser.public': 'Umma',
-  'browser.passphrasePrompt': 'Duara hili limefungwa. Weka kaulisiri yake ili kusimbua na kutazama.',
+  'browser.passphrasePrompt':
+    'Duara hili limefungwa. Weka kaulisiri yake ili kusimbua na kutazama.',
   'browser.passphrase': 'Kaulisiri',
   'browser.unlock': 'Fungua',
   'browser.error': 'Imeshindwa kupakia',
@@ -3642,7 +3888,8 @@ const sw: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'Thibitisha PIN',
   'create.mnemonic': 'Mnemonic (maneno 12/15/18/21/24)',
-  'create.accept': 'Naelewa kuwa mnemonic itaonyeshwa mara moja tu na mimi nina jukumu la kuihifadhi kwa usalama.',
+  'create.accept':
+    'Naelewa kuwa mnemonic itaonyeshwa mara moja tu na mimi nina jukumu la kuihifadhi kwa usalama.',
   'create.button': 'Unda Wallet',
   'create.importButton': 'Ingiza Wallet',
   'create.back': 'Rudi kwenye Kufungua',
@@ -3675,7 +3922,7 @@ const sw: Translations = {
   'send.message': 'Ujumbe (hiari)',
   'send.pin': 'PIN',
   'send.button': 'Tia Sahihi & Tuma',
-  'send.invalidAddr': 'Anwani lazima iwe na herufi 47, ianze na \'oct\', na itumie base58 halali.',
+  'send.invalidAddr': "Anwani lazima iwe na herufi 47, ianze na 'oct', na itumie base58 halali.",
   'send.validAddr': 'Anwani halali ya Octra',
   'send.submitted': 'Muamala Umewasilishwa',
   'send.copyHash': 'Nakili Hash',
@@ -3701,10 +3948,12 @@ const sw: Translations = {
   'settings.viewExplorer': 'Tazama wallet kwenye explorer',
   'settings.viewOnExplorer': 'Tazama wallet kwenye explorer',
   'settings.relayerUrl': 'URL ya relayer',
-  'settings.relayerHint': 'Relayer ya duara kwa hesabu ya oct://. Si lazima — kuvinjari tuli hufanya kazi bila hiyo.',
+  'settings.relayerHint':
+    'Relayer ya duara kwa hesabu ya oct://. Si lazima — kuvinjari tuli hufanya kazi bila hiyo.',
   'settings.invalidUrl': 'URL batili',
   'settings.saveUrls': 'Hifadhi URL maalum',
-  'settings.networkApplyNote': 'Uteuzi wa mtandao unatumika mara moja. Ni mabadiliko ya mikono ya URL pekee yanayohitaji kuhifadhiwa.',
+  'settings.networkApplyNote':
+    'Uteuzi wa mtandao unatumika mara moja. Ni mabadiliko ya mikono ya URL pekee yanayohitaji kuhifadhiwa.',
   'settings.customNetworks': 'Mitandao Maalum',
   'settings.networkName': 'Jina la mtandao',
   'settings.networkNameRequired': 'Jina la mtandao linahitajika',
@@ -3712,10 +3961,12 @@ const sw: Translations = {
   'settings.networkAdded': 'Mtandao umeongezwa',
   'settings.networkRemoved': 'Mtandao umeondolewa',
   'settings.exportKey': 'Hamisha Ufunguo wa Kibinafsi',
-  'settings.exportDesc': 'Hutoa ufunguo wa siri wa Ed25519 (seed||pub) wa baiti 64 kama base64. Mtu yeyote aliye na ufunguo huu anaweza kudhibiti wallet yako — shughulikia kwa uangalifu mkubwa.',
+  'settings.exportDesc':
+    'Hutoa ufunguo wa siri wa Ed25519 (seed||pub) wa baiti 64 kama base64. Mtu yeyote aliye na ufunguo huu anaweza kudhibiti wallet yako — shughulikia kwa uangalifu mkubwa.',
   'settings.exportBtn': 'Hamisha Ufunguo wa Kibinafsi',
   'settings.pvac': 'Moduli ya PVAC (FHE) — Upakiaji wa Kiotomatiki',
-  'settings.pvacDesc': 'Moduli ya WASM ya PVAC hutoa shughuli za salio lililosimbwa (FHE) na uthibitisho wa zero-knowledge. Inapakiwa kiotomatiki wakati wallet inapofunguliwa.',
+  'settings.pvacDesc':
+    'Moduli ya WASM ya PVAC hutoa shughuli za salio lililosimbwa (FHE) na uthibitisho wa zero-knowledge. Inapakiwa kiotomatiki wakati wallet inapofunguliwa.',
   'settings.pvacReload': 'Pakia PVAC Upya',
   'settings.pvacHow': 'Jinsi upakiaji wa kiotomatiki unavyofanya kazi:',
   'settings.language': 'Lugha',
@@ -3748,12 +3999,12 @@ const sw: Translations = {
   'toast.themeSwitch': 'Mtindo:',
   'toast.pvacReady': 'PVAC WASM imepakiwa — shughuli za FHE zinapatikana',
   'toast.pvacFailed': 'Upakiaji wa PVAC umeshindwa',
-  'toast.pvacUnavailable': 'Moduli ya FHE ya PVAC haijapakiwa — vipengele vya kawaida vya wallet vinafanya kazi vizuri.',
+  'toast.pvacUnavailable':
+    'Moduli ya FHE ya PVAC haijapakiwa — vipengele vya kawaida vya wallet vinafanya kazi vizuri.',
   'toast.noWallet': 'Hakuna wallet iliyopakiwa — haiwezi kuanzisha PVAC',
   'toast.sendSuccess': 'Muamala umewasilishwa kwa mafanikio',
   'toast.sendFail': 'Kutuma kumeshindwa',
 };
-
 
 const tr: Translations = {
   'common.save': 'Kaydet',
@@ -3787,11 +4038,13 @@ const tr: Translations = {
   'nav.settings': 'Ayarlar',
   'nav.docs': 'Dokümanlar',
   'docs.title': 'Dokümantasyon',
-  'docs.sub': 'Kullanıcı kılavuzu, geliştirici başvurusu ve güvenlik notları — bu derlemeden sunulur.',
+  'docs.sub':
+    'Kullanıcı kılavuzu, geliştirici başvurusu ve güvenlik notları — bu derlemeden sunulur.',
   'docs.tabGuide': 'Kullanıcı Kılavuzu',
   'docs.tabDeveloper': 'Geliştirici',
   'docs.tabSecurity': 'Güvenlik',
-  'docs.untranslated': 'Bu belge henüz seçtiğiniz dile çevrilmedi — İngilizce özgün sürüm gösteriliyor.',
+  'docs.untranslated':
+    'Bu belge henüz seçtiğiniz dile çevrilmedi — İngilizce özgün sürüm gösteriliyor.',
   'nav.wallet': 'Cüzdan',
   'nav.privacy': 'Gizlilik',
   'nav.contracts': 'Sözleşmeler',
@@ -3800,7 +4053,8 @@ const tr: Translations = {
   'nav.more': 'Daha Fazla',
   'nav.receive': 'Al',
   'tokens.title': 'Tokenlar',
-  'tokens.tooltip': 'OCS01 tokenları akıllı sözleşmelerdir. Bakiyeler doğrudan sözleşme deposundan okunur.',
+  'tokens.tooltip':
+    'OCS01 tokenları akıllı sözleşmelerdir. Bakiyeler doğrudan sözleşme deposundan okunur.',
   'tokens.holdings': 'Tokenlarınız',
   'tokens.addLabel': 'Sözleşme adresine göre token ekle',
   'tokens.add': 'Ekle',
@@ -3808,26 +4062,33 @@ const tr: Translations = {
   'tokens.invalidAddress': 'Geçersiz sözleşme adresi',
   'tokens.remove': 'Kaldır',
   'tokens.removeTitle': 'Tokenı kaldır',
-  'tokens.removeConfirm': '{symbol} izlenmesi durdurulsun mu? Bu yalnızca bu cüzdan görünümünü etkiler — zincir üzerindeki bakiyeniz değişmez.',
+  'tokens.removeConfirm':
+    '{symbol} izlenmesi durdurulsun mu? Bu yalnızca bu cüzdan görünümünü etkiler — zincir üzerindeki bakiyeniz değişmez.',
   'tokens.scan': 'Tekrar tara',
-  'tokens.autoExplainer': 'Tokenlar otomatik bulunur: aldığınız bir token işlem geçmişinizde iz bırakmaz, bu nedenle bu cüzdan etkin ağdaki her token sözleşmesini okur ve adresinizin tuttuğu tokenları saklar. Bilinen bakiyeler bu paneli her açışınızda yeniden okunur.',
+  'tokens.autoExplainer':
+    'Tokenlar otomatik bulunur: aldığınız bir token işlem geçmişinizde iz bırakmaz, bu nedenle bu cüzdan etkin ağdaki her token sözleşmesini okur ve adresinizin tuttuğu tokenları saklar. Bilinen bakiyeler bu paneli her açışınızda yeniden okunur.',
   'tokens.discovering': 'Tokenlarınız aranıyor…',
   'tokens.scanFound': '{n} bulundu',
   'tokens.scanDone': 'Tarama tamamlandı — {n} token',
   'tokens.scanCancelled': 'Tarama iptal edildi',
   'tokens.deployed': 'sizin tarafınızdan dağıtıldı',
   'tokens.onNetwork': '{network} üzerinde',
-  'tokens.partial': 'Son taramada {n} sözleşme okunamadı, bu yüzden bir token hâlâ eksik olabilir. Bu kendiliğinden yeniden denenir veya şimdi tekrar tarayabilirsiniz.',
+  'tokens.partial':
+    'Son taramada {n} sözleşme okunamadı, bu yüzden bir token hâlâ eksik olabilir. Bu kendiliğinden yeniden denenir veya şimdi tekrar tarayabilirsiniz.',
   'tokens.searchingTitle': 'Tokenlarınız aranıyor',
-  'tokens.searchingDesc': '{network} üzerindeki her token sözleşmesi kontrol ediliyor. Tokenlar bulundukça burada görünür.',
+  'tokens.searchingDesc':
+    '{network} üzerindeki her token sözleşmesi kontrol ediliyor. Tokenlar bulundukça burada görünür.',
   'tokens.emptyTitle': 'Henüz token yok',
-  'tokens.emptyDesc': 'Bu adres {network} üzerinde token bakiyesi tutmuyor. Bir sözleşme adresi biliyorsanız elle ekleyebilirsiniz.',
+  'tokens.emptyDesc':
+    'Bu adres {network} üzerinde token bakiyesi tutmuyor. Bir sözleşme adresi biliyorsanız elle ekleyebilirsiniz.',
   'tokens.unknownSymbol': 'Bilinmiyor',
   'tokens.manual': 'elle eklendi',
   'tokens.incomplete': 'eksik meta veri',
-  'tokens.unscaledHint': 'Bu sözleşme ondalık değeri yayınlamıyor, bu yüzden bakiye ham temel birimlerde gösteriliyor ve gerçek ölçeği bilinmiyor.',
+  'tokens.unscaledHint':
+    'Bu sözleşme ondalık değeri yayınlamıyor, bu yüzden bakiye ham temel birimlerde gösteriliyor ve gerçek ölçeği bilinmiyor.',
   'tokens.rawUnits': 'ham',
-  'tokens.spoofWarning': 'Herkes herhangi bir ad veya sembol kullanarak bir token dağıtabilir. Bir tokena güvenmeden veya aktarmadan önce sözleşme adresini her zaman doğrulayın.',
+  'tokens.spoofWarning':
+    'Herkes herhangi bir ad veya sembol kullanarak bir token dağıtabilir. Bir tokena güvenmeden veya aktarmadan önce sözleşme adresini her zaman doğrulayın.',
   'tokenTx.title': 'Gönder',
   'tokenTx.send': 'Gönder',
   'tokenTx.recipient': 'Alıcı',
@@ -3844,11 +4105,14 @@ const tr: Translations = {
   'tokenTx.selfTransfer': 'Bu token sözleşmesi kendi adresinize yapılan aktarımları reddediyor',
   'tokenTx.tooPrecise': 'Bu token en fazla {n} ondalık basamağı destekler',
   'tokenTx.tooLarge': 'Tutar bu token için çok büyük',
-  'tokenTx.unknownDecimals': 'Bu sözleşme ondalık değeri yayınlamıyor, bu yüzden tutarlar güvenli şekilde ölçeklenemez. Gönderme devre dışı.',
-  'tokenTx.irreversible': 'Token aktarımları geri alınamaz. Alıcıyı ve ham tutarı dikkatle kontrol edin.',
+  'tokenTx.unknownDecimals':
+    'Bu sözleşme ondalık değeri yayınlamıyor, bu yüzden tutarlar güvenli şekilde ölçeklenemez. Gönderme devre dışı.',
+  'tokenTx.irreversible':
+    'Token aktarımları geri alınamaz. Alıcıyı ve ham tutarı dikkatle kontrol edin.',
   'connect.disconnect': 'Bağlantıyı kes',
   'connect.disconnectTitle': 'dApp bağlantısı kesilsin mi?',
-  'connect.disconnectMessage': 'Bu, geçerli oturumu sonlandırır. Bir dahaki sefere yeniden bağlanıp tekrar onay vermeniz gerekecek.',
+  'connect.disconnectMessage':
+    'Bu, geçerli oturumu sonlandırır. Bir dahaki sefere yeniden bağlanıp tekrar onay vermeniz gerekecek.',
   'connect.disconnected': 'dApp ile bağlantı kesildi',
   'connect.locked': 'Cüzdan kilitli. Lütfen kilidi açın ve tekrar deneyin.',
   'network.label': 'Ağ',
@@ -3859,14 +4123,15 @@ const tr: Translations = {
   'network.addCustom': 'Özel ağ ekle',
   'network.name': 'Ağ adı',
   'network.chainId': 'Zincir Kimliği',
-  'network.relayerUrl': 'Relayer URL\'si (isteğe bağlı)',
+  'network.relayerUrl': "Relayer URL'si (isteğe bağlı)",
   'network.add': 'Ağ ekle',
   'network.remove': 'Ağı kaldır',
   'network.added': 'Ağ eklendi',
-  'network.invalidUrl': 'Geçerli bir http(s) URL\'si girin',
+  'network.invalidUrl': "Geçerli bir http(s) URL'si girin",
   'network.invalidName': 'Bir ağ adı girin',
   'network.duplicate': 'Bu kimliğe sahip bir ağ zaten var',
-  'network.relayerHint': 'Relayer yalnızca etkileşimli çember hesaplaması için kullanılır. Statik tarama onsuz çalışır.',
+  'network.relayerHint':
+    'Relayer yalnızca etkileşimli çember hesaplaması için kullanılır. Statik tarama onsuz çalışır.',
   'browser.open': 'Aç',
   'browser.back': 'Geri',
   'browser.forward': 'İleri',
@@ -3876,7 +4141,8 @@ const tr: Translations = {
   'browser.noBookmarks': 'Henüz yer imi yok',
   'browser.sealed': 'Mühürlü',
   'browser.public': 'Herkese açık',
-  'browser.passphrasePrompt': 'Bu çember mühürlü. Şifresini çözmek ve görüntülemek için parola ifadesini girin.',
+  'browser.passphrasePrompt':
+    'Bu çember mühürlü. Şifresini çözmek ve görüntülemek için parola ifadesini girin.',
   'browser.passphrase': 'Parola ifadesi',
   'browser.unlock': 'Kilidi aç',
   'browser.error': 'Yüklenemedi',
@@ -3901,24 +4167,25 @@ const tr: Translations = {
   'create.title': 'Yeni Cüzdan Oluştur',
   'create.importTitle': 'Cüzdan İçe Aktar',
   'create.tabCreate': 'Yeni Oluştur',
-  'create.tabImport': 'Mnemonic\'ten İçe Aktar',
+  'create.tabImport': "Mnemonic'ten İçe Aktar",
   'create.name': 'Hesap Adı',
   'create.pin': 'PIN',
-  'create.confirmPin': 'PIN\'i Onayla',
+  'create.confirmPin': "PIN'i Onayla",
   'create.mnemonic': 'Mnemonic (12/15/18/21/24 kelime)',
-  'create.accept': 'Mnemonic\'in yalnızca bir kez gösterileceğini ve onu güvenli bir şekilde yedeklemekten benim sorumlu olduğumu anlıyorum.',
+  'create.accept':
+    "Mnemonic'in yalnızca bir kez gösterileceğini ve onu güvenli bir şekilde yedeklemekten benim sorumlu olduğumu anlıyorum.",
   'create.button': 'Cüzdan Oluştur',
   'create.importButton': 'Cüzdanı İçe Aktar',
   'create.back': 'Kilidi Açmaya Geri Dön',
-  'create.saveMnemonic': 'Bu mnemonic\'i kaydedin — yalnızca bir kez gösterilir!',
-  'create.copyMnemonic': 'Mnemonic\'i Kopyala',
-  'create.continueBtn': 'Mnemonic\'imi Kaydettim — Devam Et',
-  'create.pinWeak': 'Zayıf — daha uzun bir PIN\'in tahmin edilmesi daha zordur',
+  'create.saveMnemonic': "Bu mnemonic'i kaydedin — yalnızca bir kez gösterilir!",
+  'create.copyMnemonic': "Mnemonic'i Kopyala",
+  'create.continueBtn': "Mnemonic'imi Kaydettim — Devam Et",
+  'create.pinWeak': "Zayıf — daha uzun bir PIN'in tahmin edilmesi daha zordur",
   'create.pinFair': 'Orta — daha uzun veya çeşitli karakterler kullanmayı düşünün',
   'create.pinGood': 'İyi',
   'create.pinStrong': 'Güçlü',
   'create.pinShort': 'Çok kısa (en az 6 karakter)',
-  'create.pinMismatch': 'PIN\'ler eşleşmiyor',
+  'create.pinMismatch': "PIN'ler eşleşmiyor",
   'balance.title': 'Bakiye',
   'balance.public': 'Genel Bakiye',
   'balance.encrypted': 'Şifreli Bakiye',
@@ -3939,10 +4206,11 @@ const tr: Translations = {
   'send.message': 'Mesaj (isteğe bağlı)',
   'send.pin': 'PIN',
   'send.button': 'İmzala ve Gönder',
-  'send.invalidAddr': 'Adres 47 karakter olmalı, oct ile başlamalı ve geçerli base58 kullanmalıdır.',
+  'send.invalidAddr':
+    'Adres 47 karakter olmalı, oct ile başlamalı ve geçerli base58 kullanmalıdır.',
   'send.validAddr': 'Geçerli Octra adresi',
   'send.submitted': 'İşlem Gönderildi',
-  'send.copyHash': 'Hash\'i Kopyala',
+  'send.copyHash': "Hash'i Kopyala",
   'history.title': 'İşlem Geçmişi',
   'history.empty': 'Henüz işlem yok',
   'history.emptyDesc': 'OCT gönderdiğinizde veya aldığınızda işlem geçmişiniz burada görünecek.',
@@ -3960,15 +4228,17 @@ const tr: Translations = {
   'settings.selectNetwork': 'Ağ',
   'settings.devnet': 'Devnet',
   'settings.mainnet': 'Mainnet',
-  'settings.rpcUrl': 'RPC URL\'si (JSON-RPC uç noktası)',
-  'settings.explorerUrl': 'Gezgin URL\'si',
+  'settings.rpcUrl': "RPC URL'si (JSON-RPC uç noktası)",
+  'settings.explorerUrl': "Gezgin URL'si",
   'settings.viewExplorer': 'Cüzdanı gezginde görüntüle',
   'settings.viewOnExplorer': 'Cüzdanı gezginde görüntüle',
-  'settings.relayerUrl': 'Relayer URL\'si',
-  'settings.relayerHint': 'oct:// hesaplaması için çember relayer\'ı. İsteğe bağlı — statik tarama onsuz çalışır.',
+  'settings.relayerUrl': "Relayer URL'si",
+  'settings.relayerHint':
+    "oct:// hesaplaması için çember relayer'ı. İsteğe bağlı — statik tarama onsuz çalışır.",
   'settings.invalidUrl': 'Geçersiz URL',
-  'settings.saveUrls': 'Özel URL\'leri kaydet',
-  'settings.networkApplyNote': 'Ağ seçimi hemen uygulanır. Yalnızca manuel URL düzenlemelerinin kaydedilmesi gerekir.',
+  'settings.saveUrls': "Özel URL'leri kaydet",
+  'settings.networkApplyNote':
+    'Ağ seçimi hemen uygulanır. Yalnızca manuel URL düzenlemelerinin kaydedilmesi gerekir.',
   'settings.customNetworks': 'Özel Ağlar',
   'settings.networkName': 'Ağ adı',
   'settings.networkNameRequired': 'Ağ adı gereklidir',
@@ -3976,11 +4246,13 @@ const tr: Translations = {
   'settings.networkAdded': 'Ağ eklendi',
   'settings.networkRemoved': 'Ağ kaldırıldı',
   'settings.exportKey': 'Özel Anahtarı Dışa Aktar',
-  'settings.exportDesc': '64 baytlık Ed25519 gizli anahtarını (seed||pub) base64 olarak dışa aktarır. Bu anahtara sahip olan herkes cüzdanınızı kontrol edebilir — son derece dikkatli kullanın.',
+  'settings.exportDesc':
+    '64 baytlık Ed25519 gizli anahtarını (seed||pub) base64 olarak dışa aktarır. Bu anahtara sahip olan herkes cüzdanınızı kontrol edebilir — son derece dikkatli kullanın.',
   'settings.exportBtn': 'Özel Anahtarı Dışa Aktar',
   'settings.pvac': 'PVAC (FHE) Modülü — Otomatik Yükleme',
-  'settings.pvacDesc': 'PVAC WASM modülü şifreli bakiye işlemleri (FHE) ve sıfır bilgi kanıtları sağlar. Bir cüzdanın kilidi açıldığında otomatik olarak yüklenir.',
-  'settings.pvacReload': 'PVAC\'i Yeniden Yükle',
+  'settings.pvacDesc':
+    'PVAC WASM modülü şifreli bakiye işlemleri (FHE) ve sıfır bilgi kanıtları sağlar. Bir cüzdanın kilidi açıldığında otomatik olarak yüklenir.',
+  'settings.pvacReload': "PVAC'i Yeniden Yükle",
   'settings.pvacHow': 'Otomatik yükleme nasıl çalışır:',
   'settings.language': 'Dil',
   'proc.decrypt': 'Cüzdanın şifresi çözülüyor',
@@ -3990,10 +4262,10 @@ const tr: Translations = {
   'proc.generate': 'Rastgelelik ve mnemonic üretiliyor',
   'proc.derive': 'HD anahtar çifti türetiliyor',
   'proc.encrypt': 'Cüzdan şifreleniyor',
-  'proc.save': 'IndexedDB\'ye kaydediliyor',
+  'proc.save': "IndexedDB'ye kaydediliyor",
   'proc.validate': 'Mnemonic doğrulanıyor',
   'proc.seed': 'Ana tohum türetiliyor',
-  'proc.fetch': 'Hesap nonce\'u alınıyor',
+  'proc.fetch': "Hesap nonce'u alınıyor",
   'proc.sign': 'İşlem imzalanıyor',
   'proc.submit': 'Ağa gönderiliyor',
   'proc.confirm': 'İşlem gönderildi',
@@ -4002,7 +4274,7 @@ const tr: Translations = {
   'proc.importing': 'Cüzdan İçe Aktarılıyor',
   'proc.unlocking': 'Cüzdanın Kilidi Açılıyor',
   'toast.unlocked': 'Cüzdanın kilidi açıldı — PVAC WASM arka planda yükleniyor',
-  'toast.created': 'Cüzdan oluşturuldu. Mnemonic\'inizi kaydedin, ardından Devam Et\'e tıklayın.',
+  'toast.created': "Cüzdan oluşturuldu. Mnemonic'inizi kaydedin, ardından Devam Et'e tıklayın.",
   'toast.imported': 'Cüzdan başarıyla içe aktarıldı',
   'toast.activated': 'Cüzdan etkinleştirildi — PVAC WASM arka planda yükleniyor',
   'toast.copied': 'Adres kopyalandı',
@@ -4012,12 +4284,12 @@ const tr: Translations = {
   'toast.themeSwitch': 'Tema:',
   'toast.pvacReady': 'PVAC WASM yüklendi — FHE işlemleri kullanılabilir',
   'toast.pvacFailed': 'PVAC yüklemesi başarısız oldu',
-  'toast.pvacUnavailable': 'PVAC FHE modülü yüklenmedi — standart cüzdan özellikleri normal şekilde çalışır.',
+  'toast.pvacUnavailable':
+    'PVAC FHE modülü yüklenmedi — standart cüzdan özellikleri normal şekilde çalışır.',
   'toast.noWallet': 'Cüzdan yüklenmedi — PVAC başlatılamıyor',
   'toast.sendSuccess': 'İşlem başarıyla gönderildi',
   'toast.sendFail': 'Gönderilemedi',
 };
-
 
 const ko: Translations = {
   'common.save': '저장',
@@ -4055,7 +4327,8 @@ const ko: Translations = {
   'docs.tabGuide': '사용자 가이드',
   'docs.tabDeveloper': '개발자',
   'docs.tabSecurity': '보안',
-  'docs.untranslated': '이 문서는 아직 선택하신 언어로 번역되지 않았습니다 — 영어 원문이 표시됩니다.',
+  'docs.untranslated':
+    '이 문서는 아직 선택하신 언어로 번역되지 않았습니다 — 영어 원문이 표시됩니다.',
   'nav.wallet': '지갑',
   'nav.privacy': '개인정보 보호',
   'nav.contracts': '계약',
@@ -4072,26 +4345,33 @@ const ko: Translations = {
   'tokens.invalidAddress': '잘못된 계약 주소',
   'tokens.remove': '제거',
   'tokens.removeTitle': '토큰 제거',
-  'tokens.removeConfirm': '{symbol} 추적을 중지할까요? 이 작업은 이 지갑 화면에만 영향을 미치며 온체인 잔액은 변경되지 않습니다.',
+  'tokens.removeConfirm':
+    '{symbol} 추적을 중지할까요? 이 작업은 이 지갑 화면에만 영향을 미치며 온체인 잔액은 변경되지 않습니다.',
   'tokens.scan': '다시 스캔',
-  'tokens.autoExplainer': '토큰은 자동으로 검색됩니다. 받은 토큰은 거래 기록에 흔적을 남기지 않으므로, 이 지갑은 활성 네트워크의 모든 토큰 계약을 읽어 내 주소가 보유한 토큰을 유지합니다. 알려진 잔액은 이 패널을 열 때마다 다시 읽습니다.',
+  'tokens.autoExplainer':
+    '토큰은 자동으로 검색됩니다. 받은 토큰은 거래 기록에 흔적을 남기지 않으므로, 이 지갑은 활성 네트워크의 모든 토큰 계약을 읽어 내 주소가 보유한 토큰을 유지합니다. 알려진 잔액은 이 패널을 열 때마다 다시 읽습니다.',
   'tokens.discovering': '토큰을 찾는 중…',
   'tokens.scanFound': '{n}개 발견',
   'tokens.scanDone': '스캔 완료 — {n}개 토큰',
   'tokens.scanCancelled': '스캔이 취소되었습니다',
   'tokens.deployed': '내가 배포함',
   'tokens.onNetwork': '{network} 네트워크에서',
-  'tokens.partial': '마지막 스캔에서 {n}개 계약을 읽지 못해 토큰이 여전히 누락되었을 수 있습니다. 자동으로 다시 시도되며, 지금 다시 스캔할 수도 있습니다.',
+  'tokens.partial':
+    '마지막 스캔에서 {n}개 계약을 읽지 못해 토큰이 여전히 누락되었을 수 있습니다. 자동으로 다시 시도되며, 지금 다시 스캔할 수도 있습니다.',
   'tokens.searchingTitle': '토큰을 찾는 중',
-  'tokens.searchingDesc': '{network}의 모든 토큰 계약을 확인하는 중입니다. 토큰을 찾으면 여기에 표시됩니다.',
+  'tokens.searchingDesc':
+    '{network}의 모든 토큰 계약을 확인하는 중입니다. 토큰을 찾으면 여기에 표시됩니다.',
   'tokens.emptyTitle': '아직 토큰이 없습니다',
-  'tokens.emptyDesc': '이 주소는 {network}에서 보유한 토큰 잔액이 없습니다. 계약 주소를 알고 있다면 직접 추가할 수 있습니다.',
+  'tokens.emptyDesc':
+    '이 주소는 {network}에서 보유한 토큰 잔액이 없습니다. 계약 주소를 알고 있다면 직접 추가할 수 있습니다.',
   'tokens.unknownSymbol': '알 수 없음',
   'tokens.manual': '수동으로 추가됨',
   'tokens.incomplete': '메타데이터 불완전',
-  'tokens.unscaledHint': '이 계약은 decimals 값을 게시하지 않으므로 잔액이 원시 기본 단위로 표시되며 실제 배율은 알 수 없습니다.',
+  'tokens.unscaledHint':
+    '이 계약은 decimals 값을 게시하지 않으므로 잔액이 원시 기본 단위로 표시되며 실제 배율은 알 수 없습니다.',
   'tokens.rawUnits': '원시(raw)',
-  'tokens.spoofWarning': '누구나 어떤 이름이나 기호로 토큰을 배포할 수 있습니다. 토큰을 신뢰하거나 전송하기 전에 항상 계약 주소를 확인하세요.',
+  'tokens.spoofWarning':
+    '누구나 어떤 이름이나 기호로 토큰을 배포할 수 있습니다. 토큰을 신뢰하거나 전송하기 전에 항상 계약 주소를 확인하세요.',
   'tokenTx.title': '보내기',
   'tokenTx.send': '보내기',
   'tokenTx.recipient': '받는 사람',
@@ -4108,8 +4388,10 @@ const ko: Translations = {
   'tokenTx.selfTransfer': '이 토큰 계약은 자신의 주소로의 전송을 거부합니다',
   'tokenTx.tooPrecise': '이 토큰은 최대 {n}자리 소수점을 지원합니다',
   'tokenTx.tooLarge': '이 토큰에 비해 금액이 너무 큽니다',
-  'tokenTx.unknownDecimals': '이 계약은 decimals 값을 게시하지 않아 금액을 안전하게 환산할 수 없습니다. 전송이 비활성화됩니다.',
-  'tokenTx.irreversible': '토큰 전송은 되돌릴 수 없습니다. 받는 사람과 원시 금액을 주의 깊게 확인하세요.',
+  'tokenTx.unknownDecimals':
+    '이 계약은 decimals 값을 게시하지 않아 금액을 안전하게 환산할 수 없습니다. 전송이 비활성화됩니다.',
+  'tokenTx.irreversible':
+    '토큰 전송은 되돌릴 수 없습니다. 받는 사람과 원시 금액을 주의 깊게 확인하세요.',
   'connect.disconnect': '연결 해제',
   'connect.disconnectTitle': 'dApp에서 연결을 해제할까요?',
   'connect.disconnectMessage': '현재 세션이 종료됩니다. 다음에는 다시 연결하고 승인해야 합니다.',
@@ -4130,7 +4412,8 @@ const ko: Translations = {
   'network.invalidUrl': '유효한 http(s) URL을 입력하세요',
   'network.invalidName': '네트워크 이름을 입력하세요',
   'network.duplicate': '해당 ID를 가진 네트워크가 이미 존재합니다',
-  'network.relayerHint': '릴레이어는 대화형 서클 컴퓨팅에만 사용됩니다. 정적 탐색은 릴레이어 없이도 작동합니다.',
+  'network.relayerHint':
+    '릴레이어는 대화형 서클 컴퓨팅에만 사용됩니다. 정적 탐색은 릴레이어 없이도 작동합니다.',
   'browser.open': '열기',
   'browser.back': '뒤로',
   'browser.forward': '앞으로',
@@ -4229,10 +4512,12 @@ const ko: Translations = {
   'settings.viewExplorer': '익스플로러에서 지갑 보기',
   'settings.viewOnExplorer': '익스플로러에서 지갑 보기',
   'settings.relayerUrl': '릴레이어 URL',
-  'settings.relayerHint': 'oct:// 연산을 위한 서클 릴레이어. 선택 사항 — 정적 탐색은 이것 없이도 작동합니다.',
+  'settings.relayerHint':
+    'oct:// 연산을 위한 서클 릴레이어. 선택 사항 — 정적 탐색은 이것 없이도 작동합니다.',
   'settings.invalidUrl': '잘못된 URL',
   'settings.saveUrls': '사용자 지정 URL 저장',
-  'settings.networkApplyNote': '네트워크 선택은 즉시 적용됩니다. 수동 URL 편집만 저장이 필요합니다.',
+  'settings.networkApplyNote':
+    '네트워크 선택은 즉시 적용됩니다. 수동 URL 편집만 저장이 필요합니다.',
   'settings.customNetworks': '사용자 지정 네트워크',
   'settings.networkName': '네트워크 이름',
   'settings.networkNameRequired': '네트워크 이름은 필수입니다',
@@ -4240,10 +4525,12 @@ const ko: Translations = {
   'settings.networkAdded': '네트워크가 추가되었습니다',
   'settings.networkRemoved': '네트워크가 제거되었습니다',
   'settings.exportKey': '개인 키 내보내기',
-  'settings.exportDesc': '64바이트 Ed25519 비밀 키(seed||pub)를 base64로 내보냅니다. 이 키를 가진 사람은 누구나 내 지갑을 제어할 수 있습니다 — 매우 주의해서 다루세요.',
+  'settings.exportDesc':
+    '64바이트 Ed25519 비밀 키(seed||pub)를 base64로 내보냅니다. 이 키를 가진 사람은 누구나 내 지갑을 제어할 수 있습니다 — 매우 주의해서 다루세요.',
   'settings.exportBtn': '개인 키 내보내기',
   'settings.pvac': 'PVAC (FHE) 모듈 — 자동 로드',
-  'settings.pvacDesc': 'PVAC WASM 모듈은 암호화된 잔액 연산(FHE)과 영지식 증명을 제공합니다. 지갑이 잠금 해제되면 자동으로 로드됩니다.',
+  'settings.pvacDesc':
+    'PVAC WASM 모듈은 암호화된 잔액 연산(FHE)과 영지식 증명을 제공합니다. 지갑이 잠금 해제되면 자동으로 로드됩니다.',
   'settings.pvacReload': 'PVAC 다시 로드',
   'settings.pvacHow': '자동 로드 작동 방식:',
   'settings.language': '언어',
@@ -4276,12 +4563,12 @@ const ko: Translations = {
   'toast.themeSwitch': '테마:',
   'toast.pvacReady': 'PVAC WASM 로드 완료 — FHE 연산 사용 가능',
   'toast.pvacFailed': 'PVAC 로드 실패',
-  'toast.pvacUnavailable': 'PVAC FHE 모듈이 로드되지 않았습니다 — 표준 지갑 기능은 정상적으로 작동합니다.',
+  'toast.pvacUnavailable':
+    'PVAC FHE 모듈이 로드되지 않았습니다 — 표준 지갑 기능은 정상적으로 작동합니다.',
   'toast.noWallet': '로드된 지갑이 없습니다 — PVAC를 초기화할 수 없습니다',
   'toast.sendSuccess': '거래가 성공적으로 제출되었습니다',
   'toast.sendFail': '보내기 실패',
 };
-
 
 const ta: Translations = {
   'common.save': 'சேமி',
@@ -4315,11 +4602,13 @@ const ta: Translations = {
   'nav.settings': 'அமைப்புகள்',
   'nav.docs': 'ஆவணங்கள்',
   'docs.title': 'ஆவணப்பணி',
-  'docs.sub': 'பயனர் வழிகாட்டி, டெவலப்பர் தொடர்பு ஆவணம் மற்றும் பாதுகாப்பு குறிப்புகள் — இந்த உருவாக்கத்திலிருந்தே வழங்கப்படுகின்றன.',
+  'docs.sub':
+    'பயனர் வழிகாட்டி, டெவலப்பர் தொடர்பு ஆவணம் மற்றும் பாதுகாப்பு குறிப்புகள் — இந்த உருவாக்கத்திலிருந்தே வழங்கப்படுகின்றன.',
   'docs.tabGuide': 'பயனர் வழிகாட்டி',
   'docs.tabDeveloper': 'டெவலப்பர்',
   'docs.tabSecurity': 'பாதுகாப்பு',
-  'docs.untranslated': 'இந்த ஆவணம் இன்னும் நீங்கள் தேர்ந்தெடுத்த மொழியில் மொழிபெயர்க்கப்படவில்லை — ஆங்கில மூலம் காட்டப்படுகிறது.',
+  'docs.untranslated':
+    'இந்த ஆவணம் இன்னும் நீங்கள் தேர்ந்தெடுத்த மொழியில் மொழிபெயர்க்கப்படவில்லை — ஆங்கில மூலம் காட்டப்படுகிறது.',
   'nav.wallet': 'வாலெட்',
   'nav.privacy': 'தனியுரிமை',
   'nav.contracts': 'ஒப்பந்தங்கள்',
@@ -4328,7 +4617,8 @@ const ta: Translations = {
   'nav.more': 'மேலும்',
   'nav.receive': 'பெறு',
   'tokens.title': 'டோக்கன்கள்',
-  'tokens.tooltip': 'OCS01 டோக்கன்கள் ஸ்மார்ட் ஒப்பந்தங்கள். இருப்புகள் ஒப்பந்த சேமிப்பிலிருந்து நேரடியாக வாசிக்கப்படுகின்றன.',
+  'tokens.tooltip':
+    'OCS01 டோக்கன்கள் ஸ்மார்ட் ஒப்பந்தங்கள். இருப்புகள் ஒப்பந்த சேமிப்பிலிருந்து நேரடியாக வாசிக்கப்படுகின்றன.',
   'tokens.holdings': 'உங்கள் டோக்கன்கள்',
   'tokens.addLabel': 'ஒப்பந்த முகவரி மூலம் டோக்கன் சேர்',
   'tokens.add': 'சேர்',
@@ -4336,26 +4626,33 @@ const ta: Translations = {
   'tokens.invalidAddress': 'தவறான ஒப்பந்த முகவரி',
   'tokens.remove': 'அகற்று',
   'tokens.removeTitle': 'டோக்கனை அகற்று',
-  'tokens.removeConfirm': '{symbol} ஐ கண்காணிப்பதை நிறுத்தவா? இந்த வாலெட் காட்சியை மட்டுமே இது பாதிக்கும் — உங்கள் ஆன்-செயின் இருப்பு மாறாது.',
+  'tokens.removeConfirm':
+    '{symbol} ஐ கண்காணிப்பதை நிறுத்தவா? இந்த வாலெட் காட்சியை மட்டுமே இது பாதிக்கும் — உங்கள் ஆன்-செயின் இருப்பு மாறாது.',
   'tokens.scan': 'மீண்டும் ஸ்கேன் செய்',
-  'tokens.autoExplainer': 'டோக்கன்கள் தானாகக் கண்டறியப்படுகின்றன: நீங்கள் பெற்ற ஒரு டோக்கன் உங்கள் பரிவர்த்தனை வரலாற்றில் எந்தத் தடயத்தையும் விடாது, எனவே இந்த வாலெட் செயலில் உள்ள நெட்வொர்க்கில் உள்ள ஒவ்வொரு டோக்கன் ஒப்பந்தத்தையும் வாசித்து, உங்கள் முகவரி வைத்திருக்கும் டோக்கன்களை வைத்துக்கொள்கிறது. அறியப்பட்ட இருப்புகள் ஒவ்வொரு முறை இந்தப் பேனலைத் திறக்கும்போதும் மீண்டும் வாசிக்கப்படுகின்றன.',
+  'tokens.autoExplainer':
+    'டோக்கன்கள் தானாகக் கண்டறியப்படுகின்றன: நீங்கள் பெற்ற ஒரு டோக்கன் உங்கள் பரிவர்த்தனை வரலாற்றில் எந்தத் தடயத்தையும் விடாது, எனவே இந்த வாலெட் செயலில் உள்ள நெட்வொர்க்கில் உள்ள ஒவ்வொரு டோக்கன் ஒப்பந்தத்தையும் வாசித்து, உங்கள் முகவரி வைத்திருக்கும் டோக்கன்களை வைத்துக்கொள்கிறது. அறியப்பட்ட இருப்புகள் ஒவ்வொரு முறை இந்தப் பேனலைத் திறக்கும்போதும் மீண்டும் வாசிக்கப்படுகின்றன.',
   'tokens.discovering': 'உங்கள் டோக்கன்களைத் தேடுகிறது…',
   'tokens.scanFound': '{n} கண்டறியப்பட்டது',
   'tokens.scanDone': 'ஸ்கேன் முடிந்தது — {n} டோக்கன்(கள்)',
   'tokens.scanCancelled': 'ஸ்கேன் ரத்து செய்யப்பட்டது',
   'tokens.deployed': 'உங்களால் வெளியிடப்பட்டது',
   'tokens.onNetwork': '{network} இல்',
-  'tokens.partial': 'கடைசி ஸ்கேனில் {n} ஒப்பந்த(ங்கள்)ளை வாசிக்க முடியவில்லை, எனவே ஒரு டோக்கன் இன்னும் காணாமல் போகலாம். இது தானாகவே மீண்டும் முயற்சிக்கும், அல்லது இப்போது மீண்டும் ஸ்கேன் செய்யவும்.',
+  'tokens.partial':
+    'கடைசி ஸ்கேனில் {n} ஒப்பந்த(ங்கள்)ளை வாசிக்க முடியவில்லை, எனவே ஒரு டோக்கன் இன்னும் காணாமல் போகலாம். இது தானாகவே மீண்டும் முயற்சிக்கும், அல்லது இப்போது மீண்டும் ஸ்கேன் செய்யவும்.',
   'tokens.searchingTitle': 'உங்கள் டோக்கன்களைத் தேடுகிறது',
-  'tokens.searchingDesc': '{network} இல் உள்ள ஒவ்வொரு டோக்கன் ஒப்பந்தத்தையும் சரிபார்க்கிறது. கண்டறியப்பட்ட டோக்கன்கள் இங்கே தோன்றும்.',
+  'tokens.searchingDesc':
+    '{network} இல் உள்ள ஒவ்வொரு டோக்கன் ஒப்பந்தத்தையும் சரிபார்க்கிறது. கண்டறியப்பட்ட டோக்கன்கள் இங்கே தோன்றும்.',
   'tokens.emptyTitle': 'இன்னும் டோக்கன்கள் இல்லை',
-  'tokens.emptyDesc': 'இந்த முகவரி {network} இல் எந்த டோக்கன் இருப்பையும் வைத்திருக்கவில்லை. ஒப்பந்த முகவரி உங்களுக்குத் தெரிந்தால், அதை கைமுறையாக சேர்க்கலாம்.',
+  'tokens.emptyDesc':
+    'இந்த முகவரி {network} இல் எந்த டோக்கன் இருப்பையும் வைத்திருக்கவில்லை. ஒப்பந்த முகவரி உங்களுக்குத் தெரிந்தால், அதை கைமுறையாக சேர்க்கலாம்.',
   'tokens.unknownSymbol': 'தெரியவில்லை',
   'tokens.manual': 'கைமுறையாக சேர்க்கப்பட்டது',
   'tokens.incomplete': 'முழுமையற்ற மெட்டாடேட்டா',
-  'tokens.unscaledHint': 'இந்த ஒப்பந்தம் ஒரு தசம மதிப்பை வெளியிடவில்லை, எனவே இருப்பு மூல அடிப்படை அலகுகளில் காட்டப்படுகிறது, அதன் உண்மையான அளவு தெரியவில்லை.',
+  'tokens.unscaledHint':
+    'இந்த ஒப்பந்தம் ஒரு தசம மதிப்பை வெளியிடவில்லை, எனவே இருப்பு மூல அடிப்படை அலகுகளில் காட்டப்படுகிறது, அதன் உண்மையான அளவு தெரியவில்லை.',
   'tokens.rawUnits': 'மூல',
-  'tokens.spoofWarning': 'யார் வேண்டுமானாலும் எந்த பெயர் அல்லது குறியீட்டைப் பயன்படுத்தி ஒரு டோக்கனை வெளியிடலாம். ஒரு டோக்கனை நம்புவதற்கு முன் அல்லது மாற்றுவதற்கு முன் எப்போதும் ஒப்பந்த முகவரியை சரிபார்க்கவும்.',
+  'tokens.spoofWarning':
+    'யார் வேண்டுமானாலும் எந்த பெயர் அல்லது குறியீட்டைப் பயன்படுத்தி ஒரு டோக்கனை வெளியிடலாம். ஒரு டோக்கனை நம்புவதற்கு முன் அல்லது மாற்றுவதற்கு முன் எப்போதும் ஒப்பந்த முகவரியை சரிபார்க்கவும்.',
   'tokenTx.title': 'அனுப்பு',
   'tokenTx.send': 'அனுப்பு',
   'tokenTx.recipient': 'பெறுநர்',
@@ -4369,14 +4666,18 @@ const ta: Translations = {
   'tokenTx.sent': 'பரிமாற்றம் சமர்ப்பிக்கப்பட்டது:',
   'tokenTx.insufficient': 'தொகை உங்கள் இருப்பை விட அதிகமாக உள்ளது',
   'tokenTx.badAmount': 'சரியான தொகையை உள்ளிடவும்',
-  'tokenTx.selfTransfer': 'இந்த டோக்கன் ஒப்பந்தம் உங்கள் சொந்த முகவரிக்கு பரிமாற்றங்களை நிராகரிக்கிறது',
+  'tokenTx.selfTransfer':
+    'இந்த டோக்கன் ஒப்பந்தம் உங்கள் சொந்த முகவரிக்கு பரிமாற்றங்களை நிராகரிக்கிறது',
   'tokenTx.tooPrecise': 'இந்த டோக்கன் அதிகபட்சம் {n} தசம இடங்களை ஆதரிக்கிறது',
   'tokenTx.tooLarge': 'இந்த டோக்கனுக்கு தொகை மிக அதிகமாக உள்ளது',
-  'tokenTx.unknownDecimals': 'இந்த ஒப்பந்தம் ஒரு தசம மதிப்பை வெளியிடவில்லை, எனவே தொகைகளை பாதுகாப்பாக அளவிட முடியாது. அனுப்புதல் முடக்கப்பட்டுள்ளது.',
-  'tokenTx.irreversible': 'டோக்கன் பரிமாற்றங்களை மாற்றியமைக்க முடியாது. பெறுநரையும் மூல தொகையையும் கவனமாக சரிபார்க்கவும்.',
+  'tokenTx.unknownDecimals':
+    'இந்த ஒப்பந்தம் ஒரு தசம மதிப்பை வெளியிடவில்லை, எனவே தொகைகளை பாதுகாப்பாக அளவிட முடியாது. அனுப்புதல் முடக்கப்பட்டுள்ளது.',
+  'tokenTx.irreversible':
+    'டோக்கன் பரிமாற்றங்களை மாற்றியமைக்க முடியாது. பெறுநரையும் மூல தொகையையும் கவனமாக சரிபார்க்கவும்.',
   'connect.disconnect': 'துண்டி',
   'connect.disconnectTitle': 'dApp இலிருந்து துண்டிக்கவா?',
-  'connect.disconnectMessage': 'இது தற்போதைய அமர்வை முடிக்கும். அடுத்த முறை நீங்கள் மீண்டும் இணைந்து மீண்டும் ஒப்புதல் அளிக்க வேண்டும்.',
+  'connect.disconnectMessage':
+    'இது தற்போதைய அமர்வை முடிக்கும். அடுத்த முறை நீங்கள் மீண்டும் இணைந்து மீண்டும் ஒப்புதல் அளிக்க வேண்டும்.',
   'connect.disconnected': 'dApp இலிருந்து துண்டிக்கப்பட்டது',
   'connect.locked': 'வாலெட் பூட்டப்பட்டுள்ளது. தயவுசெய்து திறந்து மீண்டும் முயற்சிக்கவும்.',
   'network.label': 'நெட்வொர்க்',
@@ -4394,7 +4695,8 @@ const ta: Translations = {
   'network.invalidUrl': 'சரியான http(s) URL ஐ உள்ளிடவும்',
   'network.invalidName': 'நெட்வொர்க் பெயரை உள்ளிடவும்',
   'network.duplicate': 'அந்த ID உடன் ஒரு நெட்வொர்க் ஏற்கனவே உள்ளது',
-  'network.relayerHint': 'ரிலேயர் ஊடாடும் வட்டக் கணக்கீட்டிற்கு மட்டுமே பயன்படுகிறது. நிலையான உலாவல் அது இல்லாமல் வேலை செய்யும்.',
+  'network.relayerHint':
+    'ரிலேயர் ஊடாடும் வட்டக் கணக்கீட்டிற்கு மட்டுமே பயன்படுகிறது. நிலையான உலாவல் அது இல்லாமல் வேலை செய்யும்.',
   'browser.open': 'திற',
   'browser.back': 'பின்',
   'browser.forward': 'முன்',
@@ -4404,7 +4706,8 @@ const ta: Translations = {
   'browser.noBookmarks': 'இதுவரை புத்தகக்குறிகள் இல்லை',
   'browser.sealed': 'முத்திரையிடப்பட்டது',
   'browser.public': 'பொது',
-  'browser.passphrasePrompt': 'இந்த வட்டம் முத்திரையிடப்பட்டுள்ளது. மறைகுறியாக்கம் நீக்கி பார்க்க அதன் கடவுச்சொற்றொடரை உள்ளிடவும்.',
+  'browser.passphrasePrompt':
+    'இந்த வட்டம் முத்திரையிடப்பட்டுள்ளது. மறைகுறியாக்கம் நீக்கி பார்க்க அதன் கடவுச்சொற்றொடரை உள்ளிடவும்.',
   'browser.passphrase': 'கடவுச்சொற்றொடர்',
   'browser.unlock': 'திறக்கவும்',
   'browser.error': 'ஏற்றுவதில் தோல்வி',
@@ -4422,7 +4725,8 @@ const ta: Translations = {
   'unlock.pin': 'PIN',
   'unlock.button': 'வாலெட்டைத் திற',
   'unlock.create': 'புதிய வாலெட்டை உருவாக்கு',
-  'unlock.noWallet': 'சேமிக்கப்பட்ட வாலெட் எதுவும் கிடைக்கவில்லை. தொடங்க புதிய வாலெட்டை உருவாக்கவும்.',
+  'unlock.noWallet':
+    'சேமிக்கப்பட்ட வாலெட் எதுவும் கிடைக்கவில்லை. தொடங்க புதிய வாலெட்டை உருவாக்கவும்.',
   'unlock.pinReq': 'PIN தேவைகள்:',
   'unlock.pinReq1': '6–64 எழுத்துகள்',
   'unlock.pinReq2': 'நீங்கள் விரும்பும் எந்த எழுத்துகளும்',
@@ -4434,7 +4738,8 @@ const ta: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'PIN ஐ உறுதிப்படுத்து',
   'create.mnemonic': 'நினைவுச்சொல் (12/15/18/21/24 சொற்கள்)',
-  'create.accept': 'நினைவுச்சொல் ஒருமுறை மட்டுமே காட்டப்படும் என்பதையும், அதை பாதுகாப்பாக காப்புப் பிரதி எடுப்பதற்கு நான் பொறுப்பு என்பதையும் புரிந்துகொள்கிறேன்.',
+  'create.accept':
+    'நினைவுச்சொல் ஒருமுறை மட்டுமே காட்டப்படும் என்பதையும், அதை பாதுகாப்பாக காப்புப் பிரதி எடுப்பதற்கு நான் பொறுப்பு என்பதையும் புரிந்துகொள்கிறேன்.',
   'create.button': 'வாலெட்டை உருவாக்கு',
   'create.importButton': 'வாலெட்டை இறக்குமதி செய்',
   'create.back': 'திறப்புத் திரைக்குத் திரும்பு',
@@ -4467,13 +4772,15 @@ const ta: Translations = {
   'send.message': 'செய்தி (விருப்பமானது)',
   'send.pin': 'PIN',
   'send.button': 'கையொப்பமிட்டு அனுப்பு',
-  'send.invalidAddr': 'முகவரி 47 எழுத்துகளாக இருக்க வேண்டும், oct உடன் தொடங்க வேண்டும், மற்றும் சரியான base58 ஐப் பயன்படுத்த வேண்டும்.',
+  'send.invalidAddr':
+    'முகவரி 47 எழுத்துகளாக இருக்க வேண்டும், oct உடன் தொடங்க வேண்டும், மற்றும் சரியான base58 ஐப் பயன்படுத்த வேண்டும்.',
   'send.validAddr': 'சரியான Octra முகவரி',
   'send.submitted': 'பரிவர்த்தனை சமர்ப்பிக்கப்பட்டது',
   'send.copyHash': 'ஹாஷை நகலெடு',
   'history.title': 'பரிவர்த்தனை வரலாறு',
   'history.empty': 'இன்னும் பரிவர்த்தனைகள் இல்லை',
-  'history.emptyDesc': 'நீங்கள் OCT அனுப்பும்போது அல்லது பெறும்போது உங்கள் பரிவர்த்தனை வரலாறு இங்கே தோன்றும்.',
+  'history.emptyDesc':
+    'நீங்கள் OCT அனுப்பும்போது அல்லது பெறும்போது உங்கள் பரிவர்த்தனை வரலாறு இங்கே தோன்றும்.',
   'history.error': 'வரலாற்றை ஏற்றுவதில் தோல்வி',
   'history.cached': 'இடைநிலைச் சேமிப்பு',
   'history.showing': 'காட்டுகிறது',
@@ -4493,10 +4800,12 @@ const ta: Translations = {
   'settings.viewExplorer': 'எக்ஸ்புளோரரில் வாலெட்டைப் பார்',
   'settings.viewOnExplorer': 'எக்ஸ்புளோரரில் வாலெட்டைப் பார்',
   'settings.relayerUrl': 'ரிலேயர் URL',
-  'settings.relayerHint': 'oct:// கணக்கீட்டிற்கான வட்ட ரிலேயர். விருப்பமானது — நிலையான உலாவல் இது இல்லாமல் வேலை செய்யும்.',
+  'settings.relayerHint':
+    'oct:// கணக்கீட்டிற்கான வட்ட ரிலேயர். விருப்பமானது — நிலையான உலாவல் இது இல்லாமல் வேலை செய்யும்.',
   'settings.invalidUrl': 'தவறான URL',
   'settings.saveUrls': 'தனிப்பயன் URLகளைச் சேமி',
-  'settings.networkApplyNote': 'நெட்வொர்க் தேர்வு உடனடியாக பொருந்தும். கைமுறை URL திருத்தங்கள் மட்டுமே சேமிக்க வேண்டும்.',
+  'settings.networkApplyNote':
+    'நெட்வொர்க் தேர்வு உடனடியாக பொருந்தும். கைமுறை URL திருத்தங்கள் மட்டுமே சேமிக்க வேண்டும்.',
   'settings.customNetworks': 'தனிப்பயன் நெட்வொர்க்குகள்',
   'settings.networkName': 'நெட்வொர்க் பெயர்',
   'settings.networkNameRequired': 'நெட்வொர்க் பெயர் தேவை',
@@ -4504,10 +4813,12 @@ const ta: Translations = {
   'settings.networkAdded': 'நெட்வொர்க் சேர்க்கப்பட்டது',
   'settings.networkRemoved': 'நெட்வொர்க் அகற்றப்பட்டது',
   'settings.exportKey': 'தனிப்பட்ட விசையை ஏற்றுமதி செய்',
-  'settings.exportDesc': '64-பைட் Ed25519 இரகசிய விசையை (seed||pub) base64 ஆக ஏற்றுமதி செய்கிறது. இந்த விசை உள்ள எவரும் உங்கள் வாலெட்டைக் கட்டுப்படுத்தலாம் — மிகுந்த கவனத்துடன் கையாளவும்.',
+  'settings.exportDesc':
+    '64-பைட் Ed25519 இரகசிய விசையை (seed||pub) base64 ஆக ஏற்றுமதி செய்கிறது. இந்த விசை உள்ள எவரும் உங்கள் வாலெட்டைக் கட்டுப்படுத்தலாம் — மிகுந்த கவனத்துடன் கையாளவும்.',
   'settings.exportBtn': 'தனிப்பட்ட விசையை ஏற்றுமதி செய்',
   'settings.pvac': 'PVAC (FHE) தொகுதி — தானாக ஏற்றம்',
-  'settings.pvacDesc': 'PVAC WASM தொகுதி மறைகுறியாக்கப்பட்ட இருப்பு செயல்பாடுகளை (FHE) மற்றும் பூஜ்ஜிய-அறிவு நிரூபணங்களை வழங்குகிறது. ஒரு வாலெட் திறக்கப்படும்போது அது தானாக ஏற்றப்படுகிறது.',
+  'settings.pvacDesc':
+    'PVAC WASM தொகுதி மறைகுறியாக்கப்பட்ட இருப்பு செயல்பாடுகளை (FHE) மற்றும் பூஜ்ஜிய-அறிவு நிரூபணங்களை வழங்குகிறது. ஒரு வாலெட் திறக்கப்படும்போது அது தானாக ஏற்றப்படுகிறது.',
   'settings.pvacReload': 'PVAC ஐ மீண்டும் ஏற்று',
   'settings.pvacHow': 'தானியங்கி ஏற்றம் எவ்வாறு செயல்படுகிறது:',
   'settings.language': 'மொழி',
@@ -4530,7 +4841,8 @@ const ta: Translations = {
   'proc.importing': 'வாலெட்டை இறக்குமதி செய்கிறது',
   'proc.unlocking': 'வாலெட்டைத் திறக்கிறது',
   'toast.unlocked': 'வாலெட் திறக்கப்பட்டது — PVAC WASM பின்னணியில் ஏற்றப்படுகிறது',
-  'toast.created': 'வாலெட் உருவாக்கப்பட்டது. உங்கள் நினைவுச்சொல்லைச் சேமித்து, பின் Continue என்பதைக் கிளிக் செய்யவும்.',
+  'toast.created':
+    'வாலெட் உருவாக்கப்பட்டது. உங்கள் நினைவுச்சொல்லைச் சேமித்து, பின் Continue என்பதைக் கிளிக் செய்யவும்.',
   'toast.imported': 'வாலெட் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது',
   'toast.activated': 'வாலெட் செயல்படுத்தப்பட்டது — PVAC WASM பின்னணியில் ஏற்றப்படுகிறது',
   'toast.copied': 'முகவரி நகலெடுக்கப்பட்டது',
@@ -4540,12 +4852,12 @@ const ta: Translations = {
   'toast.themeSwitch': 'கருப்பொருள்:',
   'toast.pvacReady': 'PVAC WASM ஏற்றப்பட்டது — FHE செயல்பாடுகள் கிடைக்கின்றன',
   'toast.pvacFailed': 'PVAC ஏற்றம் தோல்வியடைந்தது',
-  'toast.pvacUnavailable': 'PVAC FHE தொகுதி ஏற்றப்படவில்லை — நிலையான வாலெட் அம்சங்கள் இயல்பாக வேலை செய்யும்.',
+  'toast.pvacUnavailable':
+    'PVAC FHE தொகுதி ஏற்றப்படவில்லை — நிலையான வாலெட் அம்சங்கள் இயல்பாக வேலை செய்யும்.',
   'toast.noWallet': 'வாலெட் ஏற்றப்படவில்லை — PVAC ஐ துவக்க முடியாது',
   'toast.sendSuccess': 'பரிவர்த்தனை வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது',
   'toast.sendFail': 'அனுப்புதல் தோல்வியடைந்தது',
 };
-
 
 const it: Translations = {
   'common.save': 'Salva',
@@ -4579,11 +4891,13 @@ const it: Translations = {
   'nav.settings': 'Impostazioni',
   'nav.docs': 'Documentazione',
   'docs.title': 'Documentazione',
-  'docs.sub': 'La guida, il riferimento per gli sviluppatori e le note di sicurezza, servite da questa build.',
-  'docs.tabGuide': 'Guida dell\'utente',
+  'docs.sub':
+    'La guida, il riferimento per gli sviluppatori e le note di sicurezza, servite da questa build.',
+  'docs.tabGuide': "Guida dell'utente",
   'docs.tabDeveloper': 'Sviluppatore',
   'docs.tabSecurity': 'Sicurezza',
-  'docs.untranslated': 'Questo documento non è ancora stato tradotto nella lingua selezionata — viene mostrato l’originale in inglese.',
+  'docs.untranslated':
+    'Questo documento non è ancora stato tradotto nella lingua selezionata — viene mostrato l’originale in inglese.',
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Privacy',
   'nav.contracts': 'Contratti',
@@ -4592,34 +4906,42 @@ const it: Translations = {
   'nav.more': 'Altro',
   'nav.receive': 'Ricevi',
   'tokens.title': 'Token',
-  'tokens.tooltip': 'I token OCS01 sono smart contract. I saldi vengono letti direttamente dallo storage del contratto.',
+  'tokens.tooltip':
+    'I token OCS01 sono smart contract. I saldi vengono letti direttamente dallo storage del contratto.',
   'tokens.holdings': 'I tuoi token',
-  'tokens.addLabel': 'Aggiungi un token tramite l\'indirizzo del contratto',
+  'tokens.addLabel': "Aggiungi un token tramite l'indirizzo del contratto",
   'tokens.add': 'Aggiungi',
   'tokens.added': 'Token aggiunto',
   'tokens.invalidAddress': 'Indirizzo del contratto non valido',
   'tokens.remove': 'Rimuovi',
   'tokens.removeTitle': 'Rimuovi token',
-  'tokens.removeConfirm': 'Smetti di monitorare {symbol}? Questo influisce solo sulla visualizzazione del wallet — il tuo saldo on-chain non cambia.',
+  'tokens.removeConfirm':
+    'Smetti di monitorare {symbol}? Questo influisce solo sulla visualizzazione del wallet — il tuo saldo on-chain non cambia.',
   'tokens.scan': 'Scansiona di nuovo',
-  'tokens.autoExplainer': 'I token vengono trovati automaticamente: un token che hai ricevuto non lascia tracce nella cronologia delle transazioni, quindi questo wallet legge ogni contratto token sulla rete attiva e conserva quelli posseduti dal tuo indirizzo. I saldi noti vengono riletti ogni volta che apri questo pannello.',
+  'tokens.autoExplainer':
+    'I token vengono trovati automaticamente: un token che hai ricevuto non lascia tracce nella cronologia delle transazioni, quindi questo wallet legge ogni contratto token sulla rete attiva e conserva quelli posseduti dal tuo indirizzo. I saldi noti vengono riletti ogni volta che apri questo pannello.',
   'tokens.discovering': 'Ricerca dei tuoi token…',
   'tokens.scanFound': '{n} trovati',
   'tokens.scanDone': 'Scansione completata — {n} token',
   'tokens.scanCancelled': 'Scansione annullata',
   'tokens.deployed': 'distribuito da te',
   'tokens.onNetwork': 'su {network}',
-  'tokens.partial': 'Impossibile leggere {n} contratti nell\'ultima scansione, quindi un token potrebbe mancare ancora. Il sistema riprova automaticamente, oppure scansiona di nuovo.',
+  'tokens.partial':
+    "Impossibile leggere {n} contratti nell'ultima scansione, quindi un token potrebbe mancare ancora. Il sistema riprova automaticamente, oppure scansiona di nuovo.",
   'tokens.searchingTitle': 'Ricerca dei tuoi token',
-  'tokens.searchingDesc': 'Controllo di ogni contratto token su {network}. I token compaiono qui man mano che vengono trovati.',
+  'tokens.searchingDesc':
+    'Controllo di ogni contratto token su {network}. I token compaiono qui man mano che vengono trovati.',
   'tokens.emptyTitle': 'Ancora nessun token',
-  'tokens.emptyDesc': 'Questo indirizzo non ha saldo token su {network}. Se conosci un indirizzo di contratto, puoi aggiungerlo manualmente.',
+  'tokens.emptyDesc':
+    'Questo indirizzo non ha saldo token su {network}. Se conosci un indirizzo di contratto, puoi aggiungerlo manualmente.',
   'tokens.unknownSymbol': 'Sconosciuto',
   'tokens.manual': 'aggiunto manualmente',
   'tokens.incomplete': 'metadati incompleti',
-  'tokens.unscaledHint': 'Questo contratto non pubblica un valore di decimals, quindi il saldo è mostrato in unità base grezze e la sua scala reale è sconosciuta.',
+  'tokens.unscaledHint':
+    'Questo contratto non pubblica un valore di decimals, quindi il saldo è mostrato in unità base grezze e la sua scala reale è sconosciuta.',
   'tokens.rawUnits': 'grezze',
-  'tokens.spoofWarning': 'Chiunque può distribuire un token usando qualsiasi nome o simbolo. Verifica sempre l\'indirizzo del contratto prima di fidarti o trasferire un token.',
+  'tokens.spoofWarning':
+    "Chiunque può distribuire un token usando qualsiasi nome o simbolo. Verifica sempre l'indirizzo del contratto prima di fidarti o trasferire un token.",
   'tokenTx.title': 'Invia',
   'tokenTx.send': 'Invia',
   'tokenTx.recipient': 'Destinatario',
@@ -4631,22 +4953,27 @@ const it: Translations = {
   'tokenTx.rawUnits': 'Unità base grezze',
   'tokenTx.confirm': 'Conferma invio',
   'tokenTx.sent': 'Trasferimento inviato:',
-  'tokenTx.insufficient': 'L\'importo supera il tuo saldo',
+  'tokenTx.insufficient': "L'importo supera il tuo saldo",
   'tokenTx.badAmount': 'Inserisci un importo valido',
-  'tokenTx.selfTransfer': 'Questo contratto token rifiuta i trasferimenti verso il tuo stesso indirizzo',
+  'tokenTx.selfTransfer':
+    'Questo contratto token rifiuta i trasferimenti verso il tuo stesso indirizzo',
   'tokenTx.tooPrecise': 'Questo token supporta al massimo {n} cifre decimali',
-  'tokenTx.tooLarge': 'L\'importo è troppo grande per questo token',
-  'tokenTx.unknownDecimals': 'Questo contratto non pubblica un valore di decimals, quindi gli importi non possono essere scalati in modo sicuro. L\'invio è disabilitato.',
-  'tokenTx.irreversible': 'I trasferimenti di token non possono essere annullati. Controlla attentamente il destinatario e l\'importo grezzo.',
+  'tokenTx.tooLarge': "L'importo è troppo grande per questo token",
+  'tokenTx.unknownDecimals':
+    "Questo contratto non pubblica un valore di decimals, quindi gli importi non possono essere scalati in modo sicuro. L'invio è disabilitato.",
+  'tokenTx.irreversible':
+    "I trasferimenti di token non possono essere annullati. Controlla attentamente il destinatario e l'importo grezzo.",
   'connect.disconnect': 'Disconnetti',
   'connect.disconnectTitle': 'Vuoi disconnetterti dalla dApp?',
-  'connect.disconnectMessage': 'Questo termina la sessione corrente. Dovrai riconnetterti e approvare di nuovo la prossima volta.',
+  'connect.disconnectMessage':
+    'Questo termina la sessione corrente. Dovrai riconnetterti e approvare di nuovo la prossima volta.',
   'connect.disconnected': 'Disconnesso dalla dApp',
   'connect.locked': 'Il wallet è bloccato. Sbloccalo e riprova.',
   'network.label': 'Rete',
   'network.switched': 'Rete cambiata',
   'network.switchFailed': 'Cambio di rete non riuscito',
-  'network.appliedInstantly': 'Le modifiche vengono applicate immediatamente — non serve riavviare.',
+  'network.appliedInstantly':
+    'Le modifiche vengono applicate immediatamente — non serve riavviare.',
   'network.custom': 'Reti personalizzate',
   'network.addCustom': 'Aggiungi rete personalizzata',
   'network.name': 'Nome della rete',
@@ -4658,7 +4985,8 @@ const it: Translations = {
   'network.invalidUrl': 'Inserisci un URL http(s) valido',
   'network.invalidName': 'Inserisci un nome per la rete',
   'network.duplicate': 'Esiste già una rete con questo ID',
-  'network.relayerHint': 'Il relayer è usato solo per il calcolo interattivo dei cerchi. La navigazione statica funziona senza.',
+  'network.relayerHint':
+    'Il relayer è usato solo per il calcolo interattivo dei cerchi. La navigazione statica funziona senza.',
   'browser.open': 'Apri',
   'browser.back': 'Indietro',
   'browser.forward': 'Avanti',
@@ -4668,7 +4996,8 @@ const it: Translations = {
   'browser.noBookmarks': 'Ancora nessun segnalibro',
   'browser.sealed': 'Sigillato',
   'browser.public': 'Pubblico',
-  'browser.passphrasePrompt': 'Questo cerchio è sigillato. Inserisci la sua passphrase per decrittografare e visualizzare.',
+  'browser.passphrasePrompt':
+    'Questo cerchio è sigillato. Inserisci la sua passphrase per decrittografare e visualizzare.',
   'browser.passphrase': 'Passphrase',
   'browser.unlock': 'Sblocca',
   'browser.error': 'Caricamento non riuscito',
@@ -4694,11 +5023,12 @@ const it: Translations = {
   'create.importTitle': 'Importa wallet',
   'create.tabCreate': 'Crea nuovo',
   'create.tabImport': 'Importa da Mnemonic',
-  'create.name': 'Nome dell\'account',
+  'create.name': "Nome dell'account",
   'create.pin': 'PIN',
   'create.confirmPin': 'Conferma PIN',
   'create.mnemonic': 'Mnemonic (12/15/18/21/24 parole)',
-  'create.accept': 'Capisco che il mnemonic verrà mostrato una sola volta e che sono responsabile di conservarlo in modo sicuro.',
+  'create.accept':
+    'Capisco che il mnemonic verrà mostrato una sola volta e che sono responsabile di conservarlo in modo sicuro.',
   'create.button': 'Crea wallet',
   'create.importButton': 'Importa wallet',
   'create.back': 'Torna allo sblocco',
@@ -4731,13 +5061,15 @@ const it: Translations = {
   'send.message': 'Messaggio (facoltativo)',
   'send.pin': 'PIN',
   'send.button': 'Firma e invia',
-  'send.invalidAddr': 'L\'indirizzo deve essere di 47 caratteri, iniziare con oct e usare un base58 valido.',
+  'send.invalidAddr':
+    "L'indirizzo deve essere di 47 caratteri, iniziare con oct e usare un base58 valido.",
   'send.validAddr': 'Indirizzo Octra valido',
   'send.submitted': 'Transazione inviata',
   'send.copyHash': 'Copia hash',
   'history.title': 'Cronologia delle transazioni',
   'history.empty': 'Ancora nessuna transazione',
-  'history.emptyDesc': 'La tua cronologia delle transazioni apparirà qui quando invii o ricevi OCT.',
+  'history.emptyDesc':
+    'La tua cronologia delle transazioni apparirà qui quando invii o ricevi OCT.',
   'history.error': 'Caricamento della cronologia non riuscito',
   'history.cached': 'Dalla cache',
   'history.showing': 'Mostrando',
@@ -4753,14 +5085,16 @@ const it: Translations = {
   'settings.devnet': 'Devnet',
   'settings.mainnet': 'Mainnet',
   'settings.rpcUrl': 'URL RPC (endpoint JSON-RPC)',
-  'settings.explorerUrl': 'URL dell\'explorer',
-  'settings.viewExplorer': 'Visualizza il wallet nell\'explorer',
-  'settings.viewOnExplorer': 'Visualizza wallet nell\'explorer',
+  'settings.explorerUrl': "URL dell'explorer",
+  'settings.viewExplorer': "Visualizza il wallet nell'explorer",
+  'settings.viewOnExplorer': "Visualizza wallet nell'explorer",
   'settings.relayerUrl': 'URL del relayer',
-  'settings.relayerHint': 'Relayer del cerchio per il calcolo oct://. Facoltativo — la navigazione statica funziona senza.',
+  'settings.relayerHint':
+    'Relayer del cerchio per il calcolo oct://. Facoltativo — la navigazione statica funziona senza.',
   'settings.invalidUrl': 'URL non valido',
   'settings.saveUrls': 'Salva URL personalizzati',
-  'settings.networkApplyNote': 'La selezione della rete viene applicata immediatamente. Solo le modifiche manuali degli URL devono essere salvate.',
+  'settings.networkApplyNote':
+    'La selezione della rete viene applicata immediatamente. Solo le modifiche manuali degli URL devono essere salvate.',
   'settings.customNetworks': 'Reti personalizzate',
   'settings.networkName': 'Nome della rete',
   'settings.networkNameRequired': 'Il nome della rete è obbligatorio',
@@ -4768,10 +5102,12 @@ const it: Translations = {
   'settings.networkAdded': 'Rete aggiunta',
   'settings.networkRemoved': 'Rete rimossa',
   'settings.exportKey': 'Esporta chiave privata',
-  'settings.exportDesc': 'Esporta la chiave segreta Ed25519 a 64 byte (seed||pub) in base64. Chiunque abbia questa chiave può controllare il tuo wallet — maneggiala con estrema cura.',
+  'settings.exportDesc':
+    'Esporta la chiave segreta Ed25519 a 64 byte (seed||pub) in base64. Chiunque abbia questa chiave può controllare il tuo wallet — maneggiala con estrema cura.',
   'settings.exportBtn': 'Esporta chiave privata',
   'settings.pvac': 'Modulo PVAC (FHE) — Caricamento automatico',
-  'settings.pvacDesc': 'Il modulo PVAC WASM fornisce operazioni sul saldo crittografato (FHE) e prove a conoscenza zero. Viene caricato automaticamente quando un wallet viene sbloccato.',
+  'settings.pvacDesc':
+    'Il modulo PVAC WASM fornisce operazioni sul saldo crittografato (FHE) e prove a conoscenza zero. Viene caricato automaticamente quando un wallet viene sbloccato.',
   'settings.pvacReload': 'Ricarica PVAC',
   'settings.pvacHow': 'Come funziona il caricamento automatico:',
   'settings.language': 'Lingua',
@@ -4785,7 +5121,7 @@ const it: Translations = {
   'proc.save': 'Salvataggio su IndexedDB',
   'proc.validate': 'Validazione del mnemonic',
   'proc.seed': 'Derivazione del seed master',
-  'proc.fetch': 'Recupero del nonce dell\'account',
+  'proc.fetch': "Recupero del nonce dell'account",
   'proc.sign': 'Firma della transazione',
   'proc.submit': 'Invio alla rete',
   'proc.confirm': 'Transazione inviata',
@@ -4804,12 +5140,12 @@ const it: Translations = {
   'toast.themeSwitch': 'Tema:',
   'toast.pvacReady': 'PVAC WASM caricato — operazioni FHE disponibili',
   'toast.pvacFailed': 'Caricamento PVAC non riuscito',
-  'toast.pvacUnavailable': 'Modulo FHE PVAC non caricato — le funzionalità standard del wallet funzionano normalmente.',
+  'toast.pvacUnavailable':
+    'Modulo FHE PVAC non caricato — le funzionalità standard del wallet funzionano normalmente.',
   'toast.noWallet': 'Nessun wallet caricato — impossibile inizializzare PVAC',
   'toast.sendSuccess': 'Transazione inviata con successo',
   'toast.sendFail': 'Invio non riuscito',
 };
-
 
 const th: Translations = {
   'common.save': 'บันทึก',
@@ -4843,7 +5179,8 @@ const th: Translations = {
   'nav.settings': 'การตั้งค่า',
   'nav.docs': 'เอกสาร',
   'docs.title': 'เอกสาร',
-  'docs.sub': 'คู่มือผู้ใช้ เอกสารอ้างอิงสำหรับนักพัฒนา และบันทึกด้านความปลอดภัย ให้บริการจากบิลด์นี้',
+  'docs.sub':
+    'คู่มือผู้ใช้ เอกสารอ้างอิงสำหรับนักพัฒนา และบันทึกด้านความปลอดภัย ให้บริการจากบิลด์นี้',
   'docs.tabGuide': 'คู่มือผู้ใช้',
   'docs.tabDeveloper': 'นักพัฒนา',
   'docs.tabSecurity': 'ความปลอดภัย',
@@ -4856,7 +5193,8 @@ const th: Translations = {
   'nav.more': 'เพิ่มเติม',
   'nav.receive': 'รับ',
   'tokens.title': 'โทเคน',
-  'tokens.tooltip': 'โทเคน OCS01 คือสมาร์ทคอนแทรกต์ ยอดคงเหลือจะอ่านโดยตรงจากพื้นที่จัดเก็บของคอนแทรกต์',
+  'tokens.tooltip':
+    'โทเคน OCS01 คือสมาร์ทคอนแทรกต์ ยอดคงเหลือจะอ่านโดยตรงจากพื้นที่จัดเก็บของคอนแทรกต์',
   'tokens.holdings': 'โทเคนของคุณ',
   'tokens.addLabel': 'เพิ่มโทเคนด้วยที่อยู่คอนแทรกต์',
   'tokens.add': 'เพิ่ม',
@@ -4864,26 +5202,32 @@ const th: Translations = {
   'tokens.invalidAddress': 'ที่อยู่คอนแทรกต์ไม่ถูกต้อง',
   'tokens.remove': 'ลบ',
   'tokens.removeTitle': 'ลบโทเคน',
-  'tokens.removeConfirm': 'หยุดติดตาม {symbol} หรือไม่? การดำเนินการนี้มีผลกับมุมมองวอลเล็ตนี้เท่านั้น — ยอดคงเหลือบนเชนของคุณไม่เปลี่ยนแปลง',
+  'tokens.removeConfirm':
+    'หยุดติดตาม {symbol} หรือไม่? การดำเนินการนี้มีผลกับมุมมองวอลเล็ตนี้เท่านั้น — ยอดคงเหลือบนเชนของคุณไม่เปลี่ยนแปลง',
   'tokens.scan': 'สแกนอีกครั้ง',
-  'tokens.autoExplainer': 'ระบบพบโทเคนโดยอัตโนมัติ: โทเคนที่คุณได้รับจะไม่ทิ้งร่องรอยในประวัติธุรกรรมของคุณ วอลเล็ตนี้จึงอ่านคอนแทรกต์โทเคนทั้งหมดบนเครือข่ายที่ใช้งานอยู่ และเก็บเฉพาะรายการที่ที่อยู่ของคุณถือครอง ยอดคงเหลือที่รู้จักจะถูกอ่านใหม่ทุกครั้งที่คุณเปิดแผงนี้',
+  'tokens.autoExplainer':
+    'ระบบพบโทเคนโดยอัตโนมัติ: โทเคนที่คุณได้รับจะไม่ทิ้งร่องรอยในประวัติธุรกรรมของคุณ วอลเล็ตนี้จึงอ่านคอนแทรกต์โทเคนทั้งหมดบนเครือข่ายที่ใช้งานอยู่ และเก็บเฉพาะรายการที่ที่อยู่ของคุณถือครอง ยอดคงเหลือที่รู้จักจะถูกอ่านใหม่ทุกครั้งที่คุณเปิดแผงนี้',
   'tokens.discovering': 'กำลังค้นหาโทเคนของคุณ…',
   'tokens.scanFound': 'พบ {n} รายการ',
   'tokens.scanDone': 'สแกนเสร็จสิ้น — โทเคน {n} รายการ',
   'tokens.scanCancelled': 'ยกเลิกการสแกนแล้ว',
   'tokens.deployed': 'ดีพลอยโดยคุณ',
   'tokens.onNetwork': 'บน {network}',
-  'tokens.partial': 'ไม่สามารถอ่านคอนแทรกต์ {n} รายการในการสแกนครั้งล่าสุดได้ ดังนั้นอาจยังมีโทเคนบางรายการหายไป ระบบจะลองใหม่เอง หรือคุณสามารถสแกนอีกครั้งได้ตอนนี้',
+  'tokens.partial':
+    'ไม่สามารถอ่านคอนแทรกต์ {n} รายการในการสแกนครั้งล่าสุดได้ ดังนั้นอาจยังมีโทเคนบางรายการหายไป ระบบจะลองใหม่เอง หรือคุณสามารถสแกนอีกครั้งได้ตอนนี้',
   'tokens.searchingTitle': 'กำลังค้นหาโทเคนของคุณ',
   'tokens.searchingDesc': 'กำลังตรวจสอบคอนแทรกต์โทเคนทุกอันบน {network} โทเคนจะปรากฏที่นี่เมื่อพบ',
   'tokens.emptyTitle': 'ยังไม่มีโทเคน',
-  'tokens.emptyDesc': 'ที่อยู่นี้ไม่ถือครองโทเคนใดๆ บน {network} หากคุณรู้ที่อยู่คอนแทรกต์ คุณสามารถเพิ่มได้ด้วยตนเอง',
+  'tokens.emptyDesc':
+    'ที่อยู่นี้ไม่ถือครองโทเคนใดๆ บน {network} หากคุณรู้ที่อยู่คอนแทรกต์ คุณสามารถเพิ่มได้ด้วยตนเอง',
   'tokens.unknownSymbol': 'ไม่ทราบ',
   'tokens.manual': 'เพิ่มด้วยตนเอง',
   'tokens.incomplete': 'ข้อมูลเมตาดาต้าไม่สมบูรณ์',
-  'tokens.unscaledHint': 'คอนแทรกต์นี้ไม่ได้ประกาศค่าทศนิยม (decimals) ดังนั้นยอดคงเหลือจึงแสดงเป็นหน่วยฐานดิบ และขนาดที่แท้จริงไม่เป็นที่ทราบ',
+  'tokens.unscaledHint':
+    'คอนแทรกต์นี้ไม่ได้ประกาศค่าทศนิยม (decimals) ดังนั้นยอดคงเหลือจึงแสดงเป็นหน่วยฐานดิบ และขนาดที่แท้จริงไม่เป็นที่ทราบ',
   'tokens.rawUnits': 'ดิบ',
-  'tokens.spoofWarning': 'ใครก็ตามสามารถดีพลอยโทเคนโดยใช้ชื่อหรือสัญลักษณ์ใดก็ได้ ควรตรวจสอบที่อยู่คอนแทรกต์ทุกครั้งก่อนเชื่อถือหรือโอนโทเคน',
+  'tokens.spoofWarning':
+    'ใครก็ตามสามารถดีพลอยโทเคนโดยใช้ชื่อหรือสัญลักษณ์ใดก็ได้ ควรตรวจสอบที่อยู่คอนแทรกต์ทุกครั้งก่อนเชื่อถือหรือโอนโทเคน',
   'tokenTx.title': 'ส่ง',
   'tokenTx.send': 'ส่ง',
   'tokenTx.recipient': 'ผู้รับ',
@@ -4900,11 +5244,14 @@ const th: Translations = {
   'tokenTx.selfTransfer': 'คอนแทรกต์โทเคนนี้ปฏิเสธการโอนไปยังที่อยู่ของคุณเอง',
   'tokenTx.tooPrecise': 'โทเคนนี้รองรับทศนิยมได้สูงสุด {n} ตำแหน่ง',
   'tokenTx.tooLarge': 'จำนวนเงินใหญ่เกินไปสำหรับโทเคนนี้',
-  'tokenTx.unknownDecimals': 'คอนแทรกต์นี้ไม่ได้ประกาศค่าทศนิยม (decimals) จึงไม่สามารถปรับสเกลจำนวนเงินได้อย่างปลอดภัย การส่งจึงถูกปิดใช้งาน',
-  'tokenTx.irreversible': 'การโอนโทเคนไม่สามารถย้อนกลับได้ โปรดตรวจสอบผู้รับและจำนวนหน่วยฐานอย่างรอบคอบ',
+  'tokenTx.unknownDecimals':
+    'คอนแทรกต์นี้ไม่ได้ประกาศค่าทศนิยม (decimals) จึงไม่สามารถปรับสเกลจำนวนเงินได้อย่างปลอดภัย การส่งจึงถูกปิดใช้งาน',
+  'tokenTx.irreversible':
+    'การโอนโทเคนไม่สามารถย้อนกลับได้ โปรดตรวจสอบผู้รับและจำนวนหน่วยฐานอย่างรอบคอบ',
   'connect.disconnect': 'ตัดการเชื่อมต่อ',
   'connect.disconnectTitle': 'ตัดการเชื่อมต่อจาก dApp หรือไม่?',
-  'connect.disconnectMessage': 'การดำเนินการนี้จะยุติเซสชันปัจจุบัน คุณจะต้องเชื่อมต่อใหม่และอนุมัติอีกครั้งในครั้งหน้า',
+  'connect.disconnectMessage':
+    'การดำเนินการนี้จะยุติเซสชันปัจจุบัน คุณจะต้องเชื่อมต่อใหม่และอนุมัติอีกครั้งในครั้งหน้า',
   'connect.disconnected': 'ตัดการเชื่อมต่อจาก dApp แล้ว',
   'connect.locked': 'วอลเล็ตถูกล็อกอยู่ กรุณาปลดล็อกแล้วลองอีกครั้ง',
   'network.label': 'เครือข่าย',
@@ -4922,7 +5269,8 @@ const th: Translations = {
   'network.invalidUrl': 'ป้อน URL http(s) ที่ถูกต้อง',
   'network.invalidName': 'ป้อนชื่อเครือข่าย',
   'network.duplicate': 'มีเครือข่ายที่มี ID นั้นอยู่แล้ว',
-  'network.relayerHint': 'รีเลย์เยอร์ใช้เฉพาะสำหรับการประมวลผลวงกลมแบบโต้ตอบ การเรียกดูแบบสแตติกทำงานได้โดยไม่ต้องใช้',
+  'network.relayerHint':
+    'รีเลย์เยอร์ใช้เฉพาะสำหรับการประมวลผลวงกลมแบบโต้ตอบ การเรียกดูแบบสแตติกทำงานได้โดยไม่ต้องใช้',
   'browser.open': 'เปิด',
   'browser.back': 'ย้อนกลับ',
   'browser.forward': 'ไปข้างหน้า',
@@ -4962,7 +5310,8 @@ const th: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'ยืนยัน PIN',
   'create.mnemonic': 'Mnemonic (12/15/18/21/24 คำ)',
-  'create.accept': 'ฉันเข้าใจว่า mnemonic จะแสดงเพียงครั้งเดียว และฉันต้องรับผิดชอบในการสำรองข้อมูลอย่างปลอดภัย',
+  'create.accept':
+    'ฉันเข้าใจว่า mnemonic จะแสดงเพียงครั้งเดียว และฉันต้องรับผิดชอบในการสำรองข้อมูลอย่างปลอดภัย',
   'create.button': 'สร้างวอลเล็ต',
   'create.importButton': 'นำเข้าวอลเล็ต',
   'create.back': 'กลับไปหน้าปลดล็อก',
@@ -5021,10 +5370,12 @@ const th: Translations = {
   'settings.viewExplorer': 'ดูวอลเล็ตบนเอ็กซ์พลอเรอร์',
   'settings.viewOnExplorer': 'ดูวอลเล็ตบนเอ็กซ์พลอเรอร์',
   'settings.relayerUrl': 'URL รีเลย์เยอร์',
-  'settings.relayerHint': 'รีเลย์เยอร์วงกลมสำหรับการประมวลผล oct:// ไม่บังคับ — การเรียกดูแบบสแตติกทำงานได้โดยไม่ต้องใช้',
+  'settings.relayerHint':
+    'รีเลย์เยอร์วงกลมสำหรับการประมวลผล oct:// ไม่บังคับ — การเรียกดูแบบสแตติกทำงานได้โดยไม่ต้องใช้',
   'settings.invalidUrl': 'URL ไม่ถูกต้อง',
   'settings.saveUrls': 'บันทึก URL ที่กำหนดเอง',
-  'settings.networkApplyNote': 'การเลือกเครือข่ายจะมีผลทันที เฉพาะการแก้ไข URL ด้วยตนเองเท่านั้นที่ต้องบันทึก',
+  'settings.networkApplyNote':
+    'การเลือกเครือข่ายจะมีผลทันที เฉพาะการแก้ไข URL ด้วยตนเองเท่านั้นที่ต้องบันทึก',
   'settings.customNetworks': 'เครือข่ายที่กำหนดเอง',
   'settings.networkName': 'ชื่อเครือข่าย',
   'settings.networkNameRequired': 'ต้องระบุชื่อเครือข่าย',
@@ -5032,10 +5383,12 @@ const th: Translations = {
   'settings.networkAdded': 'เพิ่มเครือข่ายแล้ว',
   'settings.networkRemoved': 'ลบเครือข่ายแล้ว',
   'settings.exportKey': 'ส่งออก Private Key',
-  'settings.exportDesc': 'ส่งออกคีย์ลับ Ed25519 ขนาด 64 ไบต์ (seed||pub) ในรูปแบบ base64 ผู้ที่ครอบครองคีย์นี้จะสามารถควบคุมวอลเล็ตของคุณได้ — โปรดเก็บรักษาด้วยความระมัดระวังอย่างยิ่ง',
+  'settings.exportDesc':
+    'ส่งออกคีย์ลับ Ed25519 ขนาด 64 ไบต์ (seed||pub) ในรูปแบบ base64 ผู้ที่ครอบครองคีย์นี้จะสามารถควบคุมวอลเล็ตของคุณได้ — โปรดเก็บรักษาด้วยความระมัดระวังอย่างยิ่ง',
   'settings.exportBtn': 'ส่งออก Private Key',
   'settings.pvac': 'โมดูล PVAC (FHE) — โหลดอัตโนมัติ',
-  'settings.pvacDesc': 'โมดูล PVAC WASM ให้การดำเนินการกับยอดคงเหลือที่เข้ารหัส (FHE) และการพิสูจน์ความรู้เป็นศูนย์ โดยโมดูลจะโหลดโดยอัตโนมัติเมื่อปลดล็อกวอลเล็ต',
+  'settings.pvacDesc':
+    'โมดูล PVAC WASM ให้การดำเนินการกับยอดคงเหลือที่เข้ารหัส (FHE) และการพิสูจน์ความรู้เป็นศูนย์ โดยโมดูลจะโหลดโดยอัตโนมัติเมื่อปลดล็อกวอลเล็ต',
   'settings.pvacReload': 'โหลด PVAC ใหม่',
   'settings.pvacHow': 'การโหลดอัตโนมัติทำงานอย่างไร:',
   'settings.language': 'ภาษา',
@@ -5074,7 +5427,6 @@ const th: Translations = {
   'toast.sendFail': 'ส่งไม่สำเร็จ',
 };
 
-
 const vi: Translations = {
   'common.save': 'Lưu',
   'common.cancel': 'Hủy',
@@ -5107,11 +5459,13 @@ const vi: Translations = {
   'nav.settings': 'Cài đặt',
   'nav.docs': 'Tài liệu',
   'docs.title': 'Tài liệu',
-  'docs.sub': 'Hướng dẫn sử dụng, tài liệu tham khảo cho nhà phát triển và ghi chú bảo mật — được phục vụ từ bản dựng này.',
+  'docs.sub':
+    'Hướng dẫn sử dụng, tài liệu tham khảo cho nhà phát triển và ghi chú bảo mật — được phục vụ từ bản dựng này.',
   'docs.tabGuide': 'Hướng dẫn sử dụng',
   'docs.tabDeveloper': 'Nhà phát triển',
   'docs.tabSecurity': 'Bảo mật',
-  'docs.untranslated': 'Tài liệu này chưa được dịch sang ngôn ngữ bạn chọn — đang hiển thị bản gốc tiếng Anh.',
+  'docs.untranslated':
+    'Tài liệu này chưa được dịch sang ngôn ngữ bạn chọn — đang hiển thị bản gốc tiếng Anh.',
   'nav.wallet': 'Wallet',
   'nav.privacy': 'Quyền riêng tư',
   'nav.contracts': 'Hợp đồng',
@@ -5120,7 +5474,8 @@ const vi: Translations = {
   'nav.more': 'Xem thêm',
   'nav.receive': 'Nhận',
   'tokens.title': 'Token',
-  'tokens.tooltip': 'Token OCS01 là các hợp đồng thông minh. Số dư được đọc trực tiếp từ bộ nhớ của hợp đồng.',
+  'tokens.tooltip':
+    'Token OCS01 là các hợp đồng thông minh. Số dư được đọc trực tiếp từ bộ nhớ của hợp đồng.',
   'tokens.holdings': 'Token của bạn',
   'tokens.addLabel': 'Thêm token bằng địa chỉ hợp đồng',
   'tokens.add': 'Thêm',
@@ -5128,26 +5483,33 @@ const vi: Translations = {
   'tokens.invalidAddress': 'Địa chỉ hợp đồng không hợp lệ',
   'tokens.remove': 'Gỡ bỏ',
   'tokens.removeTitle': 'Gỡ token',
-  'tokens.removeConfirm': 'Ngừng theo dõi {symbol}? Việc này chỉ ảnh hưởng đến giao diện wallet của bạn — số dư trên chuỗi của bạn không thay đổi.',
+  'tokens.removeConfirm':
+    'Ngừng theo dõi {symbol}? Việc này chỉ ảnh hưởng đến giao diện wallet của bạn — số dư trên chuỗi của bạn không thay đổi.',
   'tokens.scan': 'Quét lại',
-  'tokens.autoExplainer': 'Token được tìm thấy tự động: một token bạn nhận được không để lại dấu vết trong lịch sử giao dịch của bạn, vì vậy wallet này đọc mọi hợp đồng token trên mạng đang hoạt động và giữ lại những token mà địa chỉ của bạn nắm giữ. Các số dư đã biết sẽ được đọc lại mỗi khi bạn mở bảng này.',
+  'tokens.autoExplainer':
+    'Token được tìm thấy tự động: một token bạn nhận được không để lại dấu vết trong lịch sử giao dịch của bạn, vì vậy wallet này đọc mọi hợp đồng token trên mạng đang hoạt động và giữ lại những token mà địa chỉ của bạn nắm giữ. Các số dư đã biết sẽ được đọc lại mỗi khi bạn mở bảng này.',
   'tokens.discovering': 'Đang tìm token của bạn…',
   'tokens.scanFound': 'Đã tìm thấy {n}',
   'tokens.scanDone': 'Quét hoàn tất — {n} token',
   'tokens.scanCancelled': 'Đã hủy quét',
   'tokens.deployed': 'do bạn triển khai',
   'tokens.onNetwork': 'trên {network}',
-  'tokens.partial': 'Không thể đọc {n} hợp đồng trong lần quét trước, vì vậy một token có thể vẫn bị thiếu. Việc này sẽ tự thử lại hoặc bạn có thể quét lại ngay bây giờ.',
+  'tokens.partial':
+    'Không thể đọc {n} hợp đồng trong lần quét trước, vì vậy một token có thể vẫn bị thiếu. Việc này sẽ tự thử lại hoặc bạn có thể quét lại ngay bây giờ.',
   'tokens.searchingTitle': 'Đang tìm token của bạn',
-  'tokens.searchingDesc': 'Đang kiểm tra từng hợp đồng token trên {network}. Token sẽ xuất hiện tại đây ngay khi được tìm thấy.',
+  'tokens.searchingDesc':
+    'Đang kiểm tra từng hợp đồng token trên {network}. Token sẽ xuất hiện tại đây ngay khi được tìm thấy.',
   'tokens.emptyTitle': 'Chưa có token',
-  'tokens.emptyDesc': 'Địa chỉ này không nắm giữ token nào trên {network}. Nếu bạn biết địa chỉ hợp đồng, bạn có thể thêm thủ công.',
+  'tokens.emptyDesc':
+    'Địa chỉ này không nắm giữ token nào trên {network}. Nếu bạn biết địa chỉ hợp đồng, bạn có thể thêm thủ công.',
   'tokens.unknownSymbol': 'Không xác định',
   'tokens.manual': 'đã thêm thủ công',
   'tokens.incomplete': 'siêu dữ liệu chưa đầy đủ',
-  'tokens.unscaledHint': 'Hợp đồng này không công bố giá trị decimals, vì vậy số dư được hiển thị theo đơn vị gốc (raw) và tỷ lệ thực của nó không được biết.',
+  'tokens.unscaledHint':
+    'Hợp đồng này không công bố giá trị decimals, vì vậy số dư được hiển thị theo đơn vị gốc (raw) và tỷ lệ thực của nó không được biết.',
   'tokens.rawUnits': 'raw',
-  'tokens.spoofWarning': 'Bất kỳ ai cũng có thể triển khai một token với bất kỳ tên hoặc ký hiệu nào. Luôn xác minh địa chỉ hợp đồng trước khi tin tưởng hoặc chuyển một token.',
+  'tokens.spoofWarning':
+    'Bất kỳ ai cũng có thể triển khai một token với bất kỳ tên hoặc ký hiệu nào. Luôn xác minh địa chỉ hợp đồng trước khi tin tưởng hoặc chuyển một token.',
   'tokenTx.title': 'Gửi',
   'tokenTx.send': 'Gửi',
   'tokenTx.recipient': 'Người nhận',
@@ -5164,11 +5526,14 @@ const vi: Translations = {
   'tokenTx.selfTransfer': 'Hợp đồng token này từ chối chuyển đến chính địa chỉ của bạn',
   'tokenTx.tooPrecise': 'Token này hỗ trợ tối đa {n} chữ số thập phân',
   'tokenTx.tooLarge': 'Số lượng quá lớn đối với token này',
-  'tokenTx.unknownDecimals': 'Hợp đồng này không công bố giá trị decimals, vì vậy số lượng không thể được quy đổi một cách an toàn. Đã tắt tính năng gửi.',
-  'tokenTx.irreversible': 'Các giao dịch chuyển token không thể hoàn tác. Hãy kiểm tra kỹ người nhận và số lượng thô (raw).',
+  'tokenTx.unknownDecimals':
+    'Hợp đồng này không công bố giá trị decimals, vì vậy số lượng không thể được quy đổi một cách an toàn. Đã tắt tính năng gửi.',
+  'tokenTx.irreversible':
+    'Các giao dịch chuyển token không thể hoàn tác. Hãy kiểm tra kỹ người nhận và số lượng thô (raw).',
   'connect.disconnect': 'Ngắt kết nối',
   'connect.disconnectTitle': 'Ngắt kết nối khỏi dApp?',
-  'connect.disconnectMessage': 'Thao tác này kết thúc phiên hiện tại. Lần sau bạn sẽ cần kết nối lại và phê duyệt lại.',
+  'connect.disconnectMessage':
+    'Thao tác này kết thúc phiên hiện tại. Lần sau bạn sẽ cần kết nối lại và phê duyệt lại.',
   'connect.disconnected': 'Đã ngắt kết nối khỏi dApp',
   'connect.locked': 'Wallet đang bị khóa. Vui lòng mở khóa và thử lại.',
   'network.label': 'Mạng',
@@ -5186,7 +5551,8 @@ const vi: Translations = {
   'network.invalidUrl': 'Nhập URL http(s) hợp lệ',
   'network.invalidName': 'Nhập tên mạng',
   'network.duplicate': 'Đã tồn tại một mạng có ID đó',
-  'network.relayerHint': 'Relayer chỉ được dùng cho tính toán vòng tròn tương tác. Duyệt tĩnh hoạt động mà không cần nó.',
+  'network.relayerHint':
+    'Relayer chỉ được dùng cho tính toán vòng tròn tương tác. Duyệt tĩnh hoạt động mà không cần nó.',
   'browser.open': 'Mở',
   'browser.back': 'Quay lại',
   'browser.forward': 'Tiến tới',
@@ -5196,7 +5562,8 @@ const vi: Translations = {
   'browser.noBookmarks': 'Chưa có dấu trang nào',
   'browser.sealed': 'Đã niêm phong',
   'browser.public': 'Công khai',
-  'browser.passphrasePrompt': 'Vòng tròn này đã được niêm phong. Nhập cụm mật khẩu của nó để giải mã và xem.',
+  'browser.passphrasePrompt':
+    'Vòng tròn này đã được niêm phong. Nhập cụm mật khẩu của nó để giải mã và xem.',
   'browser.passphrase': 'Cụm mật khẩu',
   'browser.unlock': 'Mở khóa',
   'browser.error': 'Tải thất bại',
@@ -5226,7 +5593,8 @@ const vi: Translations = {
   'create.pin': 'PIN',
   'create.confirmPin': 'Xác nhận PIN',
   'create.mnemonic': 'Mnemonic (12/15/18/21/24 từ)',
-  'create.accept': 'Tôi hiểu rằng mnemonic sẽ chỉ được hiển thị một lần và tôi chịu trách nhiệm sao lưu nó một cách an toàn.',
+  'create.accept':
+    'Tôi hiểu rằng mnemonic sẽ chỉ được hiển thị một lần và tôi chịu trách nhiệm sao lưu nó một cách an toàn.',
   'create.button': 'Tạo wallet',
   'create.importButton': 'Nhập wallet',
   'create.back': 'Quay lại màn hình mở khóa',
@@ -5265,7 +5633,8 @@ const vi: Translations = {
   'send.copyHash': 'Sao chép Hash',
   'history.title': 'Lịch sử giao dịch',
   'history.empty': 'Chưa có giao dịch nào',
-  'history.emptyDesc': 'Lịch sử giao dịch của bạn sẽ hiển thị tại đây sau khi bạn gửi hoặc nhận OCT.',
+  'history.emptyDesc':
+    'Lịch sử giao dịch của bạn sẽ hiển thị tại đây sau khi bạn gửi hoặc nhận OCT.',
   'history.error': 'Không tải được lịch sử',
   'history.cached': 'Đã lưu trong bộ nhớ đệm',
   'history.showing': 'Đang hiển thị',
@@ -5285,10 +5654,12 @@ const vi: Translations = {
   'settings.viewExplorer': 'Xem wallet trên explorer',
   'settings.viewOnExplorer': 'Xem wallet trên explorer',
   'settings.relayerUrl': 'URL của relayer',
-  'settings.relayerHint': 'Relayer vòng tròn cho tính toán oct://. Tùy chọn — duyệt tĩnh hoạt động mà không cần nó.',
+  'settings.relayerHint':
+    'Relayer vòng tròn cho tính toán oct://. Tùy chọn — duyệt tĩnh hoạt động mà không cần nó.',
   'settings.invalidUrl': 'URL không hợp lệ',
   'settings.saveUrls': 'Lưu URL tùy chỉnh',
-  'settings.networkApplyNote': 'Lựa chọn mạng được áp dụng ngay lập tức. Chỉ các chỉnh sửa URL thủ công mới cần lưu.',
+  'settings.networkApplyNote':
+    'Lựa chọn mạng được áp dụng ngay lập tức. Chỉ các chỉnh sửa URL thủ công mới cần lưu.',
   'settings.customNetworks': 'Mạng tùy chỉnh',
   'settings.networkName': 'Tên mạng',
   'settings.networkNameRequired': 'Tên mạng là bắt buộc',
@@ -5296,10 +5667,12 @@ const vi: Translations = {
   'settings.networkAdded': 'Đã thêm mạng',
   'settings.networkRemoved': 'Đã xóa mạng',
   'settings.exportKey': 'Xuất khóa riêng tư',
-  'settings.exportDesc': 'Xuất khóa bí mật Ed25519 64 byte (seed||pub) dưới dạng base64. Bất kỳ ai có khóa này đều có thể điều khiển wallet của bạn — hãy hết sức thận trọng khi xử lý.',
+  'settings.exportDesc':
+    'Xuất khóa bí mật Ed25519 64 byte (seed||pub) dưới dạng base64. Bất kỳ ai có khóa này đều có thể điều khiển wallet của bạn — hãy hết sức thận trọng khi xử lý.',
   'settings.exportBtn': 'Xuất khóa riêng tư',
   'settings.pvac': 'Mô-đun PVAC (FHE) — Tự động tải',
-  'settings.pvacDesc': 'Mô-đun PVAC WASM cung cấp các thao tác số dư được mã hóa (FHE) và các bằng chứng không tiết lộ thông tin. Nó được tải tự động khi một wallet được mở khóa.',
+  'settings.pvacDesc':
+    'Mô-đun PVAC WASM cung cấp các thao tác số dư được mã hóa (FHE) và các bằng chứng không tiết lộ thông tin. Nó được tải tự động khi một wallet được mở khóa.',
   'settings.pvacReload': 'Tải lại PVAC',
   'settings.pvacHow': 'Cách tải tự động hoạt động:',
   'settings.language': 'Ngôn ngữ',
@@ -5332,12 +5705,12 @@ const vi: Translations = {
   'toast.themeSwitch': 'Chủ đề:',
   'toast.pvacReady': 'Đã tải PVAC WASM — các thao tác FHE đã sẵn sàng',
   'toast.pvacFailed': 'Tải PVAC thất bại',
-  'toast.pvacUnavailable': 'Mô-đun FHE PVAC chưa được tải — các tính năng wallet tiêu chuẩn vẫn hoạt động bình thường.',
+  'toast.pvacUnavailable':
+    'Mô-đun FHE PVAC chưa được tải — các tính năng wallet tiêu chuẩn vẫn hoạt động bình thường.',
   'toast.noWallet': 'Chưa có wallet nào được tải — không thể khởi tạo PVAC',
   'toast.sendSuccess': 'Đã gửi giao dịch thành công',
   'toast.sendFail': 'Gửi thất bại',
 };
-
 
 // ═══════════════════════════════════════════════════════════════════
 export const translations: Record<LanguageCode, Translations> = {
