@@ -18,7 +18,7 @@ import type { NetworkId, CustomNetworkDef } from './networks';
 const DB_NAME = 'orion-wallet';
 /** Pre-rebrand database name. Data is copied forward on first launch. */
 const LEGACY_DB_NAME = 'webcli-react';
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 /** How long the first IndexedDB open/upgrade attempt may take. */
 const DB_OPEN_TIMEOUT_MS = 8_000;
 /** Deadline for each retry after the first attempt. */
@@ -69,6 +69,11 @@ const OBJECT_STORES: { name: string; keyPath: string }[] = [
   // balance sweep last completed per (endpoint, address) so discovery can run
   // automatically without re-sweeping on every visit.
   { name: 'token-scans', keyPath: 'key' },
+  // v8: stealth claim journal (additive migration). Pending/confirmed claim
+  // state per stealth output — the browser counterpart of webcli's claim
+  // protection: prevents double-claiming an output and remembers in-flight
+  // claims across reloads (see stealth/v5.ts).
+  { name: 'stealth-claims', keyPath: 'key' },
 ];
 
 export interface StoredWalletEntry {
@@ -618,6 +623,99 @@ export async function clearTxCache(addr?: string): Promise<void> {
   for (const e of all) {
     if (e.addr === addr) await db.delete('tx-cache', e.key);
   }
+}
+
+// ===== Stealth claim journal (v8 — webcli pending-claim protection) =====
+
+/** Lifecycle of a stealth-output claim, as recorded locally. */
+export type StealthClaimStatus = 'pending' | 'confirmed' | 'failed';
+
+/** One journal row: the local claim state of a stealth output. */
+export interface StealthClaimEntry {
+  /** `${addr}:${outputId}` */
+  key: string;
+  addr: string;
+  outputId: number;
+  status: StealthClaimStatus;
+  /** Transaction hash once the claim was broadcast. */
+  txHash?: string;
+  /** Epoch seconds of the last status change. */
+  updatedAt: number;
+  /** Human-readable failure reason when status === 'failed'. */
+  error?: string;
+}
+
+/**
+ * Record (or update) the claim state of one output.
+ *
+ * The pending → confirmed/failed transition is what protects against a
+ * double claim: `markStealthClaimPending` refuses when the output is already
+ * pending or confirmed, mirroring webcli's claim guard.
+ */
+export async function putStealthClaim(entry: StealthClaimEntry): Promise<void> {
+  const db = await getDb();
+  await db.put('stealth-claims', entry);
+}
+
+/** Read the claim state of one output (null when never touched). */
+export async function getStealthClaim(
+  addr: string,
+  outputId: number,
+): Promise<StealthClaimEntry | null> {
+  const db = await getDb();
+  const e = (await db.get('stealth-claims', `${addr}:${outputId}`)) as
+    StealthClaimEntry | undefined;
+  return e ?? null;
+}
+
+/**
+ * Attempt to mark an output as claim-in-flight.
+ * Returns false when it is already pending or confirmed — the caller must
+ * NOT build a second claim transaction for it.
+ */
+export async function markStealthClaimPending(addr: string, outputId: number): Promise<boolean> {
+  const existing = await getStealthClaim(addr, outputId);
+  if (existing && (existing.status === 'pending' || existing.status === 'confirmed')) {
+    return false;
+  }
+  await putStealthClaim({
+    key: `${addr}:${outputId}`,
+    addr,
+    outputId,
+    status: 'pending',
+    updatedAt: Math.floor(Date.now() / 1000),
+  });
+  return true;
+}
+
+/** Mark a pending claim as confirmed (or failed) after the broadcast. */
+export async function settleStealthClaim(
+  addr: string,
+  outputId: number,
+  status: 'confirmed' | 'failed',
+  detail: { txHash?: string; error?: string } = {},
+): Promise<void> {
+  await putStealthClaim({
+    key: `${addr}:${outputId}`,
+    addr,
+    outputId,
+    status,
+    txHash: detail.txHash,
+    error: detail.error,
+    updatedAt: Math.floor(Date.now() / 1000),
+  });
+}
+
+/** All journal rows for one address (pending first — the recovery queue). */
+export async function listStealthClaims(addr: string): Promise<StealthClaimEntry[]> {
+  const db = await getDb();
+  const all = (await db.getAll('stealth-claims')) as StealthClaimEntry[];
+  return all
+    .filter((e) => e.addr === addr)
+    .sort((a, b) => {
+      const rank = (s: StealthClaimStatus) => (s === 'pending' ? 0 : s === 'failed' ? 1 : 2);
+      return rank(a.status) - rank(b.status) || b.updatedAt - a.updatedAt;
+    });
 }
 
 // ===== Wallet SDK: sessions =====

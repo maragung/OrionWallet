@@ -32,6 +32,14 @@ import { base64Encode } from '../crypto/base64';
 import { randomBytes } from '../crypto/random';
 import { getPvacBridge, isPvacWasmAvailable } from '../pvac';
 import type { WasmPvacBridge } from '../pvac/wasm-bridge';
+import { PVAC_PROOF_KIND } from '../pvac/wasm-bridge';
+import {
+  readProofPolicy,
+  requireProofPolicy,
+  balanceNeedsPrivacyRefresh,
+  depositAllowed,
+  type ProofPolicy,
+} from '../pvac/migration';
 import { putTxCache } from '../wallet/storage';
 import {
   noopProgress,
@@ -383,6 +391,32 @@ async function submitTx(
 }
 
 /**
+ * Negotiate the network proof policy and install it on the bridge.
+ * Returns the mask to gate the submission, or null on pre-policy nodes
+ * (the bridge then keeps its legacy path).
+ */
+async function negotiateProofPolicy(
+  wallet: Wallet,
+  rpc: RpcClient,
+  bridge: WasmPvacBridge,
+): Promise<ProofPolicy | null> {
+  const policy = await readProofPolicy(rpc, wallet.addr);
+  if (policy !== null) bridge.setProofRule(policy);
+  return policy;
+}
+
+/** Re-check the policy right before broadcasting; abort when it shifted. */
+async function gateProofPolicy(
+  rpc: RpcClient,
+  addr: string,
+  prepared: ProofPolicy | null,
+): Promise<void> {
+  if (prepared === null) return;
+  const current = await readProofPolicy(rpc, addr);
+  if (current !== null) requireProofPolicy(prepared, current);
+}
+
+/**
  * Encrypt `amount` OCT: move it from the public balance into the encrypted balance.
  * Port of POST /api/encrypt.
  */
@@ -397,6 +431,7 @@ export async function encryptBalance(
 
   const bridge = await requireBridge(wallet, progress);
   await ensurePvacRegistered(wallet, rpc, bridge, progress);
+  const policy = await negotiateProofPolicy(wallet, rpc, bridge);
 
   // Current encrypted balance (must be readable before spending).
   const currentCipher = await readEncryptedCipher(wallet, rpc, progress);
@@ -412,8 +447,31 @@ export async function encryptBalance(
     `Current encrypted balance: ${formatAmount(currentEnc.toString())} OCT`,
   );
 
+  // Privacy-refresh + deposit-layer gates (webcli encrypt handler).
+  const refresh = balanceNeedsPrivacyRefresh(bridge, currentCipher);
+  if (refresh.needed) {
+    throw new Error(refresh.reason);
+  }
+  {
+    let layers = 0;
+    try {
+      const ct = bridge.decodeCipherHandle(currentCipher);
+      layers = ct ? bridge.baseLayerCount(ct) : 0;
+      bridge.freeCipherHandle(ct);
+    } catch {
+      // Undecodable cipher: the layer gate cannot run; the amount gates
+      // above still apply.
+    }
+    if (layers > 0 && !depositAllowed(layers)) {
+      throw new Error(
+        `encrypted balance layer limit reached (${layers} layers) — run a compact refresh before depositing more`,
+      );
+    }
+  }
+
   const { nonce, publicRaw } = await nonceAndBalance(wallet, rpc, progress);
-  const ou = recommendedOu('encrypt', amountRaw);
+  const feeResult = await rpc.getFeeForOp('encrypt', recommendedOu('encrypt', amountRaw));
+  const ou = feeResult.ou;
   if (publicRaw < amountRaw + BigInt(ou)) {
     progress.fail(
       'nonce',
@@ -441,7 +499,7 @@ export async function encryptBalance(
     await progress.done('commit', `Commitment ${shorten(amtCommitB64)} · 32-byte blinding factor`);
 
     await progress.begin('zero-proof');
-    zkp = bridge.makeZeroProofBoundHandle(ct, amountRaw, blinding);
+    zkp = bridge.proveAmountHandle(ct, amountRaw, blinding, PVAC_PROOF_KIND.AMOUNT);
     const zpStr = bridge.encodeZeroProofHandle(zkp);
     await progress.done('zero-proof', `Zero proof generated (${b64Size(zpStr)})`);
 
@@ -453,6 +511,9 @@ export async function encryptBalance(
       blinding: base64Encode(blinding),
     });
     await progress.done('payload', `encrypted_data payload: ${formatBytes(encData.length)}`);
+
+    // Proof-policy gate: nothing is sent when the policy moved under us.
+    await gateProofPolicy(rpc, wallet.addr, policy);
 
     const { tx, submitResult } = await submitTx(
       wallet,
@@ -497,6 +558,7 @@ export async function decryptBalance(
 
   const bridge = await requireBridge(wallet, progress);
   await ensurePvacRegistered(wallet, rpc, bridge, progress);
+  const policy = await negotiateProofPolicy(wallet, rpc, bridge);
 
   const currentCipher = await readEncryptedCipher(wallet, rpc, progress);
   if (!currentCipher || currentCipher === '0') {
@@ -524,7 +586,8 @@ export async function decryptBalance(
   );
 
   const { nonce, publicRaw } = await nonceAndBalance(wallet, rpc, progress);
-  const ou = recommendedOu('decrypt', amountRaw);
+  const feeResult = await rpc.getFeeForOp('decrypt', recommendedOu('decrypt', amountRaw));
+  const ou = feeResult.ou;
   if (publicRaw < BigInt(ou)) {
     progress.fail(
       'nonce',
@@ -576,12 +639,12 @@ export async function decryptBalance(
     );
 
     await progress.begin('zero-proof');
-    zkp = bridge.makeZeroProofBoundHandle(ct, amountRaw, blinding);
+    zkp = bridge.proveAmountHandle(ct, amountRaw, blinding, PVAC_PROOF_KIND.AMOUNT);
     const zpStr = bridge.encodeZeroProofHandle(zkp);
     await progress.done('zero-proof', `Zero proof generated (${b64Size(zpStr)})`);
 
     await progress.begin('range-proof');
-    rpBal = bridge.makeBoundRangeProofHandle(newBalCt, newBalValue, balanceBlinding);
+    rpBal = bridge.proveAmountHandle(newBalCt, newBalValue, balanceBlinding, PVAC_PROOF_KIND.RANGE);
     const rpStr = bridge.encodeBoundRangeProofHandle(rpBal);
     await progress.done('range-proof', `Range proof generated (${b64Size(rpStr)})`);
 
@@ -601,6 +664,9 @@ export async function decryptBalance(
       range_proof_balance: rpStr,
     });
     await progress.done('payload', `encrypted_data payload: ${formatBytes(encData.length)}`);
+
+    // Proof-policy gate: nothing is sent when the policy moved under us.
+    await gateProofPolicy(rpc, wallet.addr, policy);
 
     const { tx, submitResult } = await submitTx(
       wallet,

@@ -93,7 +93,53 @@ interface PvacModule {
   _pvac_cipher_base_layer_count(ct: number): number;
   _pvac_pubkey_is_key_bound_extension(legacy: number, bound: number): number;
   _pvac_aes_kat?(outPtr: number, outCap: number): number;
+
+  // ── Generation-2 API (webcli a9a6ce6, Nov 2026) ──
+  // Unified prove/verify entry points + key-material checks + lane control.
+  // All optional at the type level: a legacy WASM build (pre-Nov-2026) simply
+  // leaves them undefined and the bridge falls back to the legacy functions.
+  _pvac_prove_amount?(
+    pk: number,
+    sk: number,
+    ct: number,
+    amount: number,
+    blindingPtr: number,
+    kind: number,
+    rule: number,
+  ): number;
+  _pvac_verify_amount?(
+    pk: number,
+    ct: number,
+    proof: number,
+    commitPtr: number,
+    kind: number,
+    rule: number,
+  ): number;
+  _pvac_set_lanes?(total: number): number;
+  _pvac_ready_build?(points: number): number;
+  _pvac_ready_sums?(): number;
+  _pvac_dec_value_legacy_i64?(pk: number, sk: number, ct: number, valueOut: number): number;
+  _pvac_cipher_has_key_bound_material?(ct: number): number;
+  _pvac_cipher_has_canonical_r_com?(pk: number, ct: number): number;
+  _pvac_commit_ct_v2(
+    pk: number,
+    ct: number,
+    outPtr: number,
+    outCap: number,
+    outLenPtr: number,
+  ): number;
 }
+
+/** Proof kinds for pvac_prove_amount (pvac_proof_kind in pvac_c_api.h). */
+export const PVAC_PROOF_KIND = {
+  AMOUNT: 0,
+  REFRESH: 1,
+  RANGE: 2,
+  HISTORY: 3,
+} as const;
+
+/** Proof-rule mask: 1 = wide scalar math, 2 = keyed transcript. */
+export type PvacProofRule = number;
 
 let modulePromise: Promise<PvacModule> | null = null;
 
@@ -235,6 +281,8 @@ export class WasmPvacBridge implements IPvacBridge {
   private pk = 0;
   private sk = 0;
   private initialized = false;
+  /** Current proof rule mask (1=wide, 2=keyed); 0 = legacy build. */
+  private proofRule: PvacProofRule = 0;
 
   /** Max representable balance (matches the reference bridge domain check). */
   private static readonly MAX_BALANCE_RAW = 1_000_000_000n * 1_000_000n;
@@ -242,6 +290,29 @@ export class WasmPvacBridge implements IPvacBridge {
   private require(): PvacModule {
     if (!this.mod || !this.pk || !this.sk) throw new Error('PVAC: not initialized');
     return this.mod;
+  }
+
+  /**
+   * Whether the loaded WASM build exports the Nov-2026 unified proof API.
+   * When false (legacy build), prove/verify fall back to the bound functions
+   * and the proof rule is ignored.
+   */
+  hasUnifiedProofApi(): boolean {
+    return (
+      !!this.mod &&
+      typeof this.mod._pvac_prove_amount === 'function' &&
+      typeof this.mod._pvac_verify_amount === 'function'
+    );
+  }
+
+  /** Set the proof rule mask negotiated from the network (see migration.ts). */
+  setProofRule(rule: PvacProofRule): void {
+    this.proofRule = rule & 3;
+  }
+
+  /** Current proof rule mask. */
+  getProofRule(): PvacProofRule {
+    return this.proofRule;
   }
 
   async init(privB64: string): Promise<boolean> {
@@ -264,6 +335,9 @@ export class WasmPvacBridge implements IPvacBridge {
       this.sk = this.mod.getValue(skPtr, 'i32') as number;
       if (!this.pk || !this.sk) throw new Error('PVAC: keygen returned null handle');
       this.initialized = true;
+      // Pin lanes to 1: the browser runs the module single-threaded (the
+      // precompute pool must not try to spawn workers that do not exist).
+      this.setLanes(1);
       return true;
     } finally {
       freeAll(this.mod, seedPtr, pkPtr, skPtr);
@@ -372,6 +446,24 @@ export class WasmPvacBridge implements IPvacBridge {
     return out;
   }
 
+  /**
+   * Commitment over a ciphertext (pvac_commit_ct_v2) — binds the cipher to a
+   * ristretto point without revealing the value. Used by stealth v5.
+   */
+  commitCtHandle(ct: number): Uint8Array {
+    const mod = this.require();
+    const outPtr = mod._malloc(32);
+    const outLenPtr = mod._malloc(4);
+    try {
+      const rc = mod._pvac_commit_ct_v2(this.pk, ct, outPtr, 32, outLenPtr);
+      const outLen = mod.getValue(outLenPtr, 'i32') as number;
+      if (rc !== 0 || outLen !== 32) throw new Error('PVAC: commit_ct_v2 failed');
+      return readBytes(mod, outPtr, 32);
+    } finally {
+      freeAll(mod, outPtr, outLenPtr);
+    }
+  }
+
   /** Decrypt a cipher handle to an int64. Returns null if outside the valid domain. */
   decryptHandle(ct: number): bigint | null {
     const mod = this.require();
@@ -414,6 +506,25 @@ export class WasmPvacBridge implements IPvacBridge {
 
   /** Zero-knowledge proof bound to a cipher + amount + blinding → handle. */
   makeZeroProofBoundHandle(ct: number, amount: bigint, blinding: Uint8Array): number {
+    return this.proveAmountHandle(ct, amount, blinding, PVAC_PROOF_KIND.AMOUNT);
+  }
+
+  /** Bound range proof over a cipher (used for the new balance in decrypt) → handle. */
+  makeBoundRangeProofHandle(ct: number, amount: bigint, blinding: Uint8Array): number {
+    return this.proveAmountHandle(ct, amount, blinding, PVAC_PROOF_KIND.RANGE);
+  }
+
+  /**
+   * Unified proof generation (webcli make_cipher_proof / make_range_proof):
+   * pvac_prove_amount on a Nov-2026 build, legacy bound functions otherwise.
+   */
+  proveAmountHandle(
+    ct: number,
+    amount: bigint,
+    blinding: Uint8Array,
+    kind: number,
+    rule?: PvacProofRule,
+  ): number {
     const mod = this.require();
     if (blinding.length !== 32) throw new Error('PVAC: blinding must be 32 bytes');
     const amountNum = Number(amount);
@@ -422,48 +533,121 @@ export class WasmPvacBridge implements IPvacBridge {
     }
     const blindingPtr = writeBytes(mod, blinding);
     try {
-      const zp = mod._pvac_make_zero_proof_bound(this.pk, this.sk, ct, amountNum, blindingPtr);
-      if (!zp) throw new Error('PVAC: make_zero_proof_bound returned null');
+      if (this.hasUnifiedProofApi()) {
+        const zp = mod._pvac_prove_amount!(
+          this.pk,
+          this.sk,
+          ct,
+          amountNum,
+          blindingPtr,
+          kind,
+          rule ?? this.proofRule,
+        );
+        if (!zp) throw new Error('PVAC: prove_amount returned null');
+        return zp;
+      }
+      // Legacy build — no rule parameter exists on this path.
+      if (rule !== undefined && rule !== this.proofRule && rule !== 0) {
+        // A non-legacy rule was requested but this build cannot honour it.
+        throw new Error(
+          'PVAC: network requires the Nov 2026 proof policy — rebuild the WASM module (npm run build:wasm) against the updated webcli pvac/ sources',
+        );
+      }
+      const fn =
+        kind === PVAC_PROOF_KIND.RANGE
+          ? mod._pvac_make_bound_range_proof
+          : mod._pvac_make_zero_proof_bound;
+      const zp = fn(this.pk, this.sk, ct, amountNum, blindingPtr);
+      if (!zp) throw new Error('PVAC: proof generation returned null');
       return zp;
     } finally {
       mod._free(blindingPtr);
     }
   }
 
-  /** Bound range proof over a cipher (used for the new balance in decrypt) → handle. */
-  makeBoundRangeProofHandle(ct: number, amount: bigint, blinding: Uint8Array): number {
+  /**
+   * Unified proof verification (webcli verify_cipher_proof / verify_range_proof):
+   * pvac_verify_amount on a Nov-2026 build, legacy verify otherwise.
+   */
+  verifyAmountHandle(
+    ct: number,
+    zp: number,
+    commitment: Uint8Array,
+    kind: number,
+    rule?: PvacProofRule,
+  ): boolean {
     const mod = this.require();
-    if (blinding.length !== 32) throw new Error('PVAC: blinding must be 32 bytes');
-    const amountNum = Number(amount);
-    if (!Number.isSafeInteger(amountNum) || amountNum < 0) {
-      throw new Error('PVAC: amount out of supported range');
-    }
-    const blindingPtr = writeBytes(mod, blinding);
+    if (commitment.length !== 32) return false;
+    const commitPtr = writeBytes(mod, commitment);
     try {
-      const zp = mod._pvac_make_bound_range_proof(this.pk, this.sk, ct, amountNum, blindingPtr);
-      if (!zp) throw new Error('PVAC: make_bound_range_proof returned null');
-      return zp;
+      if (this.hasUnifiedProofApi()) {
+        return (
+          mod._pvac_verify_amount!(this.pk, ct, zp, commitPtr, kind, rule ?? this.proofRule) !== 0
+        );
+      }
+      const fn =
+        kind === PVAC_PROOF_KIND.RANGE
+          ? mod._pvac_verify_bound_range_commitment
+          : mod._pvac_verify_zero_bound;
+      return fn(this.pk, ct, zp, commitPtr) !== 0;
     } finally {
-      mod._free(blindingPtr);
+      mod._free(commitPtr);
     }
   }
 
   /** Verify a bound range proof against a commitment. */
   verifyBoundRangeCommitment(ct: number, zp: number, commitment: Uint8Array): boolean {
-    const mod = this.require();
-    if (commitment.length !== 32) return false;
-    const commitPtr = writeBytes(mod, commitment);
-    try {
-      return mod._pvac_verify_bound_range_commitment(this.pk, ct, zp, commitPtr) !== 0;
-    } finally {
-      mod._free(commitPtr);
-    }
+    return this.verifyAmountHandle(ct, zp, commitment, PVAC_PROOF_KIND.RANGE);
   }
 
   /** Number of base layers in a cipher (used by refresh policy checks). */
   baseLayerCount(ct: number): number {
     const mod = this.require();
     return mod._pvac_cipher_base_layer_count(ct);
+  }
+
+  /**
+   * Whether the cipher carries key-bound proof material (Nov-2026 API).
+   * Returns false on a legacy build — callers treat that as "unknown", not
+   * "missing", and skip the privacy-refresh gate rather than blocking.
+   */
+  hasKeyProofHandle(ct: number): boolean {
+    const mod = this.require();
+    if (typeof mod._pvac_cipher_has_key_bound_material !== 'function') return false;
+    return mod._pvac_cipher_has_key_bound_material(ct) === 1;
+  }
+
+  /**
+   * Whether the cipher's r is canonically committed (Nov-2026 API).
+   * Same legacy-build caveat as hasKeyProofHandle.
+   */
+  hasCommittedRHandle(ct: number): boolean {
+    const mod = this.require();
+    if (typeof mod._pvac_cipher_has_canonical_r_com !== 'function') return false;
+    return mod._pvac_cipher_has_canonical_r_com(this.pk, ct) === 1;
+  }
+
+  /**
+   * Decrypt with the legacy v1 mask as a fallback when the current decoder
+   * fails (old ciphers from before the profile change). Mirrors
+   * pvac_dec_value_legacy_i64 in the reference bridge.
+   */
+  decryptLegacyHandle(ct: number): bigint | null {
+    const mod = this.require();
+    if (typeof mod._pvac_dec_value_legacy_i64 !== 'function') return null;
+    const outPtr = mod._malloc(8);
+    try {
+      const ok = mod._pvac_dec_value_legacy_i64(this.pk, this.sk, ct, outPtr);
+      if (!ok) return null;
+      const lo = BigInt(mod.getValue(outPtr, 'i32') as number) & 0xffffffffn;
+      const hi = BigInt(mod.getValue(outPtr + 4, 'i32') as number);
+      let v = (hi << 32n) | lo;
+      if (v >= 1n << 63n) v -= 1n << 64n;
+      if (v < 0n || v > WasmPvacBridge.MAX_BALANCE_RAW) return null;
+      return v;
+    } finally {
+      mod._free(outPtr);
+    }
   }
 
   /** Whether a remote (legacy) pubkey is a key-bound extension of the local one. */
@@ -506,6 +690,10 @@ export class WasmPvacBridge implements IPvacBridge {
    * Decrypt an on-chain encrypted-balance cipher string to a raw amount.
    * Returns 0n for an empty balance, or null when the value is outside the
    * valid balance domain (i.e. a legacy blob that needs an upgrade).
+   *
+   * Mirrors PvacBridge::get_balance: both the current and legacy v1 decoders
+   * run; when both succeed with DIFFERENT values the profile is ambiguous and
+   * the caller must refuse rather than guess.
    */
   tryGetBalance(cipherStr: string): bigint | null {
     if (!cipherStr || cipherStr === '0') return 0n;
@@ -513,12 +701,31 @@ export class WasmPvacBridge implements IPvacBridge {
     try {
       ct = this.decodeCipherHandle(cipherStr);
       if (!ct) return 0n;
-      return this.decryptHandle(ct);
-    } catch {
+      const current = this.decryptHandle(ct);
+      const legacy = this.decryptLegacyHandle(ct);
+      if (current !== null && legacy !== null && current !== legacy) {
+        throw new Error('encrypted balance mask profile is ambiguous');
+      }
+      if (current !== null) return current;
+      if (legacy !== null) return legacy;
+      return null;
+    } catch (e) {
+      // Ambiguity is a hard error, not a silent null.
+      if (e instanceof Error && e.message.includes('ambiguous')) throw e;
       return null;
     } finally {
       this.freeCipherHandle(ct);
     }
+  }
+
+  /**
+   * Cap the library's worker-lane count. The browser build runs the WASM on a
+   * single thread, so lanes must be pinned to 1 to avoid the library spawning
+   * pthreads that cannot exist (webcli calls this at startup).
+   */
+  setLanes(total = 1): void {
+    const mod = this.require();
+    if (typeof mod._pvac_set_lanes === 'function') mod._pvac_set_lanes(total);
   }
 
   // ─── IPvacBridge surface (object-based, for compatibility) ────────────

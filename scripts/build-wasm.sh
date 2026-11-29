@@ -81,5 +81,47 @@ em++ \
   -o "${OUT_DIR}/pvac.js"
 
 echo ""
+# ── Post-build validation ─────────────────────────────────────────────────
+# The bridge probes for the Nov-2026 unified proof API at runtime and falls
+# back to the legacy functions on an old build, so BOTH generations are valid
+# outputs of this script. But a build that exports neither generation is a
+# broken build: refuse to ship it silently.
+GLUE="${OUT_DIR}/pvac.js"
+if [ ! -f "${GLUE}" ]; then
+  echo "ERROR: build produced no pvac.js"
+  exit 1
+fi
+
+MISSING_LEGACY=0
+for fn in _pvac_default_params _pvac_keygen_from_seed _pvac_enc_value_seeded \
+          _pvac_serialize_cipher _pvac_deserialize_cipher _pvac_dec_value_i64 \
+          _pvac_ct_sub _pvac_free_bytes _pvac_commit_ct_v2; do
+  if ! grep -q "\"${fn}\"" "${GLUE}" && ! grep -q "'${fn}'" "${GLUE}"; then
+    echo "MISSING (legacy, required): ${fn}"
+    MISSING_LEGACY=1
+  fi
+done
+[ ${MISSING_LEGACY} -eq 0 ] && echo "Legacy generation: all required exports present."
+
+# Generation 2 (webcli a9a6ce6): optional per-build, reported when present.
+GEN2="_pvac_prove_amount _pvac_verify_amount _pvac_set_lanes _pvac_ready_build \
+      _pvac_dec_value_legacy_i64 _pvac_cipher_has_key_bound_material \
+      _pvac_cipher_has_canonical_r_com _pvac_verify_each"
+GEN2_COUNT=0
+for fn in ${GEN2}; do
+  if grep -q "\"${fn}\"" "${GLUE}" || grep -q "'${fn}'" "${GLUE}"; then
+    GEN2_COUNT=$((GEN2_COUNT + 1))
+  fi
+done
+if [ ${GEN2_COUNT} -eq 8 ]; then
+  echo "Generation 2 (Nov 2026 proof policy): FULLY available — unified prove/verify active."
+elif [ ${GEN2_COUNT} -gt 0 ]; then
+  echo "Generation 2: PARTIAL (${GEN2_COUNT}/8) — re-clone webcli at a9a6ce6 or later for the full API."
+else
+  echo "Generation 2: absent — legacy proof path only (nodes enforcing the new"
+  echo "  proof policy will reject proofs from this build)."
+fi
+
+echo ""
 echo "Build complete!"
 ls -lh "${OUT_DIR}/"

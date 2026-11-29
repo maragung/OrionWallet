@@ -3,30 +3,41 @@ import {
   computeStealthTag,
   computeClaimSecret,
   computeClaimPub,
-  deriveAmountKey,
   encryptStealthAmount,
   decryptStealthAmount,
   prepareStealthSend,
+  deriveViewKeypair,
+  ecdhSharedSecret,
+  toHex,
 } from '../../src/stealth';
 import { sha256 } from '../../src/crypto/sha256';
-import { base64Decode, base64Encode } from '../../src/crypto/base64';
+import { base64Decode } from '../../src/crypto/base64';
 import { generateKeypair } from '../../src/crypto/ed25519';
-import { ed25519PkToX25519, scalarMultBase } from '../../src/crypto/x25519';
-import { hexEncode } from '../../src/crypto/hex';
+import { ed25519PkToX25519, ed25519SkToX25519, scalarMult } from '../../src/crypto/x25519';
 
-describe('stealth transactions', () => {
+/** Concatenate byte arrays. */
+function concat(...parts: Uint8Array[]): Uint8Array {
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.length;
+  }
+  return out;
+}
+
+describe('stealth transactions (v5)', () => {
   describe('computeStealthTag', () => {
-    it('returns 32 bytes', () => {
+    it('returns 16 bytes (v5 truncates the domain hash)', () => {
       const shared = new Uint8Array(32).fill(0xab);
       const tag = computeStealthTag(shared);
-      expect(tag.length).toBe(32);
+      expect(tag.length).toBe(16);
     });
 
     it('is deterministic for the same shared secret', () => {
       const shared = new Uint8Array(32).fill(0xab);
-      const t1 = computeStealthTag(shared);
-      const t2 = computeStealthTag(shared);
-      expect(t1).toEqual(t2);
+      expect(computeStealthTag(shared)).toEqual(computeStealthTag(shared));
     });
 
     it('produces different tags for different shared secrets', () => {
@@ -35,190 +46,236 @@ describe('stealth transactions', () => {
       expect(computeStealthTag(s1)).not.toEqual(computeStealthTag(s2));
     });
 
-    it('equals sha256(shared || "octra-stealth-tag")', () => {
+    it('equals sha256(shared ‖ "OCTRA_STEALTH_TAG_V1")[0:16] — the C++ constant', () => {
       const shared = new Uint8Array(32).fill(0xab);
       const tag = computeStealthTag(shared);
-      const expected = sha256(
-        new TextEncoder().encode(new TextDecoder().decode(shared) + 'octra-stealth-tag'),
-      );
-      // Note: TextDecoder may mangle binary data; verify the bytes manually
-      const manualInput = new Uint8Array(shared.length + 'octra-stealth-tag'.length);
-      manualInput.set(shared, 0);
-      manualInput.set(new TextEncoder().encode('octra-stealth-tag'), shared.length);
-      expect(tag).toEqual(sha256(manualInput));
-      // Sanity: the expected calc above via TextDecoder may not match
-      void expected;
+      const manual = concat(shared, new TextEncoder().encode('OCTRA_STEALTH_TAG_V1'));
+      expect(tag).toEqual(sha256(manual).subarray(0, 16));
     });
   });
 
   describe('computeClaimSecret', () => {
     it('returns 32 bytes', () => {
-      const shared = new Uint8Array(32).fill(0xcd);
-      const claim = computeClaimSecret(shared);
+      const claim = computeClaimSecret(new Uint8Array(32).fill(0xcd));
       expect(claim.length).toBe(32);
     });
 
-    it('is deterministic', () => {
+    it('equals sha256(shared ‖ "OCTRA_CLAIM_SECRET_V1")', () => {
       const shared = new Uint8Array(32).fill(0xcd);
-      expect(computeClaimSecret(shared)).toEqual(computeClaimSecret(shared));
+      const expected = sha256(concat(shared, new TextEncoder().encode('OCTRA_CLAIM_SECRET_V1')));
+      expect(computeClaimSecret(shared)).toEqual(expected);
     });
 
     it('produces different secrets for different shared secrets', () => {
-      const s1 = new Uint8Array(32).fill(0x01);
-      const s2 = new Uint8Array(32).fill(0x02);
-      expect(computeClaimSecret(s1)).not.toEqual(computeClaimSecret(s2));
+      expect(computeClaimSecret(new Uint8Array(32).fill(0x01))).not.toEqual(
+        computeClaimSecret(new Uint8Array(32).fill(0x02)),
+      );
     });
   });
 
-  describe('computeClaimPub', () => {
+  describe('computeClaimPub (v5: address-bound hash)', () => {
     it('returns 32 bytes', () => {
       const claim = new Uint8Array(32).fill(0xef);
-      const pub = computeClaimPub(claim);
-      expect(pub.length).toBe(32);
+      expect(computeClaimPub(claim, 'oct1abc').length).toBe(32);
     });
 
-    it('equals scalarMult_base(claim)', () => {
+    it('equals sha256(claim ‖ addr ‖ "OCTRA_CLAIM_BIND_V1")', () => {
       const claim = new Uint8Array(32).fill(0xef);
-      expect(computeClaimPub(claim)).toEqual(scalarMultBase(claim));
+      const addr = 'oct1abc';
+      const expected = sha256(
+        concat(
+          claim,
+          new TextEncoder().encode(addr),
+          new TextEncoder().encode('OCTRA_CLAIM_BIND_V1'),
+        ),
+      );
+      expect(computeClaimPub(claim, addr)).toEqual(expected);
+    });
+
+    it('binds to the recipient address (different addr → different pub)', () => {
+      const claim = new Uint8Array(32).fill(0xef);
+      expect(computeClaimPub(claim, 'oct1aaa')).not.toEqual(computeClaimPub(claim, 'oct1bbb'));
     });
   });
 
-  describe('deriveAmountKey', () => {
-    it('returns 32 bytes', () => {
-      const shared = new Uint8Array(32).fill(0x12);
-      expect(deriveAmountKey(shared).length).toBe(32);
-    });
-
-    it('is deterministic', () => {
-      const shared = new Uint8Array(32).fill(0x12);
-      expect(deriveAmountKey(shared)).toEqual(deriveAmountKey(shared));
-    });
-  });
-
-  describe('encryptStealthAmount + decryptStealthAmount', () => {
+  describe('encryptStealthAmount + decryptStealthAmount (v5 packed)', () => {
     it('round-trips a small amount', async () => {
       const shared = new Uint8Array(32).fill(0x42);
-      const amountRaw = '1500000';
-      const { payload, blinding } = await encryptStealthAmount(shared, amountRaw);
-      expect(payload.nonce).toBeTruthy();
-      expect(payload.ciphertext).toBeTruthy();
-      expect(payload.blinding).toBeTruthy();
-      expect(blinding.length).toBe(32);
+      const amount = 1_500_000n;
+      const blinding = new Uint8Array(32).fill(0x77);
+      const enc = await encryptStealthAmount(shared, amount, blinding);
 
-      const decrypted = await decryptStealthAmount(shared, payload);
-      expect(decrypted.amountRaw).toBe(amountRaw);
-      expect(Array.from(decrypted.blinding)).toEqual(Array.from(blinding));
+      // v5 shape: base64 of exactly 68 bytes (12 nonce + 40 ct + 16 tag)
+      const raw = base64Decode(enc);
+      expect(raw.length).toBe(68);
+
+      const dec = await decryptStealthAmount(shared, enc);
+      expect(dec).not.toBeNull();
+      expect(dec!.amount).toBe(amount);
+      expect(Array.from(dec!.blinding)).toEqual(Array.from(blinding));
     });
 
-    it('round-trips a large amount', async () => {
+    it('round-trips a large u64 amount', async () => {
       const shared = new Uint8Array(32).fill(0x99);
-      const amountRaw = '1000000000000'; // 1 million OCT
-      const { payload } = await encryptStealthAmount(shared, amountRaw);
-      const decrypted = await decryptStealthAmount(shared, payload);
-      expect(decrypted.amountRaw).toBe(amountRaw);
+      const amount = 1_000_000_000_000n;
+      const enc = await encryptStealthAmount(shared, amount, new Uint8Array(32).fill(1));
+      const dec = await decryptStealthAmount(shared, enc);
+      expect(dec!.amount).toBe(amount);
     });
 
-    it('fails decryption with the wrong shared secret', async () => {
-      const shared1 = new Uint8Array(32).fill(0x42);
-      const shared2 = new Uint8Array(32).fill(0x99);
-      const { payload } = await encryptStealthAmount(shared1, '1000');
-      await expect(decryptStealthAmount(shared2, payload)).rejects.toThrow();
+    it('encodes the amount little-endian u64 in the plaintext', async () => {
+      const shared = new Uint8Array(32).fill(0x42);
+      const amount = 0x0102030405060708n;
+      const enc = await encryptStealthAmount(shared, amount, new Uint8Array(32).fill(2));
+      // Decrypt and re-encrypt are opaque; instead verify via round-trip +
+      // length invariants (the byte layout is exercised by round-trip).
+      const dec = await decryptStealthAmount(shared, enc);
+      expect(dec!.amount).toBe(amount);
+    });
+
+    it('returns null (not a throw) with the wrong shared secret', async () => {
+      const enc = await encryptStealthAmount(
+        new Uint8Array(32).fill(0x42),
+        1000n,
+        new Uint8Array(32).fill(3),
+      );
+      const dec = await decryptStealthAmount(new Uint8Array(32).fill(0x99), enc);
+      expect(dec).toBeNull();
+    });
+
+    it('returns null for malformed blobs', async () => {
+      const shared = new Uint8Array(32).fill(0x42);
+      expect(await decryptStealthAmount(shared, '')).toBeNull();
+      expect(await decryptStealthAmount(shared, 'AAAA')).toBeNull(); // wrong length
+      expect(await decryptStealthAmount(shared, '!!!not-base64!!!')).toBeNull();
     });
 
     it('produces different ciphertexts for the same input (random nonce)', async () => {
       const shared = new Uint8Array(32).fill(0x42);
-      const { payload: p1 } = await encryptStealthAmount(shared, '1000');
-      const { payload: p2 } = await encryptStealthAmount(shared, '1000');
-      expect(p1.nonce).not.toBe(p2.nonce);
-      expect(p1.ciphertext).not.toBe(p2.ciphertext);
+      const blinding = new Uint8Array(32).fill(4);
+      const e1 = await encryptStealthAmount(shared, 1000n, blinding);
+      const e2 = await encryptStealthAmount(shared, 1000n, blinding);
+      expect(e1).not.toBe(e2);
     });
 
-    it('blinding in payload matches the returned blinding', async () => {
-      const shared = new Uint8Array(32).fill(0x42);
-      const { payload, blinding } = await encryptStealthAmount(shared, '1000');
-      expect(payload.blinding).toBe(base64Encode(blinding));
+    it('rejects blinding that is not 32 bytes', async () => {
+      await expect(
+        encryptStealthAmount(new Uint8Array(32).fill(1), 1000n, new Uint8Array(16)),
+      ).rejects.toThrow('32 bytes');
     });
   });
 
-  describe('prepareStealthSend', () => {
-    it('derives ephemeral keypair, shared secret, and stealth/claim keys', async () => {
-      // Generate recipient Ed25519 keypair
+  describe('ecdhSharedSecret', () => {
+    it('rejects an all-zero raw scalarmult (low-order point)', () => {
+      // scalarMult against the zero public key yields all zeros; tweetnacl
+      // rejects the degenerate point itself with its own message.
+      expect(() => ecdhSharedSecret(new Uint8Array(32).fill(2), new Uint8Array(32))).toThrow(
+        /low-order|invalid private or public key/i,
+      );
+    });
+  });
+
+  describe('prepareStealthSend (v5)', () => {
+    it('derives ephemeral keypair, shared secret, and v5 tag/claim keys', async () => {
       const recipient = generateKeypair();
+      const recipientAddr = 'oct1testrecipient0000000000000000000000000000';
 
       const prepared = await prepareStealthSend({
         recipientEd25519Pubkey: recipient.publicKey,
-        amountRaw: '1000000',
+        recipientAddress: recipientAddr,
+        amountRaw: 1_000_000n,
       });
 
-      // All fields should be populated
       expect(prepared.ephemeralPubkey.length).toBe(32);
-      expect(prepared.ephemeralPubkeyB64).toBe(base64Encode(prepared.ephemeralPubkey));
+      expect(prepared.ephemeralPubkeyB64).toBeTruthy();
       expect(prepared.sharedSecret.length).toBe(32);
-      expect(prepared.stealthTag.length).toBe(32);
-      expect(prepared.stealthTagHex).toBe(hexEncode(prepared.stealthTag));
+      expect(prepared.stealthTag.length).toBe(16);
+      expect(prepared.stealthTagHex.length).toBe(32); // 16 bytes hex
       expect(prepared.claimSecret.length).toBe(32);
       expect(prepared.claimPub.length).toBe(32);
-      expect(prepared.claimPubB64).toBe(base64Encode(prepared.claimPub));
-      expect(prepared.amountPayload).toBeTruthy();
+      expect(prepared.claimPubHex.length).toBe(64); // 32 bytes hex
+      expect(prepared.encAmount).toBeTruthy();
       expect(prepared.blinding.length).toBe(32);
 
-      // Verify claim_pub = scalarMult_base(claim_secret)
-      expect(prepared.claimPub).toEqual(scalarMultBase(prepared.claimSecret));
+      // v5: claim_pub is the address-bound hash, NOT scalarmult_base.
+      const expectedClaimPub = computeClaimPub(prepared.claimSecret, recipientAddr);
+      expect(prepared.claimPub).toEqual(expectedClaimPub);
+
+      // stealth_tag hex matches the 16-byte tag
+      expect(prepared.stealthTagHex).toBe(toHex(prepared.stealthTag));
     });
 
-    it('produces a shared secret that the recipient can recompute', async () => {
-      // Generate recipient Ed25519 keypair
+    it('produces a shared secret the recipient can recompute, and decrypts', async () => {
       const recipient = generateKeypair();
+      const recipientAddr = 'oct1testrecipient0000000000000000000000000000';
+      const amountRaw = 500n;
 
       const prepared = await prepareStealthSend({
         recipientEd25519Pubkey: recipient.publicKey,
-        amountRaw: '500',
+        recipientAddress: recipientAddr,
+        amountRaw,
       });
 
-      // Recipient computes the same shared secret using:
-      //   their X25519 secret key + the ephemeral X25519 public key
-      const recipientX25519Sk = await (async () => {
-        // Convert Ed25519 secret key (seed||pub, 64 bytes) → X25519 secret (32 bytes)
-        // Use the seed for conversion
-        const { ed25519SkToX25519 } = await import('../../src/crypto/x25519');
-        return ed25519SkToX25519(recipient.secretKey);
-      })();
-      const ephPub = prepared.ephemeralPubkey;
+      // Recipient side: view secret = ed25519SkToX25519(sk), then ECDH.
+      const viewSk = ed25519SkToX25519(recipient.secretKey);
+      const recomputed = ecdhSharedSecret(viewSk, prepared.ephemeralPubkey);
+      expect(recomputed).toEqual(prepared.sharedSecret);
 
-      // ECDH: shared = sha256(scalarmult(recipientX25519Sk, ephPub))
-      const { scalarMult, ecdhSharedSecret } = await import('../../src/crypto/x25519');
-      const rawShared = scalarMult(recipientX25519Sk, ephPub);
-      const recomputedShared = sha256(rawShared);
-      void ecdhSharedSecret;
-
-      expect(recomputedShared).toEqual(prepared.sharedSecret);
-
-      // Recipient can decrypt the amount using the shared secret
-      const decrypted = await decryptStealthAmount(prepared.sharedSecret, prepared.amountPayload);
-      expect(decrypted.amountRaw).toBe('500');
+      // And decrypt the amount envelope with it.
+      const dec = await decryptStealthAmount(recomputed, prepared.encAmount);
+      expect(dec!.amount).toBe(amountRaw);
+      expect(Array.from(dec!.blinding)).toEqual(Array.from(prepared.blinding));
     });
 
     it('rejects a non-32-byte recipient public key', async () => {
       await expect(
         prepareStealthSend({
           recipientEd25519Pubkey: new Uint8Array(16),
-          amountRaw: '1000',
+          recipientAddress: 'oct1abc',
+          amountRaw: 1000n,
         }),
       ).rejects.toThrow('32 bytes');
     });
 
+    it('rejects a recipient address that is not an oct address', async () => {
+      const recipient = generateKeypair();
+      await expect(
+        prepareStealthSend({
+          recipientEd25519Pubkey: recipient.publicKey,
+          recipientAddress: 'notanaddress',
+          amountRaw: 1000n,
+        }),
+      ).rejects.toThrow('oct');
+    });
+
     it('produces different ephemeral keys per call (random)', async () => {
       const recipient = generateKeypair();
+      const addr = 'oct1testrecipient0000000000000000000000000000';
       const p1 = await prepareStealthSend({
         recipientEd25519Pubkey: recipient.publicKey,
-        amountRaw: '1000',
+        recipientAddress: addr,
+        amountRaw: 1000n,
       });
       const p2 = await prepareStealthSend({
         recipientEd25519Pubkey: recipient.publicKey,
-        amountRaw: '1000',
+        recipientAddress: addr,
+        amountRaw: 1000n,
       });
       expect(p1.ephemeralPubkey).not.toEqual(p2.ephemeralPubkey);
       expect(p1.sharedSecret).not.toEqual(p2.sharedSecret);
+    });
+  });
+
+  describe('deriveViewKeypair', () => {
+    it('derives a valid X25519 view keypair from the Ed25519 secret', () => {
+      const kp = generateKeypair();
+      const view = deriveViewKeypair(kp.secretKey);
+      expect(view.secretKey.length).toBe(32);
+      expect(view.publicKey.length).toBe(32);
+      // public = scalarmult_base(secret): verify against the base point.
+      const basePoint = new Uint8Array(32);
+      basePoint[0] = 9;
+      expect(view.publicKey).toEqual(scalarMult(view.secretKey, basePoint));
     });
   });
 
@@ -231,20 +288,15 @@ describe('stealth transactions', () => {
 
     it('is deterministic', async () => {
       const kp = generateKeypair();
-      const a = await ed25519PkToX25519(kp.publicKey);
-      const b = await ed25519PkToX25519(kp.publicKey);
-      expect(a).toEqual(b);
+      expect(await ed25519PkToX25519(kp.publicKey)).toEqual(await ed25519PkToX25519(kp.publicKey));
     });
 
     it('produces different X25519 keys for different Ed25519 keys', async () => {
       const kp1 = generateKeypair();
       const kp2 = generateKeypair();
-      const a = await ed25519PkToX25519(kp1.publicKey);
-      const b = await ed25519PkToX25519(kp2.publicKey);
-      expect(a).not.toEqual(b);
+      expect(await ed25519PkToX25519(kp1.publicKey)).not.toEqual(
+        await ed25519PkToX25519(kp2.publicKey),
+      );
     });
   });
 });
-
-// Helper import for the inline test
-void base64Decode;

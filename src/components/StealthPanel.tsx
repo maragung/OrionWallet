@@ -3,6 +3,7 @@ import { useWalletStore } from '../store/wallet-store';
 import { signTransaction, buildTxJson, parseAmountRaw, recommendedOu, nowTs } from '../tx/builder';
 import { isValidAddress } from '../crypto/address';
 import { prepareStealthSend, STEALTH_PREPARE_STEPS } from '../stealth';
+import { buildStealthV5Data, submitWithPolicyGate } from '../stealth/v5';
 import { base64Decode } from '../crypto/base64';
 import { fetchNextNonce } from '../api/nonce';
 import { formatAmount } from '../tx/builder';
@@ -15,8 +16,9 @@ import { PageHead } from './PageHead';
 import { Icon } from './icons/Icon';
 
 /**
- * Full stealth-send sequence: the panel's own steps wrapped around the
- * key-derivation steps performed inside `prepareStealthSend`.
+ * Full stealth-send sequence (v5 FHE private spend): the panel's own steps
+ * wrapped around the key-derivation steps in `prepareStealthSend` and the
+ * FHE envelope steps in `buildStealthV5Data`.
  */
 const STEALTH_STEPS: StepDescriptor[] = [
   {
@@ -37,8 +39,8 @@ const STEALTH_STEPS: StepDescriptor[] = [
   },
   {
     id: 'payload',
-    label: 'Assembling stealth payload',
-    description: 'Ephemeral pubkey, stealth tag, claim key and encrypted amount',
+    label: 'Building v5 FHE envelope',
+    description: 'Delta cipher, range proofs, Pedersen commitment — amount hidden on-chain',
   },
   {
     id: 'sign',
@@ -120,39 +122,56 @@ export function StealthPanel() {
 
       // Step 2: Prepare stealth send (ephemeral ECDH + amount encryption).
       // Reports the `STEALTH_PREPARE_STEPS` ids internally.
+      const amountBig = BigInt(amountRaw);
       const prepared = await prepareStealthSend(
-        { recipientEd25519Pubkey: recipientEdPub, amountRaw },
+        {
+          recipientEd25519Pubkey: recipientEdPub,
+          recipientAddress: to,
+          amountRaw: amountBig,
+        },
         progress,
       );
 
-      // Step 3: Fetch nonce (pending-aware)
+      // Step 3: Fetch nonce (pending-aware) + per-op fee from the node.
       await progress.begin('nonce');
       const nonce = await fetchNextNonce(rpc, wallet.addr);
-      const fee = recommendedOu('stealth', BigInt(amountRaw));
-      await progress.done('nonce', `Nonce ${nonce} · stealth fee ${formatAmount(fee)} OCT`);
-
-      // Step 4: Assemble the stealth payload
-      await progress.begin('payload');
-      const encryptedData = JSON.stringify({
-        ephemeral_pubkey: prepared.ephemeralPubkeyB64,
-        stealth_tag: prepared.stealthTagHex,
-        claim_pub: prepared.claimPubB64,
-        amount_payload: prepared.amountPayload,
-      });
+      const feeResult = await rpc.getFeeForOp('stealth', recommendedOu('stealth', amountBig));
+      const fee = feeResult.ou;
       await progress.done(
-        'payload',
-        `encrypted_data payload: ${formatBytes(encryptedData.length)}`,
+        'nonce',
+        `Nonce ${nonce} · stealth fee ${formatAmount(fee)} OCT (${feeResult.source})`,
       );
 
-      // Step 5: Sign
+      // Step 4: Build the v5 FHE envelope (delta cipher, range proofs,
+      // Pedersen commitment, proof-policy negotiation).
+      await progress.begin('payload');
+      let encryptedData: string;
+      let proofPolicy: number | null;
+      if (pvacBridgeReady) {
+        const v5 = await buildStealthV5Data(wallet, rpc, prepared, amountBig);
+        encryptedData = v5.encryptedData;
+        proofPolicy = v5.proofPolicy;
+      } else {
+        // Without PVAC the FHE envelope cannot be built — v5 requires it.
+        progress.fail('payload', 'PVAC module unavailable — stealth v5 needs the FHE module');
+        throw new Error(
+          'stealth v5 requires the PVAC WASM module. Load the wallet with PVAC enabled and try again.',
+        );
+      }
+      await progress.done(
+        'payload',
+        `v5 envelope: ${formatBytes(encryptedData.length)} · delta cipher + 2 range proofs + amount proof`,
+      );
+
+      // Step 5: Sign — v5 hides the recipient and amount on-chain.
       await progress.begin('sign');
       const tx = signTransaction({
         secretKey: wallet.sk,
         publicKeyB64: wallet.pubB64,
         fields: {
           from: wallet.addr,
-          to, // recipient address (visible, but amount is hidden)
-          amount: amountRaw,
+          to: 'stealth', // v5: recipient is NOT visible on-chain
+          amount: '0', // v5: amount is hidden inside the FHE envelope
           nonce,
           ou: fee,
           timestamp: nowTs(),
@@ -162,23 +181,30 @@ export function StealthPanel() {
       });
       await progress.done('sign', `Signed · hash ${shorten(tx.hash, 12, 8)}`);
 
-      // Step 6: Broadcast
+      // Step 6: Broadcast with the proof-policy gate (nothing sent when the
+      // policy shifted since preparation).
       await progress.begin('submit');
-      const submit = await rpc.submitTx(JSON.parse(buildTxJson(tx)));
-      if (!submit.ok || !submit.result) {
-        progress.fail('submit', submit.error ?? 'node rejected the transaction');
+      const submit = await submitWithPolicyGate(
+        rpc,
+        wallet.addr,
+        proofPolicy,
+        JSON.parse(buildTxJson(tx)),
+      );
+      if (!submit.ok) {
+        progress.fail('submit', submit.error);
         throw new Error(`Submit failed: ${submit.error}`);
       }
-      await progress.done('submit', `Accepted by node at nonce ${submit.result.nonce}`);
+      await progress.done('submit', `Accepted by node at nonce ${submit.nonce}`);
 
       setResult(tx.hash);
       modal.setSuccess(
         [
-          `Stealth transaction submitted. Only ${to.slice(0, 10)}… can decrypt the amount.`,
+          'Stealth transaction submitted (v5 private spend).',
+          'Neither the recipient nor the amount is visible on-chain.',
           '',
           `Hash:        ${tx.hash}`,
-          `Nonce:       ${submit.result.nonce}`,
-          `Amount:      ${formatAmount(amountRaw)} OCT (encrypted on-chain)`,
+          `Nonce:       ${submit.nonce}`,
+          `Amount:      ${formatAmount(amountRaw)} OCT (FHE-encrypted on-chain)`,
           `Fee:         ${formatAmount(fee)} OCT`,
           `Stealth tag: ${prepared.stealthTagHex}`,
         ].join('\n'),

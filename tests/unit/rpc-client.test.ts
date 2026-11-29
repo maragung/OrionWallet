@@ -24,7 +24,7 @@ describe('RpcClient (JSON-RPC)', () => {
       return mockResponse({ jsonrpc: '2.0', result: { balance: '1000000', nonce: 5 }, id: 1 });
     }) as typeof fetch;
 
-    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl, retryWindowSec: 0 });
     const r = await c.rpcCall('octra_balance', ['oct123']);
 
     const parsed = JSON.parse(capturedBody);
@@ -102,6 +102,7 @@ describe('RpcClient (JSON-RPC)', () => {
       url: 'https://example.com/rpc',
       fetchImpl,
       timeoutMs: 100,
+      retryWindowSec: 0,
     });
     const start = Date.now();
     const r = await c.rpcCall('node_status', []);
@@ -115,7 +116,7 @@ describe('RpcClient (JSON-RPC)', () => {
     const fetchImpl = (async () => {
       throw new Error('Network unavailable');
     }) as typeof fetch;
-    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl, retryWindowSec: 0 });
     const r = await c.rpcCall('node_status', []);
     expect(r.ok).toBe(false);
     expect(r.error).toBe('Network unavailable');
@@ -131,6 +132,7 @@ describe('RpcClient (JSON-RPC)', () => {
       url: 'http://10.0.0.5:8080/rpc',
       fetchImpl,
       unreachableHint: 'http://10.0.0.5:8080 is not on your trusted list',
+      retryWindowSec: 0,
     });
     const r = await c.rpcCall('node_status', []);
     expect(r.ok).toBe(false);
@@ -147,6 +149,7 @@ describe('RpcClient (JSON-RPC)', () => {
       url: 'http://10.0.0.5:8080/rpc',
       fetchImpl,
       unreachableHint: 'should not appear',
+      retryWindowSec: 0,
     });
     const r = await c.rpcCall('node_status', []);
     expect(r.error).toBe('socket hang up');
@@ -165,6 +168,7 @@ describe('RpcClient (JSON-RPC)', () => {
       fetchImpl,
       timeoutMs: 50,
       unreachableHint: 'should not appear',
+      retryWindowSec: 0,
     });
     const r = await c.rpcCall('node_status', []);
     expect(r.error).toContain('timed out');
@@ -195,7 +199,7 @@ describe('RpcClient (JSON-RPC)', () => {
       capturedBody = init?.body as string;
       return mockResponse({ jsonrpc: '2.0', result: { balance: '0', nonce: 0 }, id: 1 });
     }) as typeof fetch;
-    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl, retryWindowSec: 0 });
     await c.getBalance('oct123');
     const parsed = JSON.parse(capturedBody);
     expect(parsed.method).toBe('octra_balance');
@@ -213,7 +217,7 @@ describe('RpcClient (JSON-RPC)', () => {
         id: 1,
       });
     }) as typeof fetch;
-    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl, retryWindowSec: 0 });
     await c.getFee();
     expect(capturedMethod).toBe('octra_recommendedFee');
   });
@@ -229,7 +233,7 @@ describe('RpcClient (JSON-RPC)', () => {
         id: 1,
       });
     }) as typeof fetch;
-    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl, retryWindowSec: 0 });
     await c.submitTx({ from: 'oct123', to: 'oct456', amount: '1000' });
     expect(capturedParams).toEqual([{ from: 'oct123', to: 'oct456', amount: '1000' }]);
   });

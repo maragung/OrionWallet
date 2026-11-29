@@ -94,11 +94,16 @@ describe('step descriptors', () => {
 
 describe('prepareStealthSend progress reporting', () => {
   const recipient = keypairFromSeed(randomBytes(32));
+  const RECIPIENT_ADDR = 'oct1progressreportingtestaddress00000000000';
 
   it('reports every declared step as active then done, in order', async () => {
     const { calls, reporter } = recordingReporter();
     await prepareStealthSend(
-      { recipientEd25519Pubkey: recipient.publicKey, amountRaw: '1500000' },
+      {
+        recipientEd25519Pubkey: recipient.publicKey,
+        recipientAddress: RECIPIENT_ADDR,
+        amountRaw: 1_500_000n,
+      },
       reporter,
     );
 
@@ -116,7 +121,11 @@ describe('prepareStealthSend progress reporting', () => {
   it('attaches non-empty result details to completed steps', async () => {
     const { calls, reporter } = recordingReporter();
     await prepareStealthSend(
-      { recipientEd25519Pubkey: recipient.publicKey, amountRaw: '1' },
+      {
+        recipientEd25519Pubkey: recipient.publicKey,
+        recipientAddress: RECIPIENT_ADDR,
+        amountRaw: 1n,
+      },
       reporter,
     );
     for (const c of calls.filter((x) => x.status === 'done')) {
@@ -127,7 +136,11 @@ describe('prepareStealthSend progress reporting', () => {
   it('never leaks the shared secret, claim secret or blinding into descriptions', async () => {
     const { calls, reporter } = recordingReporter();
     const prepared = await prepareStealthSend(
-      { recipientEd25519Pubkey: recipient.publicKey, amountRaw: '2500000' },
+      {
+        recipientEd25519Pubkey: recipient.publicKey,
+        recipientAddress: RECIPIENT_ADDR,
+        amountRaw: 2_500_000n,
+      },
       reporter,
     );
 
@@ -147,16 +160,21 @@ describe('prepareStealthSend progress reporting', () => {
   it('still works when no reporter is supplied', async () => {
     const prepared = await prepareStealthSend({
       recipientEd25519Pubkey: recipient.publicKey,
-      amountRaw: '1000',
+      recipientAddress: RECIPIENT_ADDR,
+      amountRaw: 1000n,
     });
-    expect(prepared.stealthTagHex).toHaveLength(64);
+    expect(prepared.stealthTagHex).toHaveLength(32);
     expect(prepared.ephemeralPubkey).toHaveLength(32);
   });
 
   it('reports the same stealth tag it returns', async () => {
     const { calls, reporter } = recordingReporter();
     const prepared = await prepareStealthSend(
-      { recipientEd25519Pubkey: recipient.publicKey, amountRaw: '77' },
+      {
+        recipientEd25519Pubkey: recipient.publicKey,
+        recipientAddress: RECIPIENT_ADDR,
+        amountRaw: 77n,
+      },
       reporter,
     );
     const tagStep = calls.find((c) => c.id === 'stealth-tag' && c.status === 'done');

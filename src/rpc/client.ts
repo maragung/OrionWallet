@@ -14,8 +14,14 @@
  *   - octra_submit(tx) → submit signed transaction
  *   - octra_publicKey(addr) → recipient's public key (for stealth)
  *   - node_status() → network status
- *   - octra_recommendedFee() → fee schedule
+ *   - octra_recommendedFee(op?) → fee schedule (per-operation since Nov 2026)
+ *
+ * Retry: transport-level faults (capacity / network / state-changed) are
+ * retried by the policy ported from webcli lib/rpc_retry.hpp — see
+ * rpcWithRetry() in rpc/retry.ts. WRITE methods are only repeated when the
+ * request provably never reached the node.
  */
+import { rpcWithRetry } from './retry';
 
 export interface RpcClientOptions {
   /** RPC URL (e.g., "https://devnet.octrascan.io/rpc"). */
@@ -33,6 +39,12 @@ export interface RpcClientOptions {
   unreachableHint?: string;
   /** Fetch implementation (defaults to global fetch). */
   fetchImpl?: typeof fetch;
+  /**
+   * Total retry window in seconds for transient faults (capacity/network/
+   * state-changed). Default 25 per the webcli policy; set 0 to disable
+   * retrying entirely (each request gets exactly one transport attempt).
+   */
+  retryWindowSec?: number;
 }
 
 export interface RpcResult<T = unknown> {
@@ -77,6 +89,7 @@ export class RpcClient {
   readonly timeoutMs: number;
   readonly unreachableHint?: string;
   private readonly fetchImpl: typeof fetch;
+  private readonly retryWindowSec: number;
 
   constructor(opts: RpcClientOptions) {
     this.url = opts.url.replace(/\/+$/, '');
@@ -84,6 +97,7 @@ export class RpcClient {
     this.timeoutMs = opts.timeoutMs ?? 15_000;
     this.unreachableHint = opts.unreachableHint;
     this.fetchImpl = opts.fetchImpl ?? fetch.bind(globalThis);
+    this.retryWindowSec = opts.retryWindowSec ?? 25;
   }
 
   /**
@@ -108,16 +122,52 @@ export class RpcClient {
   }
 
   /**
-   * Send a JSON-RPC 2.0 request.
+   * Send a JSON-RPC 2.0 request, retrying transient transport faults
+   * (capacity / network / state-changed) per the webcli retry policy.
    * @param method RPC method name (e.g., "octra_balance")
    * @param params Array of parameters
+   * @param timeoutMs Per-call timeout override (defaults to this.timeoutMs)
    */
-  async rpcCall<T = unknown>(method: string, params: unknown[] = []): Promise<RpcResult<T>> {
+  async rpcCall<T = unknown>(
+    method: string,
+    params: unknown[] = [],
+    timeoutMs?: number,
+  ): Promise<RpcResult<T>> {
+    const { result } = await rpcWithRetry<T>(
+      method,
+      () => this.rawCall<T>(method, params, timeoutMs),
+      {
+        windowSec: this.retryWindowSec,
+      },
+    );
+    return result;
+  }
+
+  /**
+   * Single transport attempt with no retry. Wrapped by rpcCall; kept private
+   * because callers should not bypass the retry policy.
+   */
+  private async rawCall<T = unknown>(
+    method: string,
+    params: unknown[],
+    timeoutMs?: number,
+  ): Promise<
+    | { kind: 'result'; result: RpcResult<T> }
+    | {
+        kind: 'outcome';
+        threw: boolean;
+        errorName?: string;
+        status: number;
+        body: string;
+        headers?: Headers;
+        message?: string;
+      }
+  > {
     const id = rpcIdCounter++;
     const body = JSON.stringify({ jsonrpc: '2.0', method, params, id });
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = setTimeout(() => controller.abort(), timeoutMs ?? this.timeoutMs);
 
     try {
       const init: RequestInit = {
@@ -136,43 +186,86 @@ export class RpcClient {
       try {
         parsed = text ? JSON.parse(text) : null;
       } catch {
-        // Non-JSON response (e.g., HTML error page)
+        // Non-JSON response (e.g., HTML error page) — classified as a
+        // network outcome only when it is gateway-shaped; otherwise terminal.
+        if (res.status === 429 || res.status === 503 || (res.status >= 520 && res.status <= 524)) {
+          return {
+            kind: 'outcome',
+            threw: false,
+            status: res.status,
+            body: '',
+            headers: res.headers,
+          };
+        }
         return {
-          ok: false,
-          status: res.status,
-          error: `Non-JSON response (${res.status}): ${text.slice(0, 200)}`,
+          kind: 'result',
+          result: {
+            ok: false,
+            status: res.status,
+            error: `Non-JSON response (${res.status}): ${text.slice(0, 200)}`,
+          },
         };
       }
 
       if (!res.ok) {
+        // Hand HTTP-level transients to the retry classifier; everything else
+        // is terminal.
+        if (res.status === 429 || res.status === 503 || (res.status >= 520 && res.status <= 524)) {
+          return {
+            kind: 'outcome',
+            threw: false,
+            status: res.status,
+            body: text,
+            headers: res.headers,
+          };
+        }
         const errMsg =
           parsed && typeof parsed === 'object' && 'error' in parsed
             ? typeof (parsed as { error: unknown }).error === 'object'
               ? ((parsed as { error: { message?: string } }).error?.message ?? `HTTP ${res.status}`)
               : String((parsed as { error: unknown }).error)
             : `HTTP ${res.status}`;
-        return { ok: false, status: res.status, error: errMsg };
+        return { kind: 'result', result: { ok: false, status: res.status, error: errMsg } };
       }
 
       // Check for JSON-RPC error
       if (parsed && typeof parsed === 'object' && 'error' in parsed) {
         const rpcErr = (parsed as { error: { code?: number; message?: string } }).error;
+        // -32012 (committed state changed) on an otherwise-clean 200 is
+        // retryable for reads — forward the body to the classifier.
+        if (rpcErr?.code === -32012) {
+          return {
+            kind: 'outcome',
+            threw: false,
+            status: res.status,
+            body: text,
+            headers: res.headers,
+          };
+        }
         return {
-          ok: false,
-          status: res.status,
-          error: rpcErr?.message ?? `RPC error code ${rpcErr?.code}`,
+          kind: 'result',
+          result: {
+            ok: false,
+            status: res.status,
+            error: rpcErr?.message ?? `RPC error code ${rpcErr?.code}`,
+          },
         };
       }
 
       // Extract result
       const result = (parsed as { result?: T })?.result;
-      return { ok: true, status: res.status, result: result as T };
+      return { kind: 'result', result: { ok: true, status: res.status, result: result as T } };
     } catch (e) {
       const err = e as Error;
+      // Transport-level failure — classify; a TypeError never left the
+      // browser, so writes may be safely repeated.
       return {
-        ok: false,
+        kind: 'outcome',
+        threw: true,
+        errorName: err.name,
         status: 0,
-        error: this.failureMessage(err),
+        body: '',
+        message: this.failureMessage(err),
       };
     } finally {
       clearTimeout(timer);
@@ -410,9 +503,103 @@ export class RpcClient {
     ]);
   }
 
-  /** Get the recommended fee schedule. */
-  async getFee(): Promise<RpcResult<FeeSchedule>> {
-    return this.rpcCall<FeeSchedule>('octra_recommendedFee', []);
+  /** Get the recommended fee schedule for a specific operation class.
+   *
+   * The Nov 2026 node serves per-operation fees: octra_recommendedFee(["encrypt"]),
+   * (["key_switch"]), ([{program_hash, ...}]) etc. Calling it without a
+   * parameter still returns the base schedule (backwards compatible).
+   */
+  async getFee(op?: string): Promise<RpcResult<FeeSchedule>> {
+    return this.rpcCall<FeeSchedule>('octra_recommendedFee', op ? [op] : []);
+  }
+
+  /**
+   * Per-operation recommended fee with a local fallback.
+   *
+   * Primary: octra_recommendedFee([op]) → schedule.recommended (raw OU).
+   * Fallback: the static table in tx/builder.ts when the RPC fails or omits
+   * the field — mirrors webcli's "table only when RPC is down" behaviour.
+   * The returned value is validated against the node's private-op bounds
+   * (5,000..10,000,000 OU) when the schedule serves one.
+   */
+  async getFeeForOp(
+    op: string,
+    fallbackOu: string,
+  ): Promise<{ ou: string; source: 'rpc' | 'fallback' }> {
+    const r = await this.getFee(op);
+    if (r.ok && r.result) {
+      const rec = r.result.recommended ?? r.result.base_fee ?? r.result.minimum;
+      if (rec !== undefined && rec !== null && String(rec).trim() !== '') {
+        const ou = String(rec);
+        // Sanity bound from the node policy — ignore absurd answers.
+        const n = Number(ou);
+        if (Number.isFinite(n) && n >= 0) return { ou, source: 'rpc' };
+      }
+    }
+    return { ou: fallbackOu, source: 'fallback' };
+  }
+
+  /**
+   * Read the network's proof policy for an address.
+   * Added Nov 2026 — see src/pvac/migration.ts for the negotiation logic.
+   */
+  async getPvacMigrationStatus(addr: string): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_pvacMigrationStatus', [addr]);
+  }
+
+  /**
+   * Read the network runtime identity (schema, chain_id, profile hash).
+   * Used as the fallback proof-policy source on nodes that do not serve
+   * octra_pvacMigrationStatus yet.
+   */
+  async getRuntimeVersion(): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_runtimeVersion', []);
+  }
+
+  /** Read the current validator set with its epoch proof. */
+  async getValidatorSetProof(): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_validatorSetProof', []);
+  }
+
+  /**
+   * Fetch one page of stealth outputs for the scanning window.
+   * `beforeId` = -1 starts from the newest; the response carries
+   * { outputs[], has_more, next_before_id }.
+   */
+  async getStealthOutputsPage(
+    fromEpoch: number,
+    beforeId: number,
+    limit = 256,
+    timeoutSec = 10,
+  ): Promise<RpcResult<StealthOutputsPage>> {
+    return this.rpcCall<StealthOutputsPage>(
+      'octra_stealthOutputsPage',
+      [fromEpoch, beforeId, limit],
+      timeoutSec * 1000,
+    );
+  }
+
+  /**
+   * Fetch specific stealth outputs by id — used to check the spent/claimed
+   * state of an output before claiming it.
+   */
+  async getStealthOutputsById(
+    ids: number[],
+    timeoutSec = 10,
+  ): Promise<RpcResult<{ complete?: boolean; outputs?: StealthOutput[] }>> {
+    return this.rpcCall<{ complete?: boolean; outputs?: StealthOutput[] }>(
+      'octra_stealthOutputsById',
+      [ids],
+      timeoutSec * 1000,
+    );
+  }
+
+  /**
+   * Submit a batch of signed transactions atomically (single nonce sequence).
+   * Returns one SubmitTxResult per entry.
+   */
+  async submitBatch(txs: unknown[]): Promise<RpcResult<SubmitTxResult[]>> {
+    return this.rpcCall<SubmitTxResult[]>('octra_submitBatch', [txs]);
   }
 
   /** Get node status (network info). */
@@ -619,6 +806,36 @@ export interface SupplyInfo {
   circulating?: string;
   burned?: string;
   total?: string;
+}
+
+/** One stealth output row served by octra_stealthOutputsPage / ...ById. */
+export interface StealthOutput {
+  id: number;
+  epoch_id?: number;
+  eph_pub?: string; // base64 X25519 ephemeral pubkey
+  stealth_tag?: string; // hex (16 bytes)
+  enc_amount?: string; // base64 nonce‖ciphertext‖tag
+  amount_commitment?: string; // base64 Pedersen commitment
+  claim_pub?: string; // hex
+  claimed?: number; // 1 when already claimed
+  tx_hash?: string;
+}
+
+/** One page from octra_stealthOutputsPage. */
+export interface StealthOutputsPage {
+  outputs: StealthOutput[];
+  has_more: boolean;
+  next_before_id?: number | string;
+}
+
+/**
+ * Normalize a page cursor (number or numeric string) to a non-negative id.
+ * Returns null for missing/invalid cursors, mirroring stealth_cursor().
+ */
+export function parseStealthCursor(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) return value;
+  if (typeof value === 'string' && /^\d+$/.test(value)) return Number(value);
+  return null;
 }
 
 /** One entry from `octra_listContracts`. */

@@ -2,17 +2,28 @@
 
 ## Status
 
-**Complete.** The C++ PVAC library is compiled to WebAssembly and wired into the wallet.
-`WasmPvacBridge` (`src/pvac/wasm-bridge.ts`) implements the full `IPvacBridge` surface
-against the compiled C API.
+**Complete, dual-generation.** The C++ PVAC library is compiled to WebAssembly and wired
+into the wallet. `WasmPvacBridge` (`src/pvac/wasm-bridge.ts`) implements the full
+`IPvacBridge` surface against the compiled C API, and additionally probes the webcli
+**Nov 2026** unified proof API at load time:
+
+- **Generation 2 present** (webcli ≥ 52fca46): `proveAmountHandle` / `verifyAmountHandle`
+  route through `pvac_prove_amount` / `pvac_verify_amount` with the network-negotiated
+  proof rule (wide scalar math + keyed transcript — see `src/pvac/migration.ts`).
+- **Legacy build only**: the bound proof functions are used, and requesting a non-legacy
+  proof rule throws a rebuild instruction rather than producing a proof the node will
+  reject.
+
+Both generations may coexist in one module; the legacy exports were never removed
+upstream, which is what makes the incremental migration safe.
 
 The stub (`StubPvacBridge` in `src/pvac/index.ts`) remains as the fallback when the module
 cannot be loaded — PVAC is optional, and every standard wallet feature works without it.
 
-| Artifact | Path | Size |
-|---|---|---|
+| Artifact    | Path                    | Size    |
+| ----------- | ----------------------- | ------- |
 | WASM binary | `public/wasm/pvac.wasm` | ~664 KB |
-| ES6 glue | `public/wasm/pvac.js` | ~67 KB |
+| ES6 glue    | `public/wasm/pvac.js`   | ~67 KB  |
 
 ---
 
@@ -137,13 +148,13 @@ WebAssembly compilation only; it does not re-enable JavaScript `eval()`.
 Load failures are classified as `PvacFailureReason`, each mapped to a concrete remedy shown
 in Settings:
 
-| Reason | Meaning | Remedy |
-|---|---|---|
-| `not-built` | `pvac.js` returns 404 | `npm run build:wasm` |
-| `csp-blocked` | CSP refuses WebAssembly compilation | Add `'wasm-unsafe-eval'` to `script-src` |
-| `missing-exports` | Module lacks required functions | Rebuild — the artifact is stale |
-| `init-failed` | Loaded, but FHE keygen failed | Inspect the console |
-| `unknown` | Anything else | Inspect the console |
+| Reason            | Meaning                             | Remedy                                   |
+| ----------------- | ----------------------------------- | ---------------------------------------- |
+| `not-built`       | `pvac.js` returns 404               | `npm run build:wasm`                     |
+| `csp-blocked`     | CSP refuses WebAssembly compilation | Add `'wasm-unsafe-eval'` to `script-src` |
+| `missing-exports` | Module lacks required functions     | Rebuild — the artifact is stale          |
+| `init-failed`     | Loaded, but FHE keygen failed       | Inspect the console                      |
+| `unknown`         | Anything else                       | Inspect the console                      |
 
 The module promise is reset on failure so **↻ Reload PVAC** retries rather than replaying a
 cached rejection.
@@ -168,10 +179,10 @@ Always pair allocation with `try/finally`. `WasmPvacBridge` follows this consist
 
 Mirrors `octra::PvacBridge` in the reference `lib/pvac_bridge.hpp`:
 
-| Value | Encoding |
-|---|---|
-| Cipher | `hfhe_v1\|` + base64(`pvac_serialize_cipher`) |
-| Zero proof | `zkzp_v2\|` + base64(`pvac_serialize_zero_proof`) |
+| Value             | Encoding                                               |
+| ----------------- | ------------------------------------------------------ |
+| Cipher            | `hfhe_v1\|` + base64(`pvac_serialize_cipher`)          |
+| Zero proof        | `zkzp_v2\|` + base64(`pvac_serialize_zero_proof`)      |
 | Bound range proof | `rp_v1\|` + base64(`pvac_serialize_bound_range_proof`) |
 
 ---
@@ -187,5 +198,8 @@ Mirrors `octra::PvacBridge` in the reference `lib/pvac_bridge.hpp`:
 
 ## License
 
-The PVAC source is GPL-2.0-only (with OpenSSL exemption). Any WASM artifact compiled from
-it inherits that license and must be distributed accordingly.
+The PVAC source in webcli is **BSD-3-Clause** (relicensed upstream in commit 52fca46,
+Nov 2026 — the repo previously carried GPL-2.0-only with an OpenSSL exemption). Any WASM
+artifact compiled from it inherits BSD-3-Clause; keep the upstream copyright notice
+(Copyright (c) 2023-2026 Octra Labs <dev@octra.org>) in this file's notice and in the
+release notes of distributions that ship `pvac.wasm`.
