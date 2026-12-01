@@ -12,11 +12,16 @@
  *
  * The window comes from Settings (`autoLockMinutes`, default 30). Setting it to
  * 0 disables the idle lock; the absolute 8 h cap in wallet/unlock-session.ts
- * still applies to a restored session.
+ * always applies — to a restored session AND live, via the deadline check
+ * below (continuous activity never extends it).
  */
 import { useEffect, useRef } from 'react';
 import { useWalletStore } from '../store/wallet-store';
-import { idleMsFromSettings, touchUnlockSession } from '../wallet/unlock-session';
+import {
+  idleMsFromSettings,
+  touchUnlockSession,
+  unlockSessionAbsoluteDeadline,
+} from '../wallet/unlock-session';
 
 /** How often the idle window is re-checked. */
 const CHECK_INTERVAL_MS = 15_000;
@@ -35,12 +40,17 @@ export function useAutoLock(): void {
   const idleMs = idleMsFromSettings(settings);
   const lastActivityRef = useRef(Date.now());
   const lastTouchRef = useRef(0);
+  // Absolute cap of the session, captured once per unlock. Activity extends
+  // the idle window but must NEVER extend this: a tab with continuous
+  // activity stays honest to the documented 8 h guarantee.
+  const absDeadlineRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!isUnlocked || idleMs <= 0) return;
 
     // A fresh unlock (or a policy change) restarts the window.
     lastActivityRef.current = Date.now();
+    absDeadlineRef.current = unlockSessionAbsoluteDeadline();
 
     const onActivity = () => {
       const now = Date.now();
@@ -52,7 +62,16 @@ export function useAutoLock(): void {
     };
 
     const check = () => {
-      if (Date.now() - lastActivityRef.current < idleMs) return;
+      const now = Date.now();
+      // The absolute cap applies regardless of activity — rotation preserves
+      // the envelope's `createdAt`, so it survives page reloads too.
+      const abs = absDeadlineRef.current;
+      if (abs !== null && now >= abs) {
+        pushToast('warning', 'Wallet locked: the 8-hour session limit was reached');
+        lock();
+        return;
+      }
+      if (now - lastActivityRef.current < idleMs) return;
       const minutes = Math.round(idleMs / 60_000);
       pushToast('warning', `Wallet locked after ${minutes} minutes of inactivity`);
       lock();

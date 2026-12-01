@@ -137,6 +137,17 @@ export function hasUnlockSession(): boolean {
 }
 
 /** Wall-clock time the current session expires, or null when there is none. */
+/**
+ * The ABSOLUTE deadline of the current session (createdAt + absMs), ignoring
+ * the idle window. Null when no session envelope exists. This is the number a
+ * live tab must respect even under continuous activity.
+ */
+export function unlockSessionAbsoluteDeadline(): number | null {
+  const env = readEnvelope();
+  if (!env) return null;
+  return env.createdAt + env.absMs;
+}
+
 export function unlockSessionExpiresAt(): number | null {
   const env = readEnvelope();
   if (!env) return null;

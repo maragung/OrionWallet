@@ -243,6 +243,17 @@ export async function changePin(wallet: Wallet, oldPin: string, newPin: string):
       // alone; the target entry above already proved the old PIN is correct.
     }
   }
+  if (reencrypted === 0 && target.id === 'default') {
+    // Legacy HD-derived account: no per-account blob exists — the account's
+    // keys live inside the `default` root blob (path-2 unlock in
+    // unlockAccount). Re-encrypting the root with the new PIN covers them.
+    const root = await loadWalletEncrypted(target.blob, oldPin);
+    if (root.hdMaster.length === 64) {
+      const newBlob = await saveWalletEncrypted(root, newPin);
+      await saveWalletEntry({ ...target, blob: newBlob });
+      reencrypted += 1;
+    }
+  }
   if (reencrypted === 0) {
     // Cannot happen when `target` opened above, but stay defensive rather than
     // report success with nothing changed.
@@ -263,6 +274,15 @@ export async function deriveNewHdAccount(
   }
   assertValidPin(pin);
   const newWallet = _deriveHd(parent, accountIndex, name);
+  // Refuse to shadow an existing keyed account: the storage layer's
+  // replace-by-addr dedup would silently rename it instead of failing.
+  const m = await loadManifest();
+  const clash = m.accounts.find((a) => a.addr === newWallet.addr && !a.watchOnly);
+  if (clash) {
+    throw new Error(
+      `index ${accountIndex} already exists (${clash.name || clash.addr.slice(0, 12)}…) — pick another index`,
+    );
+  }
   const blob = await saveWalletEncrypted(newWallet, pin);
   await saveWalletEntry({
     id: walletIdForAddr(newWallet.addr),
@@ -431,6 +451,23 @@ export async function removeAccount(addr: string): Promise<Manifest> {
       await deleteWalletEntry('default');
     } catch {
       // May not exist — that's fine
+    }
+    // Legacy HD siblings were derived from (and unlocked via) the `default`
+    // blob. Deleting it would leave them permanently unlockable ("No stored
+    // wallet"), so drop their manifest entries too — they carry no keys of
+    // their own and cannot be opened any other way.
+    const root = await loadWalletEncrypted(def.blob, '').catch(() => null);
+    if (root && root.hdMaster.length === 64) {
+      const m = await loadManifest();
+      for (const entry of m.accounts) {
+        if (entry.addr === addr || entry.watchOnly) continue;
+        try {
+          const w = _deriveHd(root, entry.index, entry.name);
+          if (w.addr === entry.addr) await removeAccountFromManifest(entry.addr);
+        } catch {
+          // Not derived from this root — leave it alone.
+        }
+      }
     }
   }
 

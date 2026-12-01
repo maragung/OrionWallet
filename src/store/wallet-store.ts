@@ -73,6 +73,7 @@ interface WalletStoreState {
   resumeSession: () => Promise<boolean>;
   initRpc: () => Promise<RpcClient>;
   setSettings: (s: Settings) => Promise<void>;
+  patchSettingsStore: (patch: Partial<Settings>) => Promise<Settings>;
   /**
    * Switch the active network: persist the four endpoint fields together and
    * rebuild the RPC client. Prefer this over `setSettings` for the top-bar pill
@@ -394,6 +395,18 @@ export const useWalletStore = create<WalletStoreState>((set, get) => ({
   setSettings: async (s) => {
     await saveSettings(s);
     publishSettings(s, set, get);
+  },
+
+  /**
+   * Merge a partial settings update into the stored record and publish the
+   * result. The Settings panel must use THIS, never setSettings with a
+   * locally-held snapshot: a full-record write silently reverts any change
+   * made elsewhere while the panel was open (network pill, language switcher).
+   */
+  patchSettingsStore: async (patch) => {
+    const next = await patchSettings(patch);
+    publishSettings(next, set, get);
+    return next;
   },
 
   switchNetwork: async (net) => {

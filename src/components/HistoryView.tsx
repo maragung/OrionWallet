@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useWalletStore } from '../store/wallet-store';
-import { getHistory } from '../api/send';
+import { getHistory, HistoryFromCacheError } from '../api/send';
 import { formatAmount } from '../tx/builder';
 import type { HistoryEntry } from '../rpc/client';
 import { InfoHint } from './Tooltip';
@@ -119,23 +119,18 @@ export function HistoryView() {
             setLastUpdated(new Date());
             nextOffsetRef.current = PAGE_SIZE;
           } catch (e) {
-            const msg = (e as Error).message;
             if (!isMounted()) return;
-            setError(msg);
-            setHasMore(false);
-            try {
-              const { listTxCache } = await import('../wallet/storage');
-              const cached = await listTxCache(wallet.addr, PAGE_SIZE);
-              if (!isMounted()) return;
-              if (cached.length > 0) {
-                setEntries(cached.map((c, i) => normalizeEntry(c.tx, i)));
-                setTotal(cached.length);
-                setUsingCache(true);
-                pushToast('warning', 'Showing cached transactions (network unavailable)');
-              }
-            } catch {
-              // no cache available
+            if (e instanceof HistoryFromCacheError) {
+              // Network down, cache rows delivered — show them but flag them.
+              setEntries(e.page.transactions.map(normalizeEntry));
+              setTotal(e.page.total);
+              setHasMore(false);
+              setUsingCache(true);
+              pushToast('warning', 'Showing cached transactions (network unavailable)');
+              return;
             }
+            setError((e as Error).message);
+            setHasMore(false);
           }
         },
         'Fetching recent transactions from the network…',

@@ -35,6 +35,8 @@ export function AccountSwitcher() {
   const [importPin, setImportPin] = useState('');
   const [importConfirmPin, setImportConfirmPin] = useState('');
   const [newName, setNewName] = useState('');
+  /** Next free HD index: 0 would re-derive the parent's own address and the
+   * storage layer's replace-by-addr dedup would silently rename it. */
   const [newIndex, setNewIndex] = useState(0);
   const [pin, setPin] = useState('');
   /** Account awaiting a PIN before it can become active. */
@@ -152,6 +154,21 @@ export function AccountSwitcher() {
     }
   };
 
+  const openDerive = async () => {
+    setShowDerive(true);
+    // Default to the first index no normal account uses — never 0, which
+    // re-derives the parent and silently renames it via replace-by-addr.
+    try {
+      const list = await listAccounts();
+      const used = new Set(list.filter((a) => !a.watchOnly).map((a) => a.index));
+      let next = 0;
+      while (used.has(next)) next++;
+      setNewIndex(next);
+    } catch {
+      setNewIndex(0);
+    }
+  };
+
   const handleDerive = async () => {
     if (!pin) return pushToast('error', 'PIN required to derive new account');
     if (!newName.trim()) return pushToast('error', 'Account name required');
@@ -240,7 +257,10 @@ export function AccountSwitcher() {
             <button
               className="ghost btn-sm"
               onClick={() => {
-                setShowDerive(!showDerive);
+                // Opening the derive form picks the next free HD index; a
+                // colliding one would silently rename the existing account.
+                if (!showDerive) void openDerive();
+                else setShowDerive(false);
                 setShowWatch(false);
                 setShowImport(false);
               }}

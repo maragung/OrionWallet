@@ -36,7 +36,7 @@ import {
 export function SettingsPanel() {
   const {
     wallet,
-    setSettings,
+    patchSettingsStore,
     pushToast,
     pvacStatus,
     pvacError,
@@ -91,7 +91,7 @@ export function SettingsPanel() {
     const next: Settings = { ...settings, allowedInsecureOrigins: [...list, normalized] };
     setLocalSettings(next);
     try {
-      await setSettings(next);
+      await patchSettingsStore({ allowedInsecureOrigins: next.allowedInsecureOrigins });
       pushToast('success', `${normalized} is now trusted for unencrypted RPC`);
     } catch (e) {
       pushToast('error', `Save failed: ${(e as Error).message}`);
@@ -106,7 +106,7 @@ export function SettingsPanel() {
     };
     setLocalSettings(next);
     try {
-      await setSettings(next);
+      await patchSettingsStore({ allowedInsecureOrigins: next.allowedInsecureOrigins });
       pushToast('success', `${origin} is no longer trusted`);
     } catch (e) {
       pushToast('error', `Save failed: ${(e as Error).message}`);
@@ -161,7 +161,15 @@ export function SettingsPanel() {
       'Saving settings',
       async () => {
         try {
-          await setSettings(settings);
+          // Merge the (possibly stale) panel fields onto a FRESH record: a
+          // wholesale write would revert a network/language change made
+          // elsewhere while this tab was open.
+          await patchSettingsStore({
+            rpcUrl: settings.rpcUrl,
+            explorerUrl: settings.explorerUrl,
+            relayerUrl: settings.relayerUrl,
+            rpcProxyUrl: settings.rpcProxyUrl,
+          });
           pushToast('success', 'Settings saved');
         } catch (e) {
           pushToast('error', `Save failed: ${(e as Error).message}`);
@@ -363,7 +371,12 @@ export function SettingsPanel() {
                 setLocalSettings(next);
                 // Apply immediately — persists and rebuilds the RPC client.
                 try {
-                  await setSettings(next);
+                  await patchSettingsStore({
+                    network: next.network,
+                    rpcUrl: next.rpcUrl,
+                    explorerUrl: next.explorerUrl,
+                    relayerUrl: next.relayerUrl,
+                  });
                   pushToast('success', `${t('network.switched')}: ${def.name}`);
                 } catch (err) {
                   pushToast('error', `${t('network.switchFailed')}: ${(err as Error).message}`);
@@ -533,7 +546,17 @@ export function SettingsPanel() {
                         : { ...settings, customNetworks: remaining };
                       setLocalSettings(next);
                       try {
-                        await setSettings(next);
+                        await patchSettingsStore({
+                          customNetworks: next.customNetworks,
+                          ...(next.network !== settings.network
+                            ? {
+                                network: next.network,
+                                rpcUrl: next.rpcUrl,
+                                explorerUrl: next.explorerUrl,
+                                relayerUrl: next.relayerUrl,
+                              }
+                            : {}),
+                        });
                         pushToast('success', `${t('settings.networkRemoved')}: ${cn.name}`);
                       } catch (err) {
                         pushToast('error', (err as Error).message);
@@ -621,7 +644,7 @@ export function SettingsPanel() {
                 };
                 setLocalSettings(next);
                 try {
-                  await setSettings(next);
+                  await patchSettingsStore({ customNetworks: next.customNetworks });
                   pushToast('success', `${t('settings.networkAdded')}: ${name}`);
                   setCnName('');
                   setCnRpc('');
@@ -767,7 +790,7 @@ export function SettingsPanel() {
                 try {
                   // Applies to the session already in flight, not just the next
                   // unlock: turning this off drops the sealed keys right away.
-                  await setSettings(next);
+                  await patchSettingsStore({ keepUnlocked: next.keepUnlocked });
                   pushToast(
                     'success',
                     next.keepUnlocked
@@ -794,7 +817,7 @@ export function SettingsPanel() {
                 const next: Settings = { ...settings, autoLockMinutes: minutes };
                 setLocalSettings(next);
                 try {
-                  await setSettings(next);
+                  await patchSettingsStore({ autoLockMinutes: minutes });
                   pushToast(
                     'success',
                     minutes > 0

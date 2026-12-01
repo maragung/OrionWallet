@@ -143,7 +143,21 @@ export async function getFeeSchedule(rpc: RpcClient): Promise<FeeSchedule> {
   return r.result;
 }
 
-/** Fetch history (with local cache fallback). */
+/** A history page served from the local cache because the node was
+ * unreachable. Callers must surface this (stale-data banner) instead of
+ * presenting the rows as fresh. */
+export class HistoryFromCacheError extends Error {
+  readonly page: HistoryPage;
+  constructor(page: HistoryPage) {
+    super('history served from the local cache — the node is unreachable');
+    this.name = 'HistoryFromCacheError';
+    this.page = page;
+  }
+}
+
+/** Fetch history. When the node is unreachable and caching is allowed, the
+ * cache rows are returned inside a HistoryFromCacheError so the caller can
+ * show them AND flag them as stale. */
 export async function getHistory(
   rpc: RpcClient,
   addr: string,
@@ -151,17 +165,18 @@ export async function getHistory(
 ): Promise<HistoryPage> {
   const r = await rpc.getHistory(addr, opts.limit ?? 50, opts.offset ?? 0);
   if (r.ok && r.result) return r.result;
-  // Fallback to local cache when the network fails
   if (opts.useCache !== false) {
     const cached = await listTxCache(addr, opts.limit ?? 100);
-    const transactions = cached.map((c) => c.tx as HistoryEntry);
-    return {
-      transactions,
-      total: transactions.length,
-      offset: opts.offset ?? 0,
-      limit: opts.limit ?? 50,
-      hasMore: false,
-    };
+    if (cached.length > 0) {
+      const transactions = cached.map((c) => c.tx as HistoryEntry);
+      throw new HistoryFromCacheError({
+        transactions,
+        total: transactions.length,
+        offset: opts.offset ?? 0,
+        limit: opts.limit ?? 50,
+        hasMore: false,
+      });
+    }
   }
   throw new Error(`getHistory failed: ${r.error ?? 'unknown'}`);
 }

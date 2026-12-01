@@ -3,9 +3,16 @@ import { useWalletStore } from '../store/wallet-store';
 import { signTransaction, buildTxJson, parseAmountRaw, recommendedOu, nowTs } from '../tx/builder';
 import { isValidAddress } from '../crypto/address';
 import { prepareStealthSend, STEALTH_PREPARE_STEPS } from '../stealth';
-import { buildStealthV5Data, submitWithPolicyGate } from '../stealth/v5';
+import {
+  buildStealthV5Data,
+  submitWithPolicyGate,
+  scanStealthOutputs,
+  claimStealthOutput,
+  type DiscoveredStealthOutput,
+} from '../stealth/v5';
 import { base64Decode } from '../crypto/base64';
 import { fetchNextNonce } from '../api/nonce';
+import { deriveViewKeypair } from '../stealth';
 import { formatAmount } from '../tx/builder';
 import { copyText } from '../utils/clipboard';
 import { putTxCache } from '../wallet/storage';
@@ -69,6 +76,75 @@ export function StealthPanel() {
   /** Re-entrancy guard: one broadcast at a time (double-click / Enter). */
   const inFlight = useRef(false);
   const modal = useProcessingModal();
+
+  // ── Scan & claim incoming stealth payments (P2) ──
+  const [scanning, setScanning] = useState(false);
+  const [claimingId, setClaimingId] = useState<number | null>(null);
+  const [found, setFound] = useState<DiscoveredStealthOutput[]>([]);
+  const [scanInfo, setScanInfo] = useState<string | null>(null);
+
+  const handleScan = async () => {
+    if (!wallet || !rpc) return pushToast('error', 'Wallet or RPC not ready');
+    setScanning(true);
+    setFound([]);
+    setScanInfo(null);
+    try {
+      // Epoch 0 = scan everything; the node caps how far back pages go.
+      const res = await scanStealthOutputs(wallet, rpc, 0, () => {});
+      if (!res.ok) {
+        pushToast('error', `Scan failed: ${res.error}`);
+        return;
+      }
+      setFound(res.mine);
+      setScanInfo(
+        `Scanned ${res.scanned} output(s) — ${res.mine.length} for this wallet, ` +
+          `${res.skippedClaimed} already claimed.`,
+      );
+      if (res.mine.length === 0) pushToast('info', 'No unclaimed stealth payments found');
+    } catch (e) {
+      pushToast('error', `Scan failed: ${(e as Error).message}`);
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const handleClaim = async (out: DiscoveredStealthOutput) => {
+    if (!wallet || !rpc) return pushToast('error', 'Wallet or RPC not ready');
+    if (out.claimStatus !== 'ready') {
+      return pushToast(
+        'error',
+        'Amount commitment missing or mismatched — this output cannot be claimed safely',
+      );
+    }
+    if (claimingId !== null) return;
+    setClaimingId(out.id);
+    try {
+      const view = deriveViewKeypair(wallet.sk);
+      const nonce = await fetchNextNonce(rpc, wallet.addr);
+      // Re-read the raw output row: claimStealthOutput needs the on-chain
+      // fields (eph_pub, enc_amount, amount_commitment), not the scan digest.
+      const page = await rpc.getStealthOutputsPage(0, -1, 1000, 10);
+      if (!page.ok || !page.result) {
+        throw new Error(page.error ?? 'could not re-fetch stealth outputs');
+      }
+      const row = (page.result.outputs ?? []).find((o) => o.id === out.id);
+      if (!row) throw new Error(`output ${out.id} disappeared — scan again`);
+      const res = await claimStealthOutput(wallet, rpc, row, view.secretKey, nonce);
+      if (!res.ok) {
+        pushToast('error', `Claim failed: ${res.error}`);
+        return;
+      }
+      pushToast(
+        'success',
+        `Claimed ${formatAmount(res.amountRaw.toString())} OCT (hash=${res.hash.slice(0, 12)}…)`,
+      );
+      setFound((prev) => prev.filter((o) => o.id !== out.id));
+    } catch (e) {
+      pushToast('error', `Claim failed: ${(e as Error).message}`);
+    } finally {
+      setClaimingId(null);
+    }
+  };
 
   if (!wallet) return <PanelSkeleton title="Stealth Send" rows={3} />;
 
@@ -298,6 +374,64 @@ export function StealthPanel() {
             <div className="info-box-body">
               PVAC bridge not ready — sender-side FHE balance subtraction is disabled. Stealth send
               still works for recipients with public balance.
+            </div>
+          </div>
+        )}
+
+        {/* Incoming payments: scan for stealth outputs addressed to this wallet
+            and claim the ones whose commitment verifies (P2). */}
+        <div className="form-row" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          <button
+            className="btn-sm"
+            onClick={handleScan}
+            disabled={scanning || !wallet || !rpc}
+            aria-label="Scan for incoming stealth payments"
+          >
+            {scanning ? 'Scanning…' : 'Scan for stealth payments'}
+          </button>
+          {scanInfo && <span className="field-note">{scanInfo}</span>}
+        </div>
+
+        {found.length > 0 && (
+          <div className="form-row">
+            <label>Unclaimed stealth payments</label>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Output</th>
+                    <th>Epoch</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {found.map((o) => (
+                    <tr key={o.id}>
+                      <td className="mono">#{o.id}</td>
+                      <td>{o.epoch}</td>
+                      <td className="mono">{formatAmount(o.amountRaw.toString())} OCT</td>
+                      <td>
+                        {o.claimStatus === 'ready'
+                          ? 'claimable'
+                          : o.claimStatus === 'amount_commitment_mismatch'
+                            ? 'commitment mismatch'
+                            : 'no commitment'}
+                      </td>
+                      <td>
+                        <button
+                          className="ghost btn-sm"
+                          onClick={() => handleClaim(o)}
+                          disabled={o.claimStatus !== 'ready' || claimingId !== null}
+                        >
+                          {claimingId === o.id ? 'Claiming…' : 'Claim'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
