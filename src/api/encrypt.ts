@@ -224,7 +224,10 @@ async function requireBridge(
     );
   }
   const bridge = getPvacBridge() as WasmPvacBridge;
-  if (!bridge.isInitialized()) {
+  if (!bridge.isInitializedFor(wallet.privB64)) {
+    // Re-init when the bridge holds a keypair from a DIFFERENT account (or
+    // nothing yet) — reusing account A's FHE keys for account B would bind
+    // the wrong key on-chain and corrupt B's encrypted balance.
     const ok = await bridge.init(wallet.privB64);
     if (!ok) {
       progress.fail('pvac-init', 'PVAC key derivation failed');

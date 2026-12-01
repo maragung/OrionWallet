@@ -177,10 +177,12 @@ async function autoLoadPvac(
     bridgeReady?: boolean,
   ) => void,
 ): Promise<boolean> {
-  // If already loaded and initialized, skip
+  // If already loaded and initialized FOR THIS WALLET, skip. The bridge is a
+  // singleton that survives account switches, so `isInitialized()` alone would
+  // reuse the previous account's FHE keys for the new one.
   if (isPvacWasmAvailable()) {
     const bridge = getPvacBridge();
-    if (bridge.isInitialized()) {
+    if (bridge.isInitializedFor(wallet.privB64)) {
       setStatus('ready', null, true, true);
       return true;
     }
@@ -296,6 +298,13 @@ export const useWalletStore = create<WalletStoreState>((set, get) => ({
       w.privB64 = '';
       w.mnemonic = '';
       w.hdMaster = new Uint8Array(0);
+    }
+    // The FHE secret key in the PVAC bridge must not outlive the unlock
+    // session — wipe it with the wallet keys.
+    try {
+      getPvacBridge().destroy();
+    } catch {
+      /* bridge may not be loaded */
     }
     // Locking is explicit: the persisted session must not survive it, or the
     // next reload would silently unlock again.

@@ -669,41 +669,87 @@ export async function getStealthClaim(
 }
 
 /**
+ * A pending row older than this (seconds) is treated as an interrupted claim
+ * (crash/reload mid-claim) rather than an active in-flight lock, so the
+ * recovery path can re-check it against the chain instead of refusing forever.
+ */
+export const STEALTH_CLAIM_STALE_SEC = 600;
+
+/**
  * Attempt to mark an output as claim-in-flight.
  * Returns false when it is already pending or confirmed — the caller must
  * NOT build a second claim transaction for it.
+ *
+ * The check and the write run inside ONE readwrite transaction: IndexedDB
+ * serializes readwrite transactions on a store across all connections (tabs
+ * included), which makes the get+put atomic and closes the TOCTOU window two
+ * concurrent claims (double-click, second tab) would otherwise race through.
  */
-export async function markStealthClaimPending(addr: string, outputId: number): Promise<boolean> {
-  const existing = await getStealthClaim(addr, outputId);
-  if (existing && (existing.status === 'pending' || existing.status === 'confirmed')) {
-    return false;
+export async function markStealthClaimPending(
+  addr: string,
+  outputId: number,
+  opts: { nowSec?: number } = {},
+): Promise<boolean> {
+  const db = await getDb();
+  const key = `${addr}:${outputId}`;
+  const tx = db.transaction('stealth-claims', 'readwrite');
+  try {
+    const existing = (await tx.store.get(key)) as StealthClaimEntry | undefined;
+    if (existing) {
+      if (existing.status === 'confirmed') return false;
+      if (existing.status === 'pending') {
+        // A stale pending row is an interrupted claim, not an active lock —
+        // the recovery flow may take it over instead of refusing forever.
+        const nowSec = opts.nowSec ?? Math.floor(Date.now() / 1000);
+        return nowSec - existing.updatedAt > STEALTH_CLAIM_STALE_SEC;
+      }
+    }
+    await tx.store.put({
+      key,
+      addr,
+      outputId,
+      status: 'pending',
+      updatedAt: opts.nowSec ?? Math.floor(Date.now() / 1000),
+    });
+    return true;
+  } finally {
+    await tx.done;
   }
-  await putStealthClaim({
-    key: `${addr}:${outputId}`,
-    addr,
-    outputId,
-    status: 'pending',
-    updatedAt: Math.floor(Date.now() / 1000),
-  });
-  return true;
 }
 
-/** Mark a pending claim as confirmed (or failed) after the broadcast. */
+/**
+ * Mark a pending claim as confirmed (or failed) after the broadcast.
+ *
+ * A 'failed' settle never overwrites a 'confirmed' row: when two racing
+ * claims shared an output (pre-atomicity journal), the loser's failure must
+ * not clobber the winner's terminal state.
+ */
 export async function settleStealthClaim(
   addr: string,
   outputId: number,
   status: 'confirmed' | 'failed',
   detail: { txHash?: string; error?: string } = {},
 ): Promise<void> {
-  await putStealthClaim({
-    key: `${addr}:${outputId}`,
-    addr,
-    outputId,
-    status,
-    txHash: detail.txHash,
-    error: detail.error,
-    updatedAt: Math.floor(Date.now() / 1000),
-  });
+  const db = await getDb();
+  const key = `${addr}:${outputId}`;
+  const tx = db.transaction('stealth-claims', 'readwrite');
+  try {
+    if (status === 'failed') {
+      const existing = (await tx.store.get(key)) as StealthClaimEntry | undefined;
+      if (existing?.status === 'confirmed') return;
+    }
+    await tx.store.put({
+      key,
+      addr,
+      outputId,
+      status,
+      txHash: detail.txHash,
+      error: detail.error,
+      updatedAt: Math.floor(Date.now() / 1000),
+    });
+  } finally {
+    await tx.done;
+  }
 }
 
 /** All journal rows for one address (pending first — the recovery queue). */

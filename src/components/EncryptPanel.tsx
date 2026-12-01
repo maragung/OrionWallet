@@ -28,35 +28,41 @@ export function EncryptPanel() {
   const [loadingBal, setLoadingBal] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [result, setResult] = useState<string | null>(null);
+  /** Node-quoted fee for the current mode — the value displayed AND signed. */
+  const [fee, setFee] = useState<string | null>(null);
   const modal = useProcessingModal();
 
   const refresh = useCallback(async () => {
     if (!wallet || !rpc) return;
     setLoadingBal(true);
     try {
-      const [b, encRaw] = await Promise.all([
+      const [b, encRaw, feeResult] = await Promise.all([
         getBalance(rpc, wallet.addr),
         getEncryptedBalanceRaw(wallet, rpc).catch(() => '0'),
+        // Quote the REAL per-op fee (validated inside getFeeForOp against the
+        // node's private-op bounds) so the confirm dialog and the signed `ou`
+        // are the same value.
+        rpc.getFeeForOp(mode, recommendedOu(mode, 0n)),
       ]);
       setPublicRaw(b.balance_raw ?? parseAmountRaw(b.balance || '0'));
       setEncryptedRaw(encRaw);
+      setFee(feeResult.ou);
     } catch (e) {
       pushToast('error', `Failed to load balances: ${(e as Error).message}`);
     } finally {
       setLoadingBal(false);
     }
-  }, [wallet, rpc, pushToast]);
+  }, [wallet, rpc, mode, pushToast]);
 
   useEffect(() => {
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wallet, rpc]);
+  }, [wallet, rpc, mode]);
 
   if (!wallet) return <PanelSkeleton title="Private Balance" rows={3} />;
 
   const pvacReady = pvacStatus === 'ready' && pvacBridgeReady;
 
-  const fee = recommendedOu(mode, 0n);
   const amountRaw = (() => {
     try {
       return amount ? parseAmountRaw(amount) : null;
@@ -126,7 +132,8 @@ export function EncryptPanel() {
   const maxAmount = () => {
     if (!sourceRaw) return;
     let max = BigInt(sourceRaw);
-    if (mode === 'encrypt') max -= BigInt(fee); // encrypt spends fee from public too
+    // encrypt spends the fee from the public balance too
+    if (mode === 'encrypt' && fee !== null) max -= BigInt(fee);
     if (max < 0n) max = 0n;
     setAmount(formatAmount(max.toString()));
   };
@@ -260,7 +267,7 @@ export function EncryptPanel() {
           </div>
           {amountRaw && (
             <div className="field-note">
-              {sourceLabel} → {targetLabel} · fee {formatAmount(fee)} OCT
+              {sourceLabel} → {targetLabel} · fee {fee !== null ? `${formatAmount(fee)} OCT` : '…'}
             </div>
           )}
         </div>
@@ -308,7 +315,7 @@ export function EncryptPanel() {
         details={[
           `Operation: ${mode === 'encrypt' ? 'Public → Encrypted' : 'Encrypted → Public'}`,
           `Amount:    ${amountRaw ? formatAmount(amountRaw) : amount} OCT`,
-          `Fee:       ${formatAmount(fee)} OCT`,
+          `Fee:       ${fee !== null ? `${formatAmount(fee)} OCT` : '—'}`,
         ].join('\n')}
       />
 

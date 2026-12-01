@@ -163,8 +163,12 @@ export function rpcRepeat(step: RpcStep, write: boolean): boolean {
  */
 export function rpcPause(attempt: number, retryAfterSec: number | null, draw: number): number {
   const idx = Math.min(Math.max(attempt, 1), RPC_PAUSES.length) - 1;
+  // A server Retry-After of 0 must not turn the pause into a hot loop:
+  // clamp the honoured value between the ladder's smallest step and the cap.
   const base =
-    retryAfterSec !== null ? Math.min(retryAfterSec, RPC_RETRY_AFTER_CAP) : RPC_PAUSES[idx]!;
+    retryAfterSec !== null
+      ? Math.min(Math.max(retryAfterSec, RPC_PAUSES[0]!), RPC_RETRY_AFTER_CAP)
+      : RPC_PAUSES[idx]!;
   const d = Math.min(Math.max(draw, 0), 1);
   return base * (1 + RPC_PAUSE_SPREAD * d);
 }

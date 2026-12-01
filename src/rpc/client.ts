@@ -21,7 +21,8 @@
  * rpcWithRetry() in rpc/retry.ts. WRITE methods are only repeated when the
  * request provably never reached the node.
  */
-import { rpcWithRetry } from './retry';
+import { rpcWithRetry, rpcWrite } from './retry';
+import { feeAllowed } from '../pvac/migration';
 
 export interface RpcClientOptions {
   /** RPC URL (e.g., "https://devnet.octrascan.io/rpc"). */
@@ -290,6 +291,18 @@ export class RpcClient {
   ): Promise<Array<RpcResult<T>>> {
     if (calls.length === 0) return [];
 
+    // Write methods must go through rpcCall: only that path runs the retry
+    // classifier, whose write-safety rule (never replay a request that may
+    // have reached the node) is the whole point of the ported rpc_retry.hpp.
+    // Batching a write here would silently drop that protection.
+    for (const c of calls) {
+      if (rpcWrite(c.method)) {
+        throw new Error(
+          `rpcBatch refuses write method "${c.method}" — use rpcCall (retry/write-safety policy applies)`,
+        );
+      }
+    }
+
     const out: Array<RpcResult<T>> = [];
     for (let offset = 0; offset < calls.length; offset += BATCH_MAX) {
       const chunk = calls.slice(offset, offset + BATCH_MAX);
@@ -530,10 +543,12 @@ export class RpcClient {
     if (r.ok && r.result) {
       const rec = r.result.recommended ?? r.result.base_fee ?? r.result.minimum;
       if (rec !== undefined && rec !== null && String(rec).trim() !== '') {
-        const ou = String(rec);
+        const ou = String(rec).trim();
         // Sanity bound from the node policy — ignore absurd answers.
-        const n = Number(ou);
-        if (Number.isFinite(n) && n >= 0) return { ou, source: 'rpc' };
+        // The value is signed into a transaction, so a malicious or broken
+        // node must not be able to burn the balance as a fee: accept only
+        // plain decimal integers within the node's private-op bounds.
+        if (/^\d+$/.test(ou) && feeAllowed(BigInt(ou))) return { ou, source: 'rpc' };
       }
     }
     return { ou: fallbackOu, source: 'fallback' };

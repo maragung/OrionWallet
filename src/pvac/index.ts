@@ -58,6 +58,14 @@ export interface IPvacBridge {
   init(privB64: string): Promise<boolean>;
   /** Check if the bridge has been initialized. */
   isInitialized(): boolean;
+  /**
+   * Check if the bridge holds a keypair derived from THIS wallet's seed.
+   * The singleton survives account switches, so callers must use this (not
+   * isInitialized) before reusing an initialized bridge.
+   */
+  isInitializedFor(privB64: string): boolean;
+  /** Wipe the keypair and free WASM handles (wallet lock / account switch). */
+  destroy(): void;
   /** Serialize the local PVAC public key to base64. */
   serializePubkeyB64(): string;
   /** Encrypt a uint64 amount using FHE. */
@@ -112,6 +120,13 @@ export class StubPvacBridge implements IPvacBridge {
   }
   isInitialized(): boolean {
     return this.initialized;
+  }
+  isInitializedFor(privB64: string): boolean {
+    return this.initialized && this.privB64 === privB64;
+  }
+  destroy(): void {
+    this.privB64 = '';
+    this.initialized = false;
   }
   serializePubkeyB64(): string {
     if (!this.initialized) throw new PvacNotAvailableError();

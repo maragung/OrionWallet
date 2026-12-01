@@ -39,6 +39,9 @@ import {
   requireProofPolicy,
   balanceNeedsPrivacyRefresh,
   refreshBeforePrivateSpend,
+  feeAllowed,
+  MIN_FEE_RAW,
+  MAX_FEE_RAW,
   type ProofPolicy,
 } from '../pvac/migration';
 import {
@@ -55,8 +58,13 @@ const PAGE_LIMIT = 256;
 const OUTPUT_LIMIT = 65_536;
 const PAGE_COUNT_LIMIT = 1024;
 
-/** Default claim fee (webcli default "3000" OU). */
-export const CLAIM_FEE_DEFAULT = '3000';
+/**
+ * Default claim fee. Webcli shipped "3000", but the Nov-2026 node enforces a
+ * 5,000 OU minimum for private operations (MIN_FEE_RAW in pvac/migration.ts),
+ * so a 3,000 fee would be rejected on arrival. Callers should prefer the
+ * node-served fee via rpc.getFeeForOp('claim', CLAIM_FEE_DEFAULT).
+ */
+export const CLAIM_FEE_DEFAULT = '5000';
 
 /** Fetch every stealth output from `fromEpoch`, page by page. */
 export async function fetchStealthOutputs(
@@ -333,6 +341,15 @@ export async function prepareClaim(
   }
   const bridge = getPvacBridge() as WasmPvacBridge;
 
+  // The fee is signed into the transaction, so it must satisfy the node's
+  // private-op bounds before anything is built. A caller-supplied or
+  // node-supplied value outside them is refused outright.
+  if (!/^\d+$/.test(fee) || !feeAllowed(BigInt(fee))) {
+    throw new Error(
+      `claim fee ${fee} is outside the node's private-operation bounds (${MIN_FEE_RAW}..${MAX_FEE_RAW} OU)`,
+    );
+  }
+
   const policy = await readProofPolicy(rpc, wallet.addr);
   if (policy !== null) bridge.setProofRule(policy);
 
@@ -383,7 +400,10 @@ export async function prepareClaim(
         from: wallet.addr,
         to: wallet.addr,
         amount: '0',
-        nonce: nonce + 1,
+        // `nonce` follows the fetchNextNonce convention: it already IS the
+        // next usable nonce (pending-aware). Do not add 1 here — callers that
+        // pass fetchNextNonce()'s result would otherwise skip a nonce.
+        nonce,
         ou: fee,
         timestamp: nowTs(),
         op_type: 'claim',
@@ -434,14 +454,22 @@ function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
 /**
  * Claim one discovered output end-to-end with the double-claim guard:
  *
- *   1. journal: mark pending (refuse when already pending/confirmed)
+ *   1. journal: mark pending (refuse when already pending or confirmed)
  *   2. check the output is still unspent on-chain (octra_stealthOutputsById)
  *   3. build the claim tx (commitment verification inside prepareClaim)
  *   4. broadcast through the proof-policy gate
  *   5. journal: settle confirmed/failed
  *
- * The pending row survives a reload, so an interrupted claim can be found
- * again via listStealthClaims(addr) and settled or retried deliberately.
+ * The pre-check in step 2 and the staging acceptance in step 5 both come from
+ * a single untrusted RPC response, so neither may write the terminal
+ * 'confirmed' state on its own: 'confirmed' is reserved for an acceptance of
+ * OUR broadcast. A node-reported "already claimed" settles as 'failed'
+ * (retryable) — a lying or lagging node must not be able to permanently lock
+ * an output in this wallet's journal.
+ *
+ * The pending row survives a reload; a stale pending row (older than
+ * STEALTH_CLAIM_STALE_SEC) is treated as an interrupted claim and can be
+ * re-checked and retried deliberately via listStealthClaims(addr).
  */
 export async function claimStealthOutput(
   wallet: Wallet,
@@ -461,19 +489,23 @@ export async function claimStealthOutput(
   }
 
   try {
-    // 2. Spent-state check (webcli re-checks by id before claiming).
+    // 2. Spent-state check (webcli re-checks by id before claiming). The
+    // result is advisory and untrusted: settle as 'failed' (retryable), never
+    // as terminal 'confirmed'.
     const live = await rpc.getStealthOutputsById([out.id]);
     if (live.ok && live.result) {
       const row = (live.result.outputs ?? []).find((o) => o.id === out.id);
-      if (!row || row.claimed) {
-        await settleStealthClaim(wallet.addr, out.id, 'confirmed', {
-          error: 'already claimed on-chain',
+      if (!row || row.claimed === 1) {
+        await settleStealthClaim(wallet.addr, out.id, 'failed', {
+          error: 'output reported claimed by node — verify on an explorer',
         });
         return { ok: false, error: `output ${out.id} is already claimed on-chain` };
       }
     }
 
-    // 3. Build the claim transaction.
+    // 3. Build the claim transaction (fee validated against the node's
+    // private-op bounds; a node-supplied fee outside them is refused rather
+    // than signed).
     const prepared = await prepareClaim(wallet, rpc, out, viewSecret, fee, nonce);
 
     // 4. Broadcast through the proof-policy gate.
@@ -488,7 +520,9 @@ export async function claimStealthOutput(
       return { ok: false, error: submitted.error };
     }
 
-    // 5. Confirm in the journal.
+    // 5. Settle in the journal. The node accepted OUR transaction into
+    // staging — the claiming tx hash is recorded; if it never lands, the
+    // recovery flow re-checks and retries.
     await settleStealthClaim(wallet.addr, out.id, 'confirmed', { txHash: submitted.hash });
     return {
       ok: true,

@@ -35,6 +35,7 @@ import { createWalletHost, refreshHostAccounts } from '../connect/host';
 import { restoreSession } from '../connect/session';
 import type { Wallet } from '../wallet/wallet';
 import { HANDOFF_TYPE, type ConnectHandoffMessage } from '../connect/handoff';
+import { isValidOrigin } from '../connect/trusted-sites';
 
 type Tab =
   | 'balance'
@@ -371,6 +372,12 @@ export function Layout() {
       // The transferred port arrives in e.ports[0].
       const port = e.ports?.[0];
       if (!port) return;
+      // The handoff carries the dApp origin the handler will be bound to. It
+      // comes from the message body, so validate it like any connect param —
+      // a same-origin page must not be able to fabricate a handoff for a
+      // victim origin (confused deputy: the approval prompt would display
+      // that origin while the port belongs to the attacker).
+      if (typeof data.origin !== 'string' || !isValidOrigin(data.origin)) return;
       adoptHandoff(data as ConnectHandoffMessage, port);
     };
     window.addEventListener('message', onMsg);

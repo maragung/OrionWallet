@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useWalletStore } from '../store/wallet-store';
 import { signTransaction, buildTxJson, parseAmountRaw, recommendedOu, nowTs } from '../tx/builder';
 import { isValidAddress } from '../crypto/address';
@@ -8,6 +8,7 @@ import { base64Decode } from '../crypto/base64';
 import { fetchNextNonce } from '../api/nonce';
 import { formatAmount } from '../tx/builder';
 import { copyText } from '../utils/clipboard';
+import { putTxCache } from '../wallet/storage';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ProcessingModal, useProcessingModal } from './ProcessingModal';
 import { shorten, formatBytes, type StepDescriptor } from '../utils/progress';
@@ -61,24 +62,55 @@ export function StealthPanel() {
   const [pin, setPin] = useState('');
   const [showConfirm, setShowConfirm] = useState(false);
   const [result, setResult] = useState<string | null>(null);
+  /** Fee fetched from the node while opening the confirm dialog — the exact
+   * value displayed to the user AND signed into the transaction. */
+  const [quotedFee, setQuotedFee] = useState<string | null>(null);
+  const [fetchingFee, setFetchingFee] = useState(false);
+  /** Re-entrancy guard: one broadcast at a time (double-click / Enter). */
+  const inFlight = useRef(false);
   const modal = useProcessingModal();
 
   if (!wallet) return <PanelSkeleton title="Stealth Send" rows={3} />;
 
-  const stealthFee = recommendedOu('stealth', 0n);
   const toInvalid = Boolean(to.trim()) && !isValidAddress(to.trim());
 
-  const requestSend = () => {
+  const requestSend = async () => {
     if (!rpc) return pushToast('error', 'RPC not initialized');
     if (!isValidAddress(to)) return pushToast('error', 'Invalid recipient address');
     if (!amount) return pushToast('error', 'Amount required');
     if (!pin) return pushToast('error', 'PIN required');
-    setShowConfirm(true);
+    // Fetch the REAL fee before the dialog opens, so the confirmed amount and
+    // the signed `ou` are the same value (a node-supplied fee must never
+    // differ from what the user approved).
+    setFetchingFee(true);
+    try {
+      const amountRaw = parseAmountRaw(amount);
+      const feeResult = await rpc.getFeeForOp(
+        'stealth',
+        recommendedOu('stealth', BigInt(amountRaw)),
+      );
+      setQuotedFee(feeResult.ou);
+      setShowConfirm(true);
+    } catch {
+      pushToast('error', 'Could not fetch the stealth fee — try again');
+    } finally {
+      setFetchingFee(false);
+    }
   };
 
   const handleSend = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setShowConfirm(false);
-    if (!rpc) return pushToast('error', 'RPC not initialized');
+    try {
+      await doSend();
+    } finally {
+      inFlight.current = false;
+    }
+  };
+
+  const doSend = async () => {
+    if (!rpc || !wallet) return pushToast('error', 'RPC not initialized');
     if (!isValidAddress(to)) return pushToast('error', 'Invalid recipient address');
     if (!amount) return pushToast('error', 'Amount required');
     if (!pin) return pushToast('error', 'PIN required');
@@ -132,14 +164,20 @@ export function StealthPanel() {
         progress,
       );
 
-      // Step 3: Fetch nonce (pending-aware) + per-op fee from the node.
+      // Step 3: Fetch nonce (pending-aware). The fee was already quoted when
+      // the confirm dialog opened — re-fetch and compare so the signed `ou`
+      // is exactly the fee the user approved; abort when the node moved it.
       await progress.begin('nonce');
       const nonce = await fetchNextNonce(rpc, wallet.addr);
-      const feeResult = await rpc.getFeeForOp('stealth', recommendedOu('stealth', amountBig));
-      const fee = feeResult.ou;
+      const feeNow = await rpc.getFeeForOp('stealth', recommendedOu('stealth', amountBig));
+      if (quotedFee !== null && feeNow.ou !== quotedFee) {
+        progress.fail('nonce', `fee changed since confirmation (${quotedFee} → ${feeNow.ou})`);
+        throw new Error('The stealth fee changed — please confirm again');
+      }
+      const fee = feeNow.ou;
       await progress.done(
         'nonce',
-        `Nonce ${nonce} · stealth fee ${formatAmount(fee)} OCT (${feeResult.source})`,
+        `Nonce ${nonce} · stealth fee ${formatAmount(fee)} OCT (${feeNow.source})`,
       );
 
       // Step 4: Build the v5 FHE envelope (delta cipher, range proofs,
@@ -195,6 +233,17 @@ export function StealthPanel() {
         throw new Error(`Submit failed: ${submit.error}`);
       }
       await progress.done('submit', `Accepted by node at nonce ${submit.nonce}`);
+
+      // Record the private spend in the local history cache — the RPC
+      // history endpoint cannot see stealth details, so without this the
+      // spend leaves no local audit trail at all.
+      await putTxCache({
+        key: `${wallet.addr}:${tx.hash}`,
+        addr: wallet.addr,
+        hash: tx.hash,
+        tx: JSON.parse(buildTxJson(tx)),
+        receivedAt: Date.now(),
+      });
 
       setResult(tx.hash);
       modal.setSuccess(
@@ -290,7 +339,11 @@ export function StealthPanel() {
         </div>
 
         <div className="form-actions">
-          <button className="primary" onClick={requestSend} disabled={!to || !amount || !pin}>
+          <button
+            className="primary"
+            onClick={requestSend}
+            disabled={!to || !amount || !pin || fetchingFee}
+          >
             <Icon name="eye-off" size={18} /> Send Stealth
           </button>
         </div>
@@ -327,7 +380,7 @@ export function StealthPanel() {
         details={[
           `To:      ${to}`,
           `Amount:  ${amount} OCT (encrypted)`,
-          `Fee:     ${formatAmount(stealthFee)} OCT`,
+          `Fee:     ${quotedFee !== null ? `${formatAmount(quotedFee)} OCT` : '—'}`,
         ].join('\n')}
       />
 

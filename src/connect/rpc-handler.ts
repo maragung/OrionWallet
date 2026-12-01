@@ -66,6 +66,16 @@ import type { SdkSessionRecord } from '../wallet/storage';
 const FRESHNESS_WINDOW_MS = 30_000;
 
 /**
+ * Payload caps for dApp-supplied signing requests. The approval prompt
+ * renders these payloads (one row per argument); without a bound a hostile
+ * dApp can freeze the prompt with a multi-megabyte message or a 50k-element
+ * args array, training users to approve without reading.
+ */
+const MAX_SIGN_MESSAGE_CHARS = 64 * 1024;
+const MAX_CONTRACT_ARGS = 128;
+const MAX_CONTRACT_ARGS_BYTES = 256 * 1024;
+
+/**
  * Methods answered while the wallet is locked, without raising an unlock prompt.
  * Everything else suspends until the user unlocks — see `dispatch`.
  */
@@ -532,7 +542,17 @@ export class ConnectHandler {
       this.host.setSessionAccount(address);
       this.sessionAddress = address;
       const wallet = await this.host.requestUnlockAccount(address);
-      this.sessionWallet = wallet ?? this.host.getWallet();
+      if (!wallet) {
+        // Fail closed, exactly like the fresh-connect path: falling back to
+        // the wallet's ACTIVE account here would sign with account A's keys
+        // while every read reports account B — the user connected the dApp to
+        // B specifically, and the mismatch is invisible in the prompt.
+        return this.fail(env.id, {
+          code: ERROR_CODES.USER_REJECTED,
+          message: 'Could not unlock the session account — reconnect to pick an account',
+        });
+      }
+      this.sessionWallet = wallet;
     }
     this.setSession(await touchSession(session));
 
@@ -703,6 +723,14 @@ export class ConnectHandler {
       case METHODS.SIGN_MESSAGE: {
         const raw = env.params as { message?: unknown; scheme?: unknown } | undefined;
         const message = String(raw?.message ?? '');
+        // A dApp controls this payload; without a cap it can freeze the
+        // approval prompt with a multi-megabyte message.
+        if (message.length > MAX_SIGN_MESSAGE_CHARS) {
+          return this.fail(env.id, {
+            code: ERROR_CODES.INVALID_PARAMS,
+            message: `signMessage: message exceeds ${MAX_SIGN_MESSAGE_CHARS} characters`,
+          });
+        }
         // Only the two known schemes are honoured; anything else falls back to
         // the domain-separated default rather than silently signing raw bytes.
         const scheme: 'raw' | 'domain' = raw?.scheme === 'raw' ? 'raw' : 'domain';
@@ -759,6 +787,23 @@ export class ConnectHandler {
             code: ERROR_CODES.INVALID_PARAMS,
             message: 'signContract requires program and method',
           });
+        }
+        // Payload caps: a dApp controls args; without a bound it can render
+        // the approval prompt unusable (one row per argument).
+        if (Array.isArray(params.args)) {
+          if (params.args.length > MAX_CONTRACT_ARGS) {
+            return this.fail(env.id, {
+              code: ERROR_CODES.INVALID_PARAMS,
+              message: `signContract: too many args (max ${MAX_CONTRACT_ARGS})`,
+            });
+          }
+          const serialized = JSON.stringify(params.args).length;
+          if (serialized > MAX_CONTRACT_ARGS_BYTES) {
+            return this.fail(env.id, {
+              code: ERROR_CODES.INVALID_PARAMS,
+              message: `signContract: args exceed ${MAX_CONTRACT_ARGS_BYTES} bytes serialized`,
+            });
+          }
         }
         // opType drives the payload ENCODING, not just a label, so an
         // unrecognised value must be refused rather than silently coerced —

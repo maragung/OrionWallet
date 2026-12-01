@@ -21,6 +21,14 @@ export const HFHE_PREFIX = 'hfhe_v1|';
 export const RP_PREFIX = 'rp_v1|';
 export const ZKZP_PREFIX = 'zkzp_v2|';
 
+/**
+ * Size ceiling for untrusted serialized blobs (ciphers, pubkeys, proofs)
+ * before they are copied into the WASM heap. Legitimate hfhe_v1 ciphers are
+ * a few hundred KB; anything larger is a hostile or broken node and is
+ * refused before _malloc rather than allowed to OOM the tab.
+ */
+export const MAX_CIPHER_BLOB_BYTES = 2 * 1024 * 1024;
+
 /** Emscripten module shape (subset we use). */
 interface PvacModule {
   ready?: Promise<void>;
@@ -257,6 +265,21 @@ export async function loadPvacModule(): Promise<PvacModule> {
   return modulePromise;
 }
 
+/**
+ * Short identity fingerprint of a wallet seed (FNV-1a, hex). Not a secret —
+ * only used to detect that the bridge singleton is holding a keypair derived
+ * from a DIFFERENT wallet than the one now active, so it never needs to be
+ * cryptographically strong; it just has to collide never in practice.
+ */
+function seedFingerprint(seed: Uint8Array): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed[i]!;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
 /** Allocate a buffer in the WASM heap and copy bytes in. */
 function writeBytes(mod: PvacModule, bytes: Uint8Array): number {
   const ptr = mod._malloc(bytes.length || 1);
@@ -281,6 +304,8 @@ export class WasmPvacBridge implements IPvacBridge {
   private pk = 0;
   private sk = 0;
   private initialized = false;
+  /** Fingerprint of the seed the current keypair was derived from (hex). */
+  private initSeedFingerprint = '';
   /** Current proof rule mask (1=wide, 2=keyed); 0 = legacy build. */
   private proofRule: PvacProofRule = 0;
 
@@ -316,6 +341,11 @@ export class WasmPvacBridge implements IPvacBridge {
   }
 
   async init(privB64: string): Promise<boolean> {
+    // Free any keypair from a previous wallet (account switch) first — the
+    // bridge is a singleton, so keeping the old handles would leak account
+    // A's FHE keys into account B's operations.
+    this.destroy();
+
     this.mod = await loadPvacModule();
 
     this.prm = this.mod._pvac_default_params();
@@ -334,6 +364,8 @@ export class WasmPvacBridge implements IPvacBridge {
       this.pk = this.mod.getValue(pkPtr, 'i32') as number;
       this.sk = this.mod.getValue(skPtr, 'i32') as number;
       if (!this.pk || !this.sk) throw new Error('PVAC: keygen returned null handle');
+      // Identity the keypair was derived for — guards re-init on account switch.
+      this.initSeedFingerprint = seedFingerprint(seed);
       this.initialized = true;
       // Pin lanes to 1: the browser runs the module single-threaded (the
       // precompute pool must not try to spawn workers that do not exist).
@@ -346,6 +378,50 @@ export class WasmPvacBridge implements IPvacBridge {
 
   isInitialized(): boolean {
     return this.initialized;
+  }
+
+  /**
+   * Whether the bridge holds a keypair derived from THIS wallet's seed.
+   * `isInitialized()` alone is not enough: the singleton survives account
+   * switches, and reusing account A's FHE keys for account B would bind the
+   * wrong key on-chain (see the requireBridge/autoLoadPvac callers).
+   */
+  isInitializedFor(privB64: string): boolean {
+    if (!this.initialized) return false;
+    const skBytes = base64Decode(privB64);
+    if (skBytes.length < 32) return false;
+    return this.initSeedFingerprint === seedFingerprint(skBytes.subarray(0, 32));
+  }
+
+  /**
+   * Wipe the keypair and free the WASM handles. Called on wallet lock (the
+   * FHE secret key must not outlive the unlock session) and before a re-init
+   * for a different wallet. Idempotent.
+   */
+  destroy(): void {
+    if (this.mod) {
+      if (this.pk) {
+        try {
+          this.mod._pvac_free_pubkey(this.pk);
+        } catch {
+          /* module may already be gone */
+        }
+      }
+      if (this.sk) {
+        try {
+          this.mod._pvac_free_seckey(this.sk);
+        } catch {
+          /* module may already be gone */
+        }
+      }
+    }
+    this.pk = 0;
+    this.sk = 0;
+    this.prm = 0;
+    this.initialized = false;
+    this.initSeedFingerprint = '';
+    // A stale negotiated proof policy must not leak into the next wallet.
+    this.proofRule = 0;
   }
 
   // ─── serialization helpers ────────────────────────────────────────────
@@ -420,6 +496,12 @@ export class WasmPvacBridge implements IPvacBridge {
       throw new Error('PVAC: cipher missing hfhe_v1 prefix');
     }
     const raw = base64Decode(s.slice(HFHE_PREFIX.length));
+    // The cipher comes from an RPC response: refuse absurdly large blobs
+    // before _malloc — a hostile node must not be able to OOM the tab
+    // (legitimate hfhe_v1 ciphers are a few hundred KB at most).
+    if (raw.length > MAX_CIPHER_BLOB_BYTES) {
+      throw new Error('PVAC: cipher blob too large');
+    }
     const dataPtr = writeBytes(mod, raw);
     try {
       const ct = mod._pvac_deserialize_cipher(dataPtr, raw.length);
@@ -547,8 +629,11 @@ export class WasmPvacBridge implements IPvacBridge {
         return zp;
       }
       // Legacy build — no rule parameter exists on this path.
-      if (rule !== undefined && rule !== this.proofRule && rule !== 0) {
-        // A non-legacy rule was requested but this build cannot honour it.
+      // Check the INSTALLED rule, not just the argument: when negotiation
+      // installed a non-legacy policy (wide/keyed) this build cannot honour
+      // it, and silently producing a mask-0 proof would be a downgrade the
+      // node will reject after the tx is already signed and broadcast.
+      if (this.proofRule !== 0 || (rule !== undefined && rule !== 0)) {
         throw new Error(
           'PVAC: network requires the Nov 2026 proof policy — rebuild the WASM module (npm run build:wasm) against the updated webcli pvac/ sources',
         );
@@ -657,6 +742,7 @@ export class WasmPvacBridge implements IPvacBridge {
     let dataPtr = 0;
     try {
       const raw = base64Decode(legacyB64);
+      if (raw.length > MAX_CIPHER_BLOB_BYTES) return false;
       dataPtr = writeBytes(mod, raw);
       legacy = mod._pvac_deserialize_pubkey(dataPtr, raw.length);
       if (!legacy) return false;

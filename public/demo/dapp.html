@@ -695,6 +695,21 @@ const sig = await provider.signContract({...});</code></pre>
         },
       };
 
+      // Trade result cards are built with textContent (never innerHTML): the
+      // amount is user input rendered on the wallet's own origin, so it must
+      // not be able to execute — the classic "paste this to claim your
+      // airdrop" phishing shape.
+      const tradeCard = (op, pill, pillClass, tail) => {
+        const div = document.createElement('div');
+        div.className = 'trade-card ' + op.split('_')[0];
+        const span = document.createElement('span');
+        span.className = 'pill ' + pillClass;
+        span.textContent = pill;
+        div.appendChild(span);
+        div.appendChild(document.createTextNode(' ' + tail));
+        return div;
+      };
+
       document.getElementById('executeTrade').onclick = async () => {
         if (!provider) return;
         const op = document.getElementById('tradeOp').value;
@@ -713,12 +728,9 @@ const sig = await provider.signContract({...});</code></pre>
               status: 'session_expired',
               action: 'call provider.connect() to re-establish the session',
             });
-            resultsDiv.innerHTML =
-              '<div class="trade-card ' +
-              op.split('_')[0] +
-              '"><span class="pill err">SESSION EXPIRED</span> ' +
-              config.description +
-              ' — reconnect and retry</div>';
+            resultsDiv.replaceChildren(
+              tradeCard(op, 'SESSION EXPIRED', 'err', config.description + ' — reconnect and retry'),
+            );
             return;
           }
 
@@ -730,14 +742,9 @@ const sig = await provider.signContract({...});</code></pre>
             ou: config.ou,
           });
           log('trade (' + op + ')', { status: 'signed', result });
-          resultsDiv.innerHTML =
-            '<div class="trade-card ' +
-            op.split('_')[0] +
-            '"><span class="pill ok">SIGNED</span> ' +
-            config.description +
-            ' — ' +
-            amount +
-            ' OU</div>';
+          resultsDiv.replaceChildren(
+            tradeCard(op, 'SIGNED', 'ok', config.description + ' — ' + amount + ' OU'),
+          );
         } catch (e) {
           logErr('trade (' + op + ')', e);
         }
@@ -758,12 +765,9 @@ const sig = await provider.signContract({...});</code></pre>
           },
         });
         const resultsDiv = document.getElementById('tradeResults');
-        resultsDiv.innerHTML =
-          '<div class="trade-card ' +
-          op.split('_')[0] +
-          '"><span class="pill err">SESSION EXPIRED</span> ' +
-          config.description +
-          ' — reconnect and retry</div>';
+        resultsDiv.replaceChildren(
+          tradeCard(op, 'SESSION EXPIRED', 'err', config.description + ' — reconnect and retry'),
+        );
       };
 
       // ── Prohibited method ───────────────────────────────
