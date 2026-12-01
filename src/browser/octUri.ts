@@ -69,12 +69,10 @@ export function circleUriOf(circleId: string, path: string): string {
  */
 export function parseCircleUri(uri: string | null | undefined): CircleTarget | null {
   if (typeof uri !== 'string') return null;
-  let decoded: string;
-  try {
-    decoded = decodeURIComponent(uri.trim());
-  } catch {
-    return null;
-  }
+  // Decode ONCE: canonicalAssetPath already percent-decodes the path, so
+  // decoding the whole URI here would double-decode it (and reject any
+  // legitimate bare '%').
+  const decoded = uri.trim();
   if (!decoded.toLowerCase().startsWith('oct://')) return null;
   const rest = decoded.slice(6).split(/[?#]/, 1)[0] ?? '';
   const slash = rest.indexOf('/');

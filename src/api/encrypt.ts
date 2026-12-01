@@ -313,18 +313,16 @@ async function readEncryptedCipher(
  */
 export async function getEncryptedBalanceRaw(wallet: Wallet, rpc: RpcClient): Promise<string> {
   if (!isPvacWasmAvailable()) return '0';
-  try {
-    const bridge = await requireBridge(wallet);
-    const cipher = await readEncryptedCipher(wallet, rpc);
-    if (!cipher || cipher === '0') return '0';
-    const v = bridge.tryGetBalance(cipher);
-    if (v === null) {
-      throw new Error('encrypted balance amount is outside the valid balance domain');
-    }
-    return v.toString();
-  } catch {
-    return '0';
+  const bridge = await requireBridge(wallet);
+  const cipher = await readEncryptedCipher(wallet, rpc);
+  if (!cipher || cipher === '0') return '0';
+  // Only ABSENCE collapses to '0': an unreadable or ambiguous cipher must
+  // surface as an error, not silently render as a zero balance.
+  const v = bridge.tryGetBalance(cipher);
+  if (v === null) {
+    throw new Error('encrypted balance amount is outside the valid balance domain');
   }
+  return v.toString();
 }
 
 export interface EncryptResult {
@@ -404,7 +402,9 @@ async function negotiateProofPolicy(
   bridge: WasmPvacBridge,
 ): Promise<ProofPolicy | null> {
   const policy = await readProofPolicy(rpc, wallet.addr);
-  if (policy !== null) bridge.setProofRule(policy);
+  // Install even when null: a network switch to a pre-policy node must
+  // RESET the stale rule from the previous network, not keep it.
+  bridge.setProofRule(policy ?? 0);
   return policy;
 }
 
@@ -416,7 +416,13 @@ async function gateProofPolicy(
 ): Promise<void> {
   if (prepared === null) return;
   const current = await readProofPolicy(rpc, addr);
-  if (current !== null) requireProofPolicy(prepared, current);
+  if (current === null) {
+    // The policy was readable at prepare time and unreadable now:
+    // broadcasting would send proofs built under a policy we can no longer
+    // confirm — exactly what this gate exists to prevent.
+    throw new Error('proof policy became unreadable — nothing sent; prepare again');
+  }
+  requireProofPolicy(prepared, current);
 }
 
 /**
@@ -428,6 +434,7 @@ export async function encryptBalance(
   rpc: RpcClient,
   amount: string,
   progress: ProgressReporter = noopProgress,
+  expectedOu?: string,
 ): Promise<EncryptResult> {
   const amountRaw = BigInt(parseAmountRaw(amount));
   if (amountRaw <= 0n) throw new Error('Amount must be positive');
@@ -459,8 +466,11 @@ export async function encryptBalance(
     let layers = 0;
     try {
       const ct = bridge.decodeCipherHandle(currentCipher);
-      layers = ct ? bridge.baseLayerCount(ct) : 0;
-      bridge.freeCipherHandle(ct);
+      try {
+        layers = ct ? bridge.baseLayerCount(ct) : 0;
+      } finally {
+        bridge.freeCipherHandle(ct);
+      }
     } catch {
       // Undecodable cipher: the layer gate cannot run; the amount gates
       // above still apply.
@@ -475,6 +485,11 @@ export async function encryptBalance(
   const { nonce, publicRaw } = await nonceAndBalance(wallet, rpc, progress);
   const feeResult = await rpc.getFeeForOp('encrypt', recommendedOu('encrypt', amountRaw));
   const ou = feeResult.ou;
+  if (expectedOu !== undefined && ou !== expectedOu) {
+    throw new Error(
+      `fee changed since confirmation (${expectedOu} → ${ou} raw) — please confirm again`,
+    );
+  }
   if (publicRaw < amountRaw + BigInt(ou)) {
     progress.fail(
       'nonce',
@@ -555,6 +570,7 @@ export async function decryptBalance(
   rpc: RpcClient,
   amount: string,
   progress: ProgressReporter = noopProgress,
+  expectedOu?: string,
 ): Promise<EncryptResult> {
   const amountRaw = BigInt(parseAmountRaw(amount));
   if (amountRaw <= 0n) throw new Error('Amount must be positive');
@@ -591,6 +607,11 @@ export async function decryptBalance(
   const { nonce, publicRaw } = await nonceAndBalance(wallet, rpc, progress);
   const feeResult = await rpc.getFeeForOp('decrypt', recommendedOu('decrypt', amountRaw));
   const ou = feeResult.ou;
+  if (expectedOu !== undefined && ou !== expectedOu) {
+    throw new Error(
+      `fee changed since confirmation (${expectedOu} → ${ou} raw) — please confirm again`,
+    );
+  }
   if (publicRaw < BigInt(ou)) {
     progress.fail(
       'nonce',

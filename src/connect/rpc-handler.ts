@@ -425,7 +425,17 @@ export class ConnectHandler {
     // user for a question they never asked, and the answer it wants ("is anyone
     // still there?") does not need the keys.
     if (!UNLOCK_EXEMPT_METHODS.has(method) && !this.host.isUnlocked()) {
-      const unlocked = await this.host.requestUnlock();
+      let unlocked: boolean;
+      try {
+        unlocked = await this.host.requestUnlock();
+      } catch (e) {
+        // A rejecting requestUnlock must still answer the dApp — an unhandled
+        // rejection here would leave env.id pending until its timeout.
+        return this.fail(env.id, {
+          code: ERROR_CODES.INTERNAL,
+          message: `Unlock prompt failed: ${(e as Error).message}`,
+        });
+      }
       if (!unlocked) {
         return this.fail(env.id, {
           code: ERROR_CODES.WALLET_LOCKED,

@@ -23,7 +23,7 @@ export async function fetchNextNonce(rpc: RpcClient, addr: string): Promise<numb
   if (!r.ok || !r.result) {
     // "sender not found" / "not found" = the account exists but has no on-chain
     // state yet. Treat it as a zero-nonce account instead of failing.
-    if (r.error && (r.error.includes('sender not found') || r.error.includes('not found'))) {
+    if (r.error && /sender not found/i.test(r.error)) {
       return 1;
     }
     throw new Error(`Failed to fetch nonce: ${r.error ?? 'unknown'}`);

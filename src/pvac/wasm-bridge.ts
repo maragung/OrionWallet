@@ -414,6 +414,13 @@ export class WasmPvacBridge implements IPvacBridge {
           /* module may already be gone */
         }
       }
+      if (this.prm) {
+        try {
+          this.mod._pvac_free_params(this.prm);
+        } catch {
+          /* module may already be gone */
+        }
+      }
     }
     this.pk = 0;
     this.sk = 0;
@@ -696,6 +703,16 @@ export class WasmPvacBridge implements IPvacBridge {
    * Returns false on a legacy build — callers treat that as "unknown", not
    * "missing", and skip the privacy-refresh gate rather than blocking.
    */
+  /** Whether the loaded build can report key-bound proof material at all. */
+  hasKeyProofSupport(): boolean {
+    return typeof this.require()._pvac_cipher_has_key_bound_material === 'function';
+  }
+
+  /** Whether the loaded build can report canonical-r commitments at all. */
+  hasCommittedRSupport(): boolean {
+    return typeof this.require()._pvac_cipher_has_canonical_r_com === 'function';
+  }
+
   hasKeyProofHandle(ct: number): boolean {
     const mod = this.require();
     if (typeof mod._pvac_cipher_has_key_bound_material !== 'function') return false;
@@ -1002,7 +1019,14 @@ export async function loadPvacWasmOrThrow(): Promise<void> {
     );
   }
 
-  const { setPvacBridge } = await import('./index');
+  const { setPvacBridge, getPvacBridge } = await import('./index');
+  // Tear down the outgoing bridge's WASM handles before the swap — dropping
+  // the singleton reference alone would leak its keypair and params handles.
+  try {
+    (getPvacBridge() as WasmPvacBridge).destroy();
+  } catch {
+    /* outgoing bridge may be the stub */
+  }
   setPvacBridge(new WasmPvacBridge());
 }
 

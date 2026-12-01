@@ -280,6 +280,13 @@ export const useWalletStore = create<WalletStoreState>((set, get) => ({
       // Auto-load PVAC WASM (background, never blocks the UI)
       get()
         .initPvacForWallet(w)
+        .then(() => {
+          // A lock() that raced the in-flight init leaves no wallet — the
+          // 'ready' status its continuation published would then be a lie.
+          if (get().wallet !== w) {
+            set({ pvacStatus: 'idle', pvacAvailable: false, pvacBridgeReady: false });
+          }
+        })
         .catch((e) => console.error('Auto-load PVAC failed:', e));
     } else {
       // Wallet locked — reset PVAC status (bridge state remains in memory,

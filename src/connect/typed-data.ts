@@ -304,8 +304,10 @@ export function previewTransfer(
   const raw = BigInt(amountRaw);
   if (raw <= 0n) throw new Error('signTransfer: amount must be positive');
   const ou = params.ou ?? recommendedOu('standard', raw);
-  if (!/^\d+(\.\d+)?$/.test(ou)) {
-    throw new Error(`signTransfer: fee (ou) must be a positive number, got "${ou}"`);
+  // `ou` is a RAW integer everywhere else in the app; accepting decimals
+  // ("0.01") would sign a below-minimum fee the node then rejects.
+  if (!/^\d+$/.test(ou) || BigInt(ou) <= 0n) {
+    throw new Error(`signTransfer: fee (ou) must be a positive raw integer, got "${ou}"`);
   }
   return { to: params.to, amountRaw, ou };
 }

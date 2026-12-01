@@ -22,7 +22,11 @@ export function ReceiveView() {
   // via the same builder the in-wallet scanner parses, so the two cannot drift.
   // With no amount the payload stays a bare address: it is what other wallets
   // and explorers accept when pasted, and every scanner understands it.
-  const payload = amount.trim() ? buildPaymentUri(wallet.addr, amount.trim()) : wallet.addr;
+  // Validate with the same shape the scanner accepts — encoding a garbage
+  // amount would advertise it to every wallet that scans the QR.
+  const amountValid = /^\d+(\.\d+)?$/.test(amount.trim());
+  const payload =
+    amount.trim() && amountValid ? buildPaymentUri(wallet.addr, amount.trim()) : wallet.addr;
 
   const canShare = typeof navigator !== 'undefined' && !!navigator.share;
 
@@ -88,8 +92,13 @@ export function ReceiveView() {
               inputMode="decimal"
               autoComplete="off"
             />
-            {amount.trim() && (
+            {amount.trim() && amountValid && (
               <div className="field-note">QR now encodes a request for {amount.trim()} OCT.</div>
+            )}
+            {amount.trim() && !amountValid && (
+              <div className="field-note" data-invalid="true">
+                Enter a valid amount (digits, optional decimal point) to request a specific value.
+              </div>
             )}
           </div>
         </div>

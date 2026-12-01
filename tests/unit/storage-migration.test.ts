@@ -64,7 +64,7 @@ async function seedLegacyDatabase(): Promise<void> {
     network: 'devnet',
     theme: 'dark',
   });
-  await db.put('tx-cache', { key: 'octLEGACY:hash1', tx: { hash: 'hash1' } });
+  await db.put('tx-cache', { key: 'octLEGACY:hash1', addr: 'octLEGACY', tx: { hash: 'hash1' } });
   db.close();
 }
 
@@ -111,6 +111,10 @@ describe('legacy database migration (webcli-react → orion-wallet)', () => {
     expect(settings.rpcUrl).toBe('https://legacy.example/rpc');
 
     expect(await db.count('tx-cache')).toBe(1);
+    // A legacy tx-cache row WITHOUT `addr` is deliberately not copied: no
+    // reader could ever see or prune it (they all filter on `addr`).
+    const row = await db.get('tx-cache', 'octLEGACY:hash1');
+    expect(row?.addr).toBe('octLEGACY');
 
     await storage.closeDb();
   });

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useWalletStore } from '../store/wallet-store';
 import { sendStandard } from '../api/send';
 import { fetchNextNonce } from '../api/nonce';
-import { formatAmount, parseAmountRaw } from '../tx/builder';
+import { formatAmount, parseAmountRaw, recommendedOu } from '../tx/builder';
 import { isValidAddress } from '../crypto/address';
 import { parsePaymentUri } from '../wallet/payment-uri';
 import { listContacts, upsertContact, type ContactEntry } from '../wallet/storage';
@@ -57,7 +57,9 @@ export function SendForm() {
   })();
   const validTo = isValidAddress(to);
   const validAmount = amountRaw !== null && BigInt(amountRaw) > 0n;
-  const fee = '10000'; // 0.01 OCT standard fee
+  // Fee tier is amount-dependent (0.01 OCT below 1000 OCT, 0.03 above): the
+  // confirm dialog must show the fee the transaction will actually carry.
+  const fee = amountRaw !== null ? recommendedOu('standard', BigInt(amountRaw)) : '10000';
 
   const updateStage = (id: string, status: ProcessingStage['status'], desc?: string) => {
     setModalStages((prev) =>
@@ -176,6 +178,7 @@ export function SendForm() {
         pin,
         message,
         nonce: nextNonce ?? undefined,
+        ou: fee, // what the confirm dialog displayed — nothing else gets signed
       });
       updateStage('submit', 'done', `Hash: ${tx.hash.slice(0, 16)}...`);
 
@@ -502,7 +505,7 @@ export function SendForm() {
         success={modalSuccess}
         successMessage={modalSuccessMsg}
         successAction={{ label: 'Done', onClick: closeModal }}
-        successActionDisabled={true}
+        successActionDisabled={false}
         errorAction={{ label: 'Close', onClick: closeModal }}
         onClose={closeModal}
         dismissible={!!modalSuccess || !!modalError}

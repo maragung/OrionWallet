@@ -121,7 +121,7 @@ export async function getBalance(rpc: RpcClient, addr: string): Promise<BalanceI
   if (!r.ok || !r.result) {
     // "sender not found" or similar means the account exists but has no on-chain state yet.
     // Return a zero-balance placeholder instead of throwing.
-    if (r.error && (r.error.includes('sender not found') || r.error.includes('not found'))) {
+    if (r.error && /sender not found/i.test(r.error)) {
       return {
         addr,
         balance: '0',

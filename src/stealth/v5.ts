@@ -203,7 +203,9 @@ export async function buildStealthV5Data(
 
   // Negotiate the proof policy BEFORE producing proofs.
   const policy = await readProofPolicy(rpc, wallet.addr);
-  if (policy !== null) bridge.setProofRule(policy);
+  // Install even when null: a network switch to a pre-policy node must
+  // RESET the stale rule from the previous network, not keep it.
+  bridge.setProofRule(policy ?? 0);
 
   // Read + gate the sender's encrypted balance (webcli steps 3/8).
   const sig = (await import('../tx/builder')).signBalanceRequest;
@@ -235,7 +237,15 @@ export async function buildStealthV5Data(
       `insufficient encrypted balance: have ${currentEnc.toString()}, need ${amountRaw.toString()}`,
     );
   }
-  if (refreshBeforePrivateSpend(bridge.baseLayerCount(currentCt))) {
+  let baseLayers = 0;
+  try {
+    baseLayers = bridge.baseLayerCount(currentCt);
+  } catch {
+    // Build without the layer-count export: treat as unknown (0) so the
+    // layer gate is skipped, not a hard failure. currentCt is still freed
+    // by the finally below.
+  }
+  if (refreshBeforePrivateSpend(baseLayers)) {
     bridge.freeCipherHandle(currentCt);
     throw new Error('encrypted balance compact refresh required before stealth send');
   }
@@ -351,7 +361,9 @@ export async function prepareClaim(
   }
 
   const policy = await readProofPolicy(rpc, wallet.addr);
-  if (policy !== null) bridge.setProofRule(policy);
+  // Install even when null: a network switch to a pre-policy node must
+  // RESET the stale rule from the previous network, not keep it.
+  bridge.setProofRule(policy ?? 0);
 
   const ephRaw = base64Decode(out.eph_pub ?? '');
   if (ephRaw.length !== 32) throw new Error('bad eph_pub');
@@ -436,7 +448,13 @@ export async function submitWithPolicyGate(
 ): Promise<{ ok: true; hash: string; nonce: number } | { ok: false; error: string }> {
   if (preparedPolicy !== null) {
     const current = await readProofPolicy(rpc, addr);
-    if (current !== null) requireProofPolicy(preparedPolicy, current);
+    if (current === null) {
+      return {
+        ok: false,
+        error: 'proof policy became unreadable — nothing sent; prepare again',
+      };
+    }
+    requireProofPolicy(preparedPolicy, current);
   }
   const r = await rpc.submitTx(txJson);
   if (!r.ok || !r.result) return { ok: false, error: r.error ?? 'node rejected the transaction' };

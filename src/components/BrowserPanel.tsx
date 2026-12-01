@@ -139,7 +139,13 @@ export function BrowserPanel() {
             load,
           });
         } else if (entry.contentType.startsWith('image/')) {
-          const b64 = btoa(String.fromCharCode(...entry.bytes));
+          // Chunked base64: the spread form blows the engine's argument
+          // limit (~120 KB) and throws for normal-sized images.
+          let bin = '';
+          for (let i = 0; i < entry.bytes.length; i++) {
+            bin += String.fromCharCode(entry.bytes[i]!);
+          }
+          const b64 = btoa(bin);
           html = fallbackDoc(
             `<img src="data:${entry.contentType};base64,${b64}" alt="">`,
             'centered',

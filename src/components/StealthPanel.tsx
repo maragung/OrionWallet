@@ -241,7 +241,7 @@ export function StealthPanel() {
         key: `${wallet.addr}:${tx.hash}`,
         addr: wallet.addr,
         hash: tx.hash,
-        tx: JSON.parse(buildTxJson(tx)),
+        tx, // full signed Transaction — the wire form drops the hash
         receivedAt: Date.now(),
       });
 

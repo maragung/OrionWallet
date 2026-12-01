@@ -159,7 +159,16 @@ export async function saveUnlockSession(
   const store = tabStore();
   if (!store) return false;
 
-  const settings = opts.settings ?? (await loadSettings().catch(() => null));
+  let settings = opts.settings ?? null;
+  if (settings === null) {
+    try {
+      settings = await loadSettings();
+    } catch {
+      // Fail closed: a settings read failure must not seal a session the
+      // user may have disabled. Skip persisting for this reload instead.
+      return false;
+    }
+  }
   if (!keepUnlockedFromSettings(settings)) {
     await clearUnlockSession();
     return false;

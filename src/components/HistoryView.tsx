@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useWalletStore } from '../store/wallet-store';
 import { getHistory } from '../api/send';
 import { formatAmount } from '../tx/builder';
@@ -90,6 +90,11 @@ export function HistoryView() {
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  // Node-side cursor: counts only what the node considers fetched. Deriving
+  // the offset from rendered rows breaks because page 1 also carries the
+  // rejected rows normalizeHistoryPage merges in — each load-more would skip
+  // that many confirmed transactions forever.
+  const nextOffsetRef = useRef(0);
   const panelLoading = usePanelLoading();
   const { run, isMounted } = panelLoading;
 
@@ -112,6 +117,7 @@ export function HistoryView() {
             setTotal(page.total);
             setHasMore(page.hasMore);
             setLastUpdated(new Date());
+            nextOffsetRef.current = PAGE_SIZE;
           } catch (e) {
             const msg = (e as Error).message;
             if (!isMounted()) return;
@@ -145,9 +151,10 @@ export function HistoryView() {
     try {
       const page = await getHistory(rpc, wallet.addr, {
         limit: PAGE_SIZE,
-        offset: entries.length,
+        offset: nextOffsetRef.current,
         useCache: false,
       });
+      nextOffsetRef.current += PAGE_SIZE;
       if (!isMounted()) return;
       // De-dupe by hash: a new tx arriving between pages can shift the window
       // and re-surface a row we already show.

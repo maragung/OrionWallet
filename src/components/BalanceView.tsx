@@ -94,7 +94,9 @@ export function BalanceView({
     );
   }
 
-  const amount = balance ? balance.balance || balance.balance_raw || '—' : '—';
+  const amount = balance
+    ? balance.balance || (balance.balance_raw ? formatAmount(balance.balance_raw) : '—')
+    : '—';
   const isEncrypted = Boolean(
     balance && balance.encrypted_balance && balance.encrypted_balance !== '0',
   );

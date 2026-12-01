@@ -199,6 +199,16 @@ interface Pending {
   preAdoption: boolean;
 }
 
+/** Methods whose answer requires the user (raise/focus the wallet window). */
+const PROMPTING_METHODS: ReadonlySet<string> = new Set<string>([
+  METHODS.CONNECT,
+  METHODS.SIGN_MESSAGE,
+  METHODS.SIGN_TYPED_DATA,
+  METHODS.APPROVE_CONTRACT,
+  METHODS.SIGN_CONTRACT,
+  METHODS.SIGN_TRANSFER,
+]);
+
 export class WalletProvider {
   /** For dApp feature-detection: `window.wallet.isOctra`. */
   readonly isOctra = true;
@@ -221,9 +231,7 @@ export class WalletProvider {
   private connecting: Promise<ConnectResult> | null = null;
   private grantedCapabilities: Capability[] = [];
   private currentAddress: string | null = null;
-  private currentNetwork: string | null = null;
   private currentNetworkInfo: NetworkInfo | null = null;
-  private currentChainId: string | null = null;
 
   constructor(options: WalletProviderOptions) {
     this.opts = {
@@ -244,7 +252,10 @@ export class WalletProvider {
 
   async connect(): Promise<ConnectResult> {
     if (this.isConnected() && this.currentAddress) {
-      return this.snapshot();
+      // Re-issue rather than returning a degraded snapshot: the wallet
+      // answers silently for a live session, and the full result carries the
+      // publicKey/accounts the snapshot path fabricates as empty.
+      return this.request<ConnectResult>(METHODS.CONNECT, {});
     }
     if (this.connecting) return this.connecting;
 
@@ -268,9 +279,7 @@ export class WalletProvider {
 
       this.connected = true;
       this.currentAddress = result.address;
-      this.currentNetwork = result.network;
       this.currentNetworkInfo = result.networkInfo ?? null;
-      this.currentChainId = result.chainId;
       this.persistSession(result);
       this.emit(EVENTS.CONNECT, result);
       return { ...result, capabilities: this.grantedCapabilities };
@@ -436,8 +445,9 @@ export class WalletProvider {
     const env = makeRequest(method, params, this.nextNonce());
     return this.dispatch<T>(env, {
       timeoutMs: opts.timeoutMs,
-      // Only requests the user has to answer should raise the wallet window.
-      focus: opts.focus ?? canonical !== METHODS.PING,
+      // Only requests the user has to answer should raise the wallet window:
+      // silent reads must not steal focus while the popup hosts the session.
+      focus: opts.focus ?? PROMPTING_METHODS.has(canonical),
     });
   }
 
@@ -488,7 +498,9 @@ export class WalletProvider {
         for (const p of this.pending.values()) {
           if (!p.preAdoption) continue;
           p.preAdoption = false;
-          this.transport?.send(p.env);
+          // Refresh the timestamp: the adopted handler enforces a 30 s
+          // freshness window and would reject the original as stale.
+          this.transport?.send({ ...p.env, ts: Date.now() });
         }
       }
       this.onWalletEvent(env.event, env.params);
@@ -506,9 +518,7 @@ export class WalletProvider {
       case EVENTS.NETWORK_CHANGED: {
         const p = payload as
           { network?: string; chainId?: string; networkInfo?: NetworkInfo } | undefined;
-        if (p?.network) this.currentNetwork = p.network;
         if (p?.networkInfo) this.currentNetworkInfo = p.networkInfo;
-        if (p?.chainId) this.currentChainId = p.chainId;
         break;
       }
       case EVENTS.SESSION_EXPIRED:
@@ -591,16 +601,17 @@ export class WalletProvider {
     this.currentAddress = null;
     // Drop the cached network too. `networkInfo()` is documented as "last known,
     // null before connect", and a torn-down session reporting the network it used
-    // to be on is worse than reporting nothing. Safe to clear: `snapshot()` is
-    // only reachable from `connect()` while `isConnected()` is still true.
-    this.currentNetwork = null;
+    // to be on is worse than reporting nothing. Safe to clear: it is only read
+    // while `isConnected()` is still true.
     this.currentNetworkInfo = null;
-    this.currentChainId = null;
     try {
       localStorage.removeItem(this.opts.storageKey);
     } catch {
       /* ignore */
     }
+    // Detach the close handler first: closing the transport would otherwise
+    // synthesize a SECOND disconnect event on top of the one being emitted.
+    this.transport?.onClose(() => undefined);
     this.transport?.close(reason);
     this.transport = null;
   }
@@ -615,18 +626,6 @@ export class WalletProvider {
     } catch {
       return false;
     }
-  }
-
-  private snapshot(): ConnectResult {
-    return {
-      address: this.currentAddress ?? '',
-      publicKey: '',
-      accounts: [],
-      network: this.currentNetwork ?? '',
-      ...(this.currentNetworkInfo ? { networkInfo: this.currentNetworkInfo } : {}),
-      chainId: this.currentChainId ?? '',
-      capabilities: this.grantedCapabilities,
-    };
   }
 
   private nextNonce(): number {

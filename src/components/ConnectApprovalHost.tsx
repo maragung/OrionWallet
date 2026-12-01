@@ -5,7 +5,7 @@
  * module-level buses in ./host. This is what lets signing keep working after
  * the /connect popup has handed off and closed.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   subscribeApprovals,
   getPendingApprovals,
@@ -31,8 +31,13 @@ export function ConnectApprovalHost() {
   useEffect(() => subscribeApprovals(force), []);
   // A new prompt starts from a clean slate: whatever account a previous prompt
   // or session selected must not pre-select itself here.
+  const prevConnectCount = useRef(0);
   useEffect(() => {
-    if (getPendingApprovals().some((p) => p.request.kind === 'connect')) setSelected(null);
+    // Reset only when a NEW connect prompt appears — resetting on every bus
+    // tick silently reverts a pick the user is still making.
+    const n = getPendingApprovals().filter((p) => p.request.kind === 'connect').length;
+    if (n > prevConnectCount.current) setSelected(null);
+    prevConnectCount.current = n;
   }, [tick]);
   useEffect(
     () =>

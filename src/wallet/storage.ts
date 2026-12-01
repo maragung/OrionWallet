@@ -18,6 +18,8 @@ import type { NetworkId, CustomNetworkDef } from './networks';
 const DB_NAME = 'orion-wallet';
 /** Pre-rebrand database name. Data is copied forward on first launch. */
 const LEGACY_DB_NAME = 'webcli-react';
+/** One-time marker suppressing a re-run of the legacy migration. */
+const LEGACY_MIGRATION_MARKER = 'legacy-migration-done';
 const DB_VERSION = 8;
 /** How long the first IndexedDB open/upgrade attempt may take. */
 const DB_OPEN_TIMEOUT_MS = 8_000;
@@ -255,7 +257,11 @@ async function databaseExists(name: string): Promise<boolean> {
  */
 async function migrateLegacyDatabase(target: IDBPDatabase): Promise<void> {
   try {
-    // Already migrated (or a genuinely new install with data)? Nothing to do.
+    // Already migrated? A one-time marker decides — NOT the wallet count: a
+    // user who later deletes every account would otherwise re-run the copy
+    // and resurrect deleted wallets (and clobber current settings).
+    const marker = await target.get('settings', LEGACY_MIGRATION_MARKER);
+    if (marker) return;
     const existingWallets = await target.count('wallets');
     if (existingWallets > 0) return;
 
@@ -271,19 +277,27 @@ async function migrateLegacyDatabase(target: IDBPDatabase): Promise<void> {
         if (!target.objectStoreNames.contains(name)) continue;
 
         const rows = await legacy.getAll(name);
-        if (rows.length === 0) continue;
+        // Legacy tx-cache rows predate the `addr` field every reader filters
+        // on — copying them forward would make them permanently unreadable
+        // AND unprunable. Skip them.
+        const usable =
+          name === 'tx-cache' ? rows.filter((r) => r && 'addr' in (r as object)) : rows;
+        if (usable.length === 0) continue;
 
         const tx = target.transaction(name, 'readwrite');
         // `put` rather than `add` keeps this safe to re-run.
-        await Promise.all(rows.map((row) => tx.store.put(row)));
+        await Promise.all(usable.map((row) => tx.store.put(row)));
         await tx.done;
-        copied += rows.length;
+        copied += usable.length;
       }
       if (copied > 0) {
         console.info(
           `[storage] Migrated ${copied} record(s) from "${LEGACY_DB_NAME}" to "${DB_NAME}". ` +
             'The legacy database was left intact as a rollback safety net.',
         );
+        // Record the run so a later all-accounts-deleted state cannot
+        // trigger a second migration.
+        await target.put('settings', { id: LEGACY_MIGRATION_MARKER, done: true });
       }
     } finally {
       legacy.close();
@@ -577,10 +591,19 @@ export async function saveSettings(s: Settings): Promise<void> {
  */
 export async function patchSettings(patch: Partial<Settings>): Promise<Settings> {
   const db = await getDb();
-  const current = await loadSettings();
-  const next = { ...current, ...patch, id: 'settings' } as Settings;
-  await db.put('settings', next);
-  return next;
+  // Read-modify-write inside ONE readwrite transaction: two overlapping
+  // patches would otherwise both read the same base and the second put would
+  // silently drop the first patch's fields.
+  const tx = db.transaction('settings', 'readwrite');
+  try {
+    const existing = (await tx.store.get('settings')) as Settings | undefined;
+    const base = existing ?? (await loadSettings());
+    const next = { ...base, ...patch, id: 'settings' } as Settings;
+    await tx.store.put(next);
+    return next;
+  } finally {
+    await tx.done;
+  }
 }
 
 // ===== Tx cache store =====

@@ -185,9 +185,19 @@ export async function readProofPolicy(rpc: RpcClient, addr: string): Promise<Pro
 
   const runtime = await rpc.getRuntimeVersion();
   if (runtime.ok && runtime.result) {
-    // Runtime fallback implies wide math; no key-binding information is
-    // available on this route, so the transcript stays unkeyed (mask bit 0).
-    return profileMath(runtime.result as RuntimeVersion) ? 1 : 0;
+    try {
+      // Runtime fallback implies wide math; no key-binding information is
+      // available on this route, so the transcript stays unkeyed (mask bit 0).
+      return profileMath(runtime.result as RuntimeVersion) ? 1 : 0;
+    } catch (e) {
+      if (e instanceof ProofPolicyUnavailableError) {
+        // An unrecognized runtime profile is "no information", not an error:
+        // fall back to the legacy proof path instead of failing every
+        // private operation on the node.
+        return null;
+      }
+      throw e;
+    }
   }
 
   return null;
@@ -249,6 +259,12 @@ export function balanceNeedsPrivacyRefresh(
   try {
     ct = bridge.decodeCipherHandle(cipher);
     if (!ct) return { needed: false };
+    if (!bridge.hasKeyProofSupport() || !bridge.hasCommittedRSupport()) {
+      // Legacy build: the answer is "unknown", not "missing" — skip the gate
+      // rather than blocking every private spend with a refresh demand no
+      // operation in this app can satisfy.
+      return { needed: false };
+    }
     if (!bridge.hasKeyProofHandle(ct)) {
       return {
         needed: true,

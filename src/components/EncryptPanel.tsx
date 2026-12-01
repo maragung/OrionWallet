@@ -38,7 +38,13 @@ export function EncryptPanel() {
     try {
       const [b, encRaw, feeResult] = await Promise.all([
         getBalance(rpc, wallet.addr),
-        getEncryptedBalanceRaw(wallet, rpc).catch(() => '0'),
+        getEncryptedBalanceRaw(wallet, rpc).catch(() => {
+          pushToast(
+            'warning',
+            'Encrypted balance could not be read — showing 0 (a refresh or upgrade may be required)',
+          );
+          return '0';
+        }),
         // Quote the REAL per-op fee (validated inside getFeeForOp against the
         // node's private-op bounds) so the confirm dialog and the signed `ou`
         // are the same value.
@@ -102,7 +108,9 @@ export function EncryptPanel() {
 
     try {
       const fn = isEncrypt ? encryptBalance : decryptBalance;
-      const res = await fn(wallet, rpc, amount, modal.reporter);
+      // Pass the fee quoted in the confirm dialog: the API layer now refuses
+      // to sign when the node's fee moved since the user approved it.
+      const res = await fn(wallet, rpc, amount, modal.reporter, fee ?? undefined);
 
       setResult(res.tx.hash);
       setPublicRaw(res.newPublicRaw);

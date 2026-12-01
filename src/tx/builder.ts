@@ -142,9 +142,10 @@ export function parseAmountRaw(amount: string | number): string {
     if (!Number.isFinite(amount) || amount < 0) {
       throw new Error(`parseAmountRaw: invalid amount ${amount}`);
     }
-    // Convert to raw integer (6 decimals)
-    const raw = Math.round(amount * 1_000_000);
-    return raw.toString();
+    // Route through the exact string path: float64 Math.round both rounds UP
+    // (the string path truncates) and loses precision for large values, so
+    // the same value could produce different money depending on its type.
+    return parseAmountRaw(amount.toFixed(20).replace(/0+$/, '').replace(/\.$/, ''));
   }
   const s = amount.trim();
   if (!/^\d+(\.\d+)?$/.test(s)) {

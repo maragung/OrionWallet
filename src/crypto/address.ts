@@ -49,17 +49,18 @@ export function isValidAddress(addr: string): boolean {
   const payload = addr.slice(ADDRESS_PREFIX.length);
   if (!isValidBase58(payload)) return false;
   try {
-    // Decode and strip leading zero bytes (padding)
     const decoded = base58Decode(payload);
-    // Count leading '1' chars (= leading zero bytes)
-    let leading1 = 0;
-    for (let i = 0; i < payload.length; i++) {
-      if (payload[i] === '1') leading1++;
-      else break;
+    // Payload = base58(sha256(pubkey)) left-padded with '1' to 44 chars.
+    // decoded = padding zero bytes ‖ 32-byte hash. Leading zeros INSIDE the
+    // hash are data, not padding: deriveAddressFromPubkey pads only up to 44
+    // chars, so the padding count comes from the length, and every padding
+    // byte must actually be zero.
+    const pad = decoded.length - 32;
+    if (pad < 0 || pad > 2) return false;
+    for (let i = 0; i < pad; i++) {
+      if (decoded[i] !== 0) return false;
     }
-    // The actual payload (after stripping padding) should be 32 bytes
-    const actual = decoded.length - leading1;
-    return actual === 32;
+    return true;
   } catch {
     return false;
   }
@@ -71,14 +72,10 @@ export function addressToPayload(addr: string): Uint8Array {
     throw new Error(`addressToPayload: invalid address '${addr}'`);
   }
   const payload = addr.slice(ADDRESS_PREFIX.length);
-  // Strip leading '1' chars (= zero bytes added as padding)
-  let leading1 = 0;
-  for (let i = 0; i < payload.length; i++) {
-    if (payload[i] === '1') leading1++;
-    else break;
-  }
+  // decoded = padding zero bytes ‖ 32-byte hash — the hash is the LAST 32
+  // bytes (leading zeros inside the hash are data, not padding).
   const decoded = base58Decode(payload);
-  return decoded.subarray(leading1);
+  return decoded.subarray(decoded.length - 32);
 }
 
 /** Compute the SHA-256 payload hash for an address (without the "oct" prefix). */
