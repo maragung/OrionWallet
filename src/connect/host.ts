@@ -118,10 +118,16 @@ export function createWalletHost(): WalletHost {
     },
     getNetworks: () => networkInfoList(useWalletStore.getState().settings?.customNetworks),
     getChainId: async () => {
+      // Prefer the configured identity: it is what transactions are signed
+      // under, and it is available without a round-trip. Fall back to the
+      // node's own chain_id, then '' — never a hardcoded guess like the old
+      // 'octra:devnet', which lied on mainnet and on custom networks.
+      const configured = useWalletStore.getState().settings?.chainId?.trim();
+      if (configured) return configured;
       const client = useWalletStore.getState().rpc;
-      if (!client) return 'octra:devnet';
+      if (!client) return '';
       const st = await client.getNodeStatus();
-      return st.ok && st.result?.chain_id ? st.result.chain_id : 'octra:devnet';
+      return st.ok && st.result?.chain_id ? st.result.chain_id : '';
     },
     getBalance: async () => {
       const s = useWalletStore.getState();

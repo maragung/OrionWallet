@@ -31,6 +31,7 @@ import {
   parseAmountRaw,
   type Transaction,
   type TransactionFields,
+  type SignOptions,
 } from '../tx/builder';
 import { encodeCallArgs } from '../tx/call-args';
 import { isValidAddress } from '../crypto/address';
@@ -210,6 +211,7 @@ export interface SignContractParams {
 export function signContractCall(
   wallet: Wallet,
   params: SignContractParams,
+  options?: SignOptions,
 ): { tx: Transaction; program: string; method: string; opType: 'call' | 'program_call' } {
   const opType = params.opType ?? 'program_call';
   const args = params.args ?? [];
@@ -228,20 +230,23 @@ export function signContractCall(
             `"method":${JSON.stringify(params.method)},` +
             `"args":${encodedArgs}}`,
         };
-  const tx = signTransaction({
-    secretKey: wallet.sk,
-    publicKeyB64: wallet.pubB64,
-    fields: {
-      from: wallet.addr,
-      to: params.program,
-      amount: params.amount ?? '0',
-      nonce: params.nonce,
-      ou: params.ou ?? recommendedOu(opType, 0n),
-      timestamp: nowTs(),
-      op_type: opType,
-      ...payload,
+  const tx = signTransaction(
+    {
+      secretKey: wallet.sk,
+      publicKeyB64: wallet.pubB64,
+      fields: {
+        from: wallet.addr,
+        to: params.program,
+        amount: params.amount ?? '0',
+        nonce: params.nonce,
+        ou: params.ou ?? recommendedOu(opType, 0n),
+        timestamp: nowTs(),
+        op_type: opType,
+        ...payload,
+      },
     },
-  });
+    options,
+  );
   return { tx, program: params.program, method: params.method, opType };
 }
 
@@ -328,6 +333,7 @@ export function previewTransfer(
 export function signNativeTransfer(
   wallet: Wallet,
   params: SignTransferParams,
+  options?: SignOptions,
 ): { tx: Transaction; to: string; amountRaw: string; ou: string; opType: 'standard' } {
   const { to, amountRaw, ou } = previewTransfer(params, wallet.addr);
   if (!Number.isInteger(params.nonce) || params.nonce < 0) {
@@ -343,11 +349,14 @@ export function signNativeTransfer(
     op_type: 'standard',
   };
   if (params.message) fields.message = params.message;
-  const tx = signTransaction({
-    secretKey: wallet.sk,
-    publicKeyB64: wallet.pubB64,
-    fields,
-  });
+  const tx = signTransaction(
+    {
+      secretKey: wallet.sk,
+      publicKeyB64: wallet.pubB64,
+      fields,
+    },
+    options,
+  );
   return { tx, to, amountRaw, ou, opType: 'standard' };
 }
 

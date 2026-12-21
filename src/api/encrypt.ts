@@ -17,6 +17,7 @@
  */
 import type { RpcClient, SubmitTxResult } from '../rpc/client';
 import type { Wallet } from '../wallet/wallet';
+import { resolveSigningOptionsFromRpc } from '../stealth/v5';
 import {
   signTransaction,
   buildTxJson,
@@ -364,11 +365,19 @@ async function submitTx(
   progress: ProgressReporter = noopProgress,
 ): Promise<{ tx: Transaction; submitResult: SubmitTxResult }> {
   await progress.begin('sign');
-  const tx = signTransaction({
-    secretKey: wallet.sk,
-    publicKeyB64: wallet.pubB64,
-    fields,
-  });
+  // Signing context (spec A): resolve the node's signing profile when wallet
+  // settings carry a chain id; absent settings sign the legacy way. A context
+  // error is surfaced, not swallowed — signing under an unverifiable profile
+  // would silently defeat the domain check.
+  const options = await resolveSigningOptionsFromRpc(rpc);
+  const tx = signTransaction(
+    {
+      secretKey: wallet.sk,
+      publicKeyB64: wallet.pubB64,
+      fields,
+    },
+    options,
+  );
   await progress.done('sign', `Signed · hash ${shorten(tx.hash, 12, 8)}`);
 
   await progress.begin('submit');

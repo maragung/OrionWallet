@@ -24,6 +24,10 @@ interface SafeEntry {
   opType: string;
   status: string;
   timestamp: number | null;
+  /** Optional settlement terms surfaced by octra_transaction lookups. */
+  stageStatus: string;
+  maxFee: string;
+  feeCharged: string;
 }
 
 function asString(value: unknown): string {
@@ -36,17 +40,31 @@ function normalizeEntry(raw: unknown, index: number): SafeEntry {
   const tx = (raw ?? {}) as Record<string, unknown>;
   const hash = asString(tx.hash);
   const rawTs = typeof tx.timestamp === 'number' ? tx.timestamp : Number(tx.timestamp);
+  const stage = asString(tx.stage_status);
+  const maxFeeRaw = tx.max_fee;
+  const feeChargedRaw = tx.fee_charged_raw;
   return {
     key: hash || `entry-${index}`,
     hash,
     from: asString(tx.from),
     recipient: asString(tx.to_ ?? tx.to),
     amount: formatAmount(tx.amount),
-    fee: formatAmount(tx.ou),
+    // '' when the row carries no ou: a formatted '0' is truthy and would mask
+    // the max_fee fallback in displayFee (mirrors the component).
+    fee: asString(tx.ou) === '' ? '' : formatAmount(tx.ou),
     opType: asString(tx.op_type) || 'unknown',
     status: asString(tx.status) || 'pending',
     timestamp: Number.isFinite(rawTs) && rawTs > 0 ? rawTs : null,
+    stageStatus: stage,
+    maxFee: typeof maxFeeRaw === 'string' && maxFeeRaw ? formatAmount(maxFeeRaw) : '',
+    feeCharged:
+      typeof feeChargedRaw === 'string' && feeChargedRaw ? formatAmount(feeChargedRaw) : '',
   };
+}
+
+/** Fee shown in the UI: charged fee, else the declared ou, else the cap. */
+function displayFee(tx: SafeEntry): string {
+  return tx.feeCharged || tx.fee || tx.maxFee;
 }
 
 function shortenHash(hash: string): string {
@@ -149,5 +167,101 @@ describe('HistoryView row normalisation', () => {
     expect(row.status).toBe('confirmed');
     expect(shortenHash(row.hash)).toBe('abcdef0123…');
     expect(row.timestamp).toBe(1_700_000_000);
+  });
+});
+
+/**
+ * Spec E §3 extension: settlement terms (stage_status, max_fee/vm_budget,
+ * fee_charged_raw) surface on rows refreshed via octra_transaction lookups.
+ */
+describe('HistoryView settlement terms', () => {
+  it('reads stage_status and formats max_fee / fee_charged_raw', () => {
+    const row = normalizeEntry(
+      {
+        hash: 't1',
+        status: 'pending',
+        stage_status: 'waiting_nonce',
+        max_fee: '1000000',
+        fee_charged_raw: '10000',
+      },
+      0,
+    );
+    expect(row.stageStatus).toBe('waiting_nonce');
+    expect(row.maxFee).toBe('1');
+    expect(row.feeCharged).toBe('0.01');
+  });
+
+  it('leaves the terms blank for rows without them (never throws)', () => {
+    const row = normalizeEntry({ hash: 't2', status: 'confirmed' }, 0);
+    expect(row.stageStatus).toBe('');
+    expect(row.maxFee).toBe('');
+    expect(row.feeCharged).toBe('');
+  });
+
+  it('displayFee falls back feeCharged → ou → maxFee; unknown is blank', () => {
+    const charged = normalizeEntry(
+      { hash: 'a', ou: '10000', max_fee: '20000', fee_charged_raw: '5000' },
+      0,
+    );
+    const noCharge = normalizeEntry({ hash: 'b', ou: '10000', max_fee: '20000' }, 0);
+    const capOnly = normalizeEntry({ hash: 'c', max_fee: '20000' }, 0);
+    const nothing = normalizeEntry({ hash: 'd' }, 0);
+    expect(displayFee(charged)).toBe('0.005');
+    expect(displayFee(noCharge)).toBe('0.01');
+    expect(displayFee(capOnly)).toBe('0.02');
+    // No fee facts at all → blank, not a misleading "0".
+    expect(displayFee(nothing)).toBe('');
+  });
+
+  it('non-string or empty term values are ignored, not stringified', () => {
+    const row = normalizeEntry(
+      { hash: 't3', max_fee: 12345, fee_charged_raw: null, stage_status: undefined },
+      0,
+    );
+    expect(row.maxFee).toBe('');
+    expect(row.feeCharged).toBe('');
+    expect(row.stageStatus).toBe('');
+  });
+
+  it('keeps rows without terms render-safe when mixed with rows that have them', () => {
+    const rows: unknown[] = [
+      { hash: 'x', status: 'pending', stage_status: 'ready' },
+      null,
+      {},
+      { hash: 'y', status: 'pending' },
+    ];
+    expect(() => rows.map((r, i) => displayFee(normalizeEntry(r, i)))).not.toThrow();
+  });
+});
+
+/**
+ * Spec E §3: fire-and-forget refreshPending re-checks pending-like rows.
+ * The filter here mirrors the component's predicate exactly.
+ */
+describe('refreshPending filter (pending-like rows)', () => {
+  function isPendingLike(t: unknown): boolean {
+    if (!t || typeof t !== 'object') return false;
+    const rec = t as Record<string, unknown>;
+    const s = asString(rec.status);
+    if (s === 'pending' || s === 'unknown' || s === 'dropped') return true;
+    if (s === 'unaccepted' && rec.retryable === true) return true;
+    return false;
+  }
+
+  it('accepts pending, unknown, dropped', () => {
+    for (const status of ['pending', 'unknown', 'dropped']) {
+      expect(isPendingLike({ status })).toBe(true);
+    }
+  });
+  it('accepts unaccepted only when retryable', () => {
+    expect(isPendingLike({ status: 'unaccepted', retryable: true })).toBe(true);
+    expect(isPendingLike({ status: 'unaccepted', retryable: false })).toBe(false);
+    expect(isPendingLike({ status: 'unaccepted' })).toBe(false);
+  });
+  it('skips terminal and unknown-shape rows', () => {
+    expect(isPendingLike({ status: 'confirmed' })).toBe(false);
+    expect(isPendingLike({ status: 'rejected' })).toBe(false);
+    expect(isPendingLike({})).toBe(false); // no status → '' → not pending-like
+    expect(isPendingLike(null)).toBe(false);
   });
 });

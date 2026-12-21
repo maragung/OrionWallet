@@ -5,6 +5,7 @@ import {
   saveSettings,
   wipeEverything,
   closeDb,
+  getDb,
   type Settings,
 } from '../../src/wallet/storage';
 import { getNetworkDef } from '../../src/wallet/networks';
@@ -102,5 +103,83 @@ describe('wallet store — switchNetwork', () => {
 
     expect(useWalletStore.getState().settings?.network).toBe('mainnet');
     expect((await loadSettings()).network).toBe('mainnet');
+  });
+
+  // ── Transaction identity (spec B) ──────────────────────────────────────────
+
+  it('switchNetwork sets chainId + signingDomain and records the map', async () => {
+    await saveSettings(baseSettings);
+    useWalletStore.setState({ settings: baseSettings });
+
+    await useWalletStore.getState().switchNetwork(mainnet);
+
+    const stored = await loadSettings();
+    expect(stored.chainId).toBe('octra-mainnet');
+    expect(stored.signingDomain).toBe('octra-mainnet');
+    expect(stored.signingDomains?.['octra-mainnet']).toBe('octra-mainnet');
+  });
+
+  it('switchNetwork falls back to a remembered domain when the network def has none', async () => {
+    // Spec order: net.signingDomain ?? rememberedDomain(...). A preset always
+    // carries its own domain, so the map only matters for a custom network
+    // added without one — exactly when the user's earlier choice must survive.
+    await saveSettings({
+      ...baseSettings,
+      signingDomains: { 'my-chain': 'my-remembered-domain' },
+    });
+    const customNet = {
+      id: 'home',
+      name: 'Home node',
+      rpcUrl: 'http://10.0.0.5:8080',
+      explorerUrl: 'http://10.0.0.5:8080',
+      chainId: 'my-chain',
+    };
+    await useWalletStore.getState().switchNetwork(customNet);
+
+    const stored = await loadSettings();
+    expect(stored.chainId).toBe('my-chain');
+    expect(stored.signingDomain).toBe('my-remembered-domain');
+    expect(stored.signingDomains?.['my-chain']).toBe('my-remembered-domain');
+  });
+
+  it('fires ensureTxCacheIdentity when the identity changes', async () => {
+    await saveSettings(baseSettings);
+    useWalletStore.setState({ settings: baseSettings });
+    // Seed a tx-cache meta row for the devnet identity.
+    const { ensureTxCacheIdentity, TX_CACHE_SCHEMA } = await import('../../src/wallet/storage');
+    await ensureTxCacheIdentity(TX_CACHE_SCHEMA, devnet.rpcUrl, devnet.chainId ?? '');
+
+    await useWalletStore.getState().switchNetwork(mainnet);
+
+    // publishSettings fired the identity check fire-and-forget; wait for it.
+    await new Promise((r) => setTimeout(r, 50));
+    const db = await getDb();
+    const meta = (await db.get('tx-cache', 'meta:identity')) as {
+      rpcUrl?: string;
+      chainId?: string;
+    };
+    expect(meta?.rpcUrl).toBe(mainnet.rpcUrl);
+    expect(meta?.chainId).toBe('octra-mainnet');
+  });
+
+  it('fires ensureTxCacheIdentity on a chain-only change (same rpc)', async () => {
+    // The 0.07.00 regression: chain changed, rpc kept — the cache must still
+    // be re-stamped.
+    await saveSettings({ ...baseSettings, chainId: 'octra-devnet-9871-cluster' });
+    useWalletStore.setState({
+      settings: { ...baseSettings, chainId: 'octra-devnet-9871-cluster' },
+    });
+    const { ensureTxCacheIdentity, TX_CACHE_SCHEMA } = await import('../../src/wallet/storage');
+    await ensureTxCacheIdentity(TX_CACHE_SCHEMA, devnet.rpcUrl, 'octra-devnet-9871-cluster');
+
+    // Same rpc, different chain id, through a raw patch (Settings-panel path).
+    await useWalletStore
+      .getState()
+      .patchSettingsStore({ chainId: 'octra-mainnet', signingDomain: 'octra-mainnet' });
+    await new Promise((r) => setTimeout(r, 50));
+
+    const db = await getDb();
+    const meta = (await db.get('tx-cache', 'meta:identity')) as { chainId?: string };
+    expect(meta?.chainId).toBe('octra-mainnet');
   });
 });

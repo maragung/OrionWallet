@@ -21,9 +21,12 @@ import {
   type TransactionFields,
 } from '../tx/builder';
 import { isValidAddress } from '../crypto/address';
-import { putTxCache, listTxCache } from '../wallet/storage';
+import { putTxCache, listTxCache, getTxCache } from '../wallet/storage';
 import { fetchNextNonce } from './nonce';
 import { assertCanSign } from '../wallet/watch-only';
+import { applyPage } from '../wallet/ph-store';
+import { applyTransactionTerms, historyRow, type Frame, type TermsSource } from './public-history';
+import { resolveSigningOptionsFromRpc } from '../stealth/v5';
 
 export interface SendInputs {
   to: string;
@@ -89,11 +92,22 @@ export async function sendStandard(
   };
   if (inputs.message) fields.message = inputs.message;
 
-  const tx = signTransaction({
-    secretKey: wallet.sk,
-    publicKeyB64: wallet.pubB64,
-    fields,
-  });
+  // Signing options follow the wallet's settings (spec A call-site rule).
+  // resolveSigningOptionsFromRpc reads settings defensively, returns undefined
+  // when no non-empty chainId is configured (legacy signature, byte-identical
+  // to the historical canonical JSON), and THROWS when a configured profile
+  // cannot be verified against the node — the error surfaces here instead of
+  // silently signing legacy on mainnet.
+  const signOptions = await resolveSigningOptionsFromRpc(rpc);
+
+  const tx = signTransaction(
+    {
+      secretKey: wallet.sk,
+      publicKeyB64: wallet.pubB64,
+      fields,
+    },
+    signOptions,
+  );
 
   // Submit
   const submitResult = await rpc.submitTx(JSON.parse(buildTxJson(tx)));
@@ -161,10 +175,38 @@ export class HistoryFromCacheError extends Error {
 export async function getHistory(
   rpc: RpcClient,
   addr: string,
-  opts: { limit?: number; offset?: number; useCache?: boolean } = {},
+  opts: { limit?: number; offset?: number; useCache?: boolean; chainId?: string } = {},
 ): Promise<HistoryPage> {
   const r = await rpc.getHistory(addr, opts.limit ?? 50, opts.offset ?? 0);
-  if (r.ok && r.result) return r.result;
+  if (r.ok && r.result) {
+    // Persist to the public-history store when the node reports the full
+    // (indexed) history for this page. Wrapped in try/catch: the public store
+    // is an accelerator, never a dependency of the history view.
+    if (opts.chainId) {
+      try {
+        const limit = opts.limit ?? 50;
+        const offset = opts.offset ?? 0;
+        const confirmed = r.result.transactions.slice(0, limit).filter((t) => t.hash);
+        const frame: Frame = {
+          total: r.result.total,
+          offset,
+          count: confirmed.length,
+          limit,
+        };
+        if (confirmed.length > 0 && confirmed.length === r.result.transactions.length) {
+          await applyPage(
+            opts.chainId,
+            addr,
+            frame,
+            confirmed.map((t) => historyRow(t as unknown as Record<string, unknown>, asStatus(t))),
+          );
+        }
+      } catch {
+        // Never fail a successful history fetch because the cache refused.
+      }
+    }
+    return r.result;
+  }
   if (opts.useCache !== false) {
     const cached = await listTxCache(addr, opts.limit ?? 100);
     if (cached.length > 0) {
@@ -181,9 +223,100 @@ export async function getHistory(
   throw new Error(`getHistory failed: ${r.error ?? 'unknown'}`);
 }
 
+function asStatus(t: HistoryEntry): string {
+  return typeof t.status === 'string' && t.status ? t.status : 'pending';
+}
+
+/** Rows worth a follow-up octra_transaction lookup while they settle. */
+function isPendingLike(row: Record<string, unknown>): boolean {
+  const status = typeof row.status === 'string' ? row.status : '';
+  if (status === 'pending' || status === 'unknown' || status === 'dropped') return true;
+  if (status === 'unaccepted' && row.retryable === true) return true;
+  return false;
+}
+
+/**
+ * Re-check pending-like rows via octra_transaction and fold what the node now
+ * knows back into the rows (lookup wins), then re-put the tx cache. Returns
+ * the updated rows in input order; rows the lookup did not resolve are
+ * returned unchanged.
+ */
+export async function refreshHistoryRows(
+  rpc: RpcClient,
+  addr: string,
+  rows: HistoryEntry[],
+): Promise<HistoryEntry[]> {
+  const out: HistoryEntry[] = [];
+  for (const row of rows) {
+    const raw = row as unknown as Record<string, unknown>;
+    const hash = typeof raw.hash === 'string' ? raw.hash : '';
+    if (!hash || !isPendingLike(raw)) {
+      out.push(row);
+      continue;
+    }
+    let merged: HistoryEntry | null = null;
+    try {
+      const r = await rpc.rpcCall<unknown>('octra_transaction', [hash]);
+      if (r.ok && r.result && typeof r.result === 'object') {
+        const lookup = r.result as Record<string, unknown>;
+        const status = typeof lookup.status === 'string' ? lookup.status : '';
+        if (status && status !== 'pending') {
+          merged = mergeLookup(raw, lookup, hash);
+        }
+      }
+    } catch {
+      // Lookups are best-effort; keep the row as-is on transport faults.
+    }
+    const nextRow = merged ?? row;
+    out.push(nextRow);
+    // Re-put tx cache so the offline fallback path sees the same facts.
+    try {
+      const existing = await getTxCache(addr, hash);
+      await putTxCache({
+        key: `${addr}:${hash}`,
+        addr,
+        hash,
+        tx: nextRow,
+        receivedAt: existing?.receivedAt ?? Date.now(),
+      });
+    } catch {
+      // Cache write failures must not break the caller's state update.
+    }
+  }
+  return out;
+}
+
+/** Lookup-wins merge of a raw row with a fresh octra_transaction result. */
+function mergeLookup(
+  raw: Record<string, unknown>,
+  lookup: Record<string, unknown>,
+  hash: string,
+): HistoryEntry {
+  const ts =
+    typeof lookup.timestamp === 'number'
+      ? lookup.timestamp
+      : typeof lookup.rejected_at === 'number'
+        ? lookup.rejected_at
+        : raw.timestamp;
+  const err = (lookup.error ?? {}) as Record<string, unknown>;
+  const merged: Record<string, unknown> = { ...raw, ...lookup };
+  merged.hash = (typeof lookup.tx_hash === 'string' && lookup.tx_hash) || hash;
+  merged.timestamp = ts;
+  if (typeof err.reason === 'string') merged.reject_reason = err.reason;
+  if (typeof err.type === 'string') merged.reject_type = err.type;
+  const view = merged as unknown as HistoryEntry;
+  applyTransactionTerms(view as unknown as Record<string, unknown>, lookup, hash);
+  return view;
+}
+
 /** Fetch a single transaction by hash. */
 export async function getTx(rpc: RpcClient, hash: string): Promise<HistoryEntry> {
   const r = await rpc.getTx(hash);
   if (!r.ok || !r.result) throw new Error(`getTx failed: ${r.error ?? 'unknown'}`);
+  applyTransactionTerms(
+    r.result as unknown as Record<string, unknown>,
+    r.result as unknown as TermsSource,
+    hash,
+  );
   return r.result;
 }

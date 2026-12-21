@@ -8,6 +8,7 @@ import {
   submitWithPolicyGate,
   scanStealthOutputs,
   claimStealthOutput,
+  resolveSigningOptionsFromRpc,
   type DiscoveredStealthOutput,
 } from '../stealth/v5';
 import { base64Decode } from '../crypto/base64';
@@ -277,22 +278,30 @@ export function StealthPanel() {
         `v5 envelope: ${formatBytes(encryptedData.length)} · delta cipher + 2 range proofs + amount proof`,
       );
 
-      // Step 5: Sign — v5 hides the recipient and amount on-chain.
+      // Step 5: Sign — v5 hides the recipient and amount on-chain. The signing
+      // profile follows the node's reported domain when wallet settings carry
+      // a chain id (spec A); absent settings keep the legacy signature.
       await progress.begin('sign');
-      const tx = signTransaction({
-        secretKey: wallet.sk,
-        publicKeyB64: wallet.pubB64,
-        fields: {
-          from: wallet.addr,
-          to: 'stealth', // v5: recipient is NOT visible on-chain
-          amount: '0', // v5: amount is hidden inside the FHE envelope
-          nonce,
-          ou: fee,
-          timestamp: nowTs(),
-          op_type: 'stealth',
-          encrypted_data: encryptedData,
-        },
+      const stealthOptions = await resolveSigningOptionsFromRpc(rpc).catch((e: unknown) => {
+        throw new Error(`cannot resolve signing profile: ${(e as Error).message}`);
       });
+      const tx = signTransaction(
+        {
+          secretKey: wallet.sk,
+          publicKeyB64: wallet.pubB64,
+          fields: {
+            from: wallet.addr,
+            to: 'stealth', // v5: recipient is NOT visible on-chain
+            amount: '0', // v5: amount is hidden inside the FHE envelope
+            nonce,
+            ou: fee,
+            timestamp: nowTs(),
+            op_type: 'stealth',
+            encrypted_data: encryptedData,
+          },
+        },
+        stealthOptions,
+      );
       await progress.done('sign', `Signed · hash ${shorten(tx.hash, 12, 8)}`);
 
       // Step 6: Broadcast with the proof-policy gate (nothing sent when the

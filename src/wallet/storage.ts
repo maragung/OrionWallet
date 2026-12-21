@@ -14,6 +14,7 @@
  */
 import { openDB, type IDBPDatabase } from 'idb';
 import type { NetworkId, CustomNetworkDef } from './networks';
+import { DEVNET_NETWORK, knownNetwork } from './known-networks';
 
 const DB_NAME = 'orion-wallet';
 /** Pre-rebrand database name. Data is copied forward on first launch. */
@@ -113,6 +114,19 @@ export interface Settings {
   /** 'devnet' | 'mainnet' | <custom network id>. */
   network: NetworkId;
   theme: 'dark' | 'light' | 'system';
+  /**
+   * Transaction chain id, e.g. 'octra-mainnet'. '' (or absent, for records
+   * written before the field existed) = unconfigured; `normalizeNetworkSettings`
+   * fills it for known endpoints on load/patch.
+   */
+  chainId?: string;
+  /**
+   * Signing domain. Empty/absent means "use the chain id at signing time".
+   * normalizeNetworkSettings fills it for known endpoints.
+   */
+  signingDomain?: string;
+  /** Signing domain previously used per chain id (webcli remembered_domains). */
+  signingDomains?: Record<string, string>;
   lastUsedAddress?: string;
   explorerUrl?: string;
   language?: string; // LanguageCode
@@ -139,6 +153,22 @@ export interface Settings {
    * percent-encoded, so the browser only ever connects to the proxy.
    */
   rpcProxyUrl?: string;
+}
+
+/**
+ * Fill the transaction identity of settings that predate the chainId /
+ * signingDomain fields (port of webcli's network normalization).
+ *
+ * Idempotent: when chainId is empty/absent AND the rpcUrl matches a known
+ * network — one trailing slash tolerated, like knownNetwork — the table's
+ * chain id and signing domain are adopted. A non-empty chainId is NEVER
+ * overwritten: the user configured it, and their value wins over the table.
+ */
+export function normalizeNetworkSettings(s: Settings): Settings {
+  if (s.chainId) return s;
+  const known = knownNetwork(s.rpcUrl ?? '');
+  if (!known) return s;
+  return { ...s, chainId: known.chain, signingDomain: known.domain };
 }
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
@@ -565,15 +595,23 @@ export async function setActiveAccount(addr: string): Promise<Manifest> {
 export async function loadSettings(): Promise<Settings> {
   const db = await getDb();
   const s = (await db.get('settings', 'settings')) as Settings | undefined;
-  return (
-    s ?? {
+  if (!s) {
+    // Fresh install: devnet with its full transaction identity (a documented
+    // divergence from webcli, which defaults to mainnet — OrionWallet has
+    // always defaulted to devnet).
+    return {
       id: 'settings',
-      rpcUrl: 'https://devnet.octrascan.io/rpc',
+      rpcUrl: DEVNET_NETWORK.rpc,
       network: 'devnet',
       theme: 'dark',
       explorerUrl: 'https://devnet.octrascan.io',
-    }
-  );
+      chainId: DEVNET_NETWORK.chain,
+      signingDomain: DEVNET_NETWORK.domain,
+    };
+  }
+  // Records written before the identity fields existed get them filled here,
+  // so every reader sees a complete identity or an explicit ''.
+  return normalizeNetworkSettings(s);
 }
 
 export async function saveSettings(s: Settings): Promise<void> {
@@ -598,7 +636,10 @@ export async function patchSettings(patch: Partial<Settings>): Promise<Settings>
   try {
     const existing = (await tx.store.get('settings')) as Settings | undefined;
     const base = existing ?? (await loadSettings());
-    const next = { ...base, ...patch, id: 'settings' } as Settings;
+    // Normalize inside the same transaction that writes: a record that lost
+    // its identity fields (or never had them) is repaired before it is stored,
+    // and the callers of patchSettings see the repaired value.
+    const next = normalizeNetworkSettings({ ...base, ...patch, id: 'settings' } as Settings);
     await tx.store.put(next);
     return next;
   } finally {
@@ -631,7 +672,7 @@ export async function listTxCache(addr: string, limit: number = 100): Promise<Tx
   const db = await getDb();
   const all = (await db.getAll('tx-cache')) as TxCacheEntry[];
   return all
-    .filter((e) => e.addr === addr)
+    .filter((e) => e.addr === addr && !e.key.startsWith('meta:'))
     .sort((a, b) => b.receivedAt - a.receivedAt)
     .slice(0, limit);
 }
@@ -639,13 +680,101 @@ export async function listTxCache(addr: string, limit: number = 100): Promise<Tx
 export async function clearTxCache(addr?: string): Promise<void> {
   const db = await getDb();
   if (!addr) {
+    // Whole-store clear: the identity meta row is removed with everything
+    // else (ensureTxCacheIdentity rewrites it on the next call). This is the
+    // "changed network" path, where keeping stale identity would be wrong.
     await db.clear('tx-cache');
     return;
   }
   const all = (await db.getAll('tx-cache')) as TxCacheEntry[];
   for (const e of all) {
-    if (e.addr === addr) await db.delete('tx-cache', e.key);
+    // Never delete the identity meta row through the per-address variant:
+    // it belongs to the network, not to one address.
+    if (e.addr === addr && !e.key.startsWith('meta:')) await db.delete('tx-cache', e.key);
   }
+}
+
+// ===== Tx cache identity (port of webcli txcache.hpp ensure_identity) =====
+
+/**
+ * Layout version of the tx-cache. Bumping it is a breaking change for cached
+ * rows: ensureTxCacheIdentity sees a mismatch and clears the store.
+ */
+export const TX_CACHE_SCHEMA = 'v1_idb_addr_hash_index';
+
+/** Key of the identity meta row inside the tx-cache store. */
+const TX_CACHE_IDENTITY_KEY = 'meta:identity';
+
+/** The identity meta row: which network the cached transactions belong to. */
+export interface TxCacheIdentityMeta {
+  key: typeof TX_CACHE_IDENTITY_KEY;
+  schema: string;
+  rpcUrl: string;
+  chainId: string;
+  writtenAt: number;
+}
+
+/** Read the identity meta row, or null when the store was never sealed. */
+async function readTxCacheIdentity(db: IDBPDatabase): Promise<TxCacheIdentityMeta | null> {
+  const row = (await db.get('tx-cache', TX_CACHE_IDENTITY_KEY)) as TxCacheIdentityMeta | undefined;
+  return row ?? null;
+}
+
+/** Write (or overwrite) the identity meta row. */
+async function writeTxCacheIdentity(
+  db: IDBPDatabase,
+  schema: string,
+  rpcUrl: string,
+  chainId: string,
+): Promise<void> {
+  const meta: TxCacheIdentityMeta = {
+    key: TX_CACHE_IDENTITY_KEY,
+    schema,
+    rpcUrl,
+    chainId,
+    writtenAt: Date.now(),
+  };
+  await db.put('tx-cache', meta);
+}
+
+/**
+ * Stamp the tx cache with the network identity it must continue to match.
+ *
+ * Call it after every settings change that touches the transaction profile.
+ * All three fields must equal the stored meta row for the cache to be kept:
+ * schema, rpcUrl and chainId. Any mismatch clears the store and rewrites the
+ * meta for the new identity — this is the fix for webcli 0.07.00's regression
+ * where switching the chain id while keeping the same RPC silently served
+ * another network's cached transactions.
+ */
+export async function ensureTxCacheIdentity(
+  schema: string,
+  rpcUrl: string,
+  chainId: string,
+): Promise<'kept' | 'cleared'> {
+  const db = await getDb();
+  const existing = await readTxCacheIdentity(db);
+  if (
+    existing &&
+    existing.schema === schema &&
+    existing.rpcUrl === rpcUrl &&
+    existing.chainId === chainId
+  ) {
+    return 'kept';
+  }
+  if (existing) {
+    console.warn(
+      'txcache: identity mismatch schema = %s rpc = %s chain = %s, clearing',
+      existing.schema,
+      existing.rpcUrl,
+      existing.chainId,
+    );
+  }
+  // clearTxCache() with no address clears the whole store INCLUDING the old
+  // meta row; the rewrite below is what makes this idempotent.
+  await clearTxCache();
+  await writeTxCacheIdentity(db, schema, rpcUrl, chainId);
+  return 'cleared';
 }
 
 // ===== Stealth claim journal (v8 — webcli pending-claim protection) =====

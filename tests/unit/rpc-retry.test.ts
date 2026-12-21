@@ -8,6 +8,7 @@ import {
   rpcCondition,
   parseRetryAfter,
   rpcStateChanged,
+  rpcUnavailable,
   RPC_PAUSES,
   RPC_RETRY_AFTER_CAP,
   rpcWithRetry,
@@ -153,7 +154,7 @@ describe('rpc retry (port of rpc_retry.hpp)', () => {
   describe('rpcCondition', () => {
     it('uses the webcli wording', () => {
       expect(rpcCondition('capacity')).toBe('rpc capacity reached');
-      expect(rpcCondition('state')).toBe('committed state changed during read; retry');
+      expect(rpcCondition('state')).toBe('committed state changed during read, retry');
       expect(rpcCondition('network')).toBe('network unreachable');
     });
   });
@@ -270,5 +271,104 @@ describe('rpc retry (port of rpc_retry.hpp)', () => {
       expect(result.error).toContain('rpc capacity reached');
       expect(retries.some((l) => l.includes('window_exhausted'))).toBe(true);
     });
+  });
+});
+
+// ===== Extensions (webcli 0.07.00): 403 classification, rpcUnavailable =====
+
+describe('403 classification (answered HTTP 403)', () => {
+  it('classifies 403 as {fault:null, unsent:true, "403"} BEFORE capacity/gateway checks', () => {
+    // Body mentions capacity — must still be 403, never misread as queue-able.
+    const step = rpcStep({
+      threw: false,
+      status: 403,
+      body: '{"error":{"message":"capacity: forbidden"}}',
+    });
+    expect(step).toEqual({ fault: null, unsent: true, status: '403' });
+  });
+  it('403 is never retried (read or write)', () => {
+    const step = rpcStep({ threw: false, status: 403, body: '' });
+    expect(rpcRepeat(step, false)).toBe(false);
+    expect(rpcRepeat(step, true)).toBe(false);
+  });
+  it('non-403 paths are unchanged', () => {
+    expect(rpcStep({ threw: false, status: 429, body: CAPACITY_BODY })).toEqual({
+      fault: 'capacity',
+      unsent: true,
+      status: '429',
+    });
+  });
+});
+
+describe('rpcUnavailable', () => {
+  it('base sentence', () => {
+    expect(rpcUnavailable('octra_programInfo', '')).toBe(
+      'octra_programInfo is not available on this RPC (HTTP 403), choose another RPC in settings',
+    );
+  });
+  it('quotes a small JSON-RPC error.message', () => {
+    const body = JSON.stringify({ error: { code: 403, message: 'method disabled on this node' } });
+    expect(rpcUnavailable('octra_programInfo', body)).toBe(
+      'octra_programInfo is not available on this RPC (HTTP 403), choose another RPC in settings, RPC reply: method disabled on this node',
+    );
+  });
+  it('oversized body (>4096) stays silent', () => {
+    const body = JSON.stringify({ error: { message: 'x'.repeat(5000) } });
+    expect(rpcUnavailable('m', body)).toBe(
+      'm is not available on this RPC (HTTP 403), choose another RPC in settings',
+    );
+  });
+  it('non-JSON body stays silent', () => {
+    expect(rpcUnavailable('m', '<html>forbidden</html>')).toBe(
+      'm is not available on this RPC (HTTP 403), choose another RPC in settings',
+    );
+  });
+  it('empty error.message is not quoted', () => {
+    const body = JSON.stringify({ error: { message: '' } });
+    expect(rpcUnavailable('m', body)).toBe(
+      'm is not available on this RPC (HTTP 403), choose another RPC in settings',
+    );
+  });
+});
+
+describe('terminal message wording', () => {
+  it('write + unsent → ", nothing was sent" (comma; the answered-403 classifier is the unsent producer)', async () => {
+    const { result } = await rpcWithRetry(
+      'octra_submit',
+      async () => ({
+        kind: 'outcome' as const,
+        threw: false,
+        status: 403,
+        body: '',
+        headers: new Headers(),
+      }),
+      { sleep: async () => {}, random: () => 0, windowSec: 25 },
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error).toBe(
+      'octra_submit is not available on this RPC (HTTP 403), choose another RPC in settings, nothing was sent',
+    );
+  });
+  it('state message uses the comma', () => {
+    expect(rpcCondition('state')).toBe('committed state changed during read, retry');
+  });
+  it('403 terminal error is rpcUnavailable(method, body) and carries the body', async () => {
+    const body = JSON.stringify({ error: { message: 'denied here' } });
+    const { result } = await rpcWithRetry(
+      'octra_programInfo',
+      async () => ({
+        kind: 'outcome' as const,
+        threw: false,
+        status: 403,
+        body,
+        headers: new Headers(),
+      }),
+      { sleep: async () => {}, random: () => 0, windowSec: 25 },
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error).toBe(
+      'octra_programInfo is not available on this RPC (HTTP 403), choose another RPC in settings, RPC reply: denied here',
+    );
+    expect(result.body).toBe(body);
   });
 });

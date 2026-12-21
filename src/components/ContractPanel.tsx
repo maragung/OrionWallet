@@ -4,6 +4,7 @@ import { ProcessingModal } from './ProcessingModal';
 import { usePanelLoading } from '../hooks/usePanelLoading';
 import {
   signTransaction,
+  resolveSigningContext,
   buildTxJson,
   parseAmountRaw,
   recommendedOu,
@@ -12,6 +13,8 @@ import {
 } from '../tx/builder';
 import { isValidAddress } from '../crypto/address';
 import { fetchNextNonce } from '../api/nonce';
+import { measureCall, decideCallFee, terms, withDefault } from '../api/call-estimate';
+import type { CallEstimate } from '../api/call-estimate';
 import { ConfirmDialog } from './ConfirmDialog';
 import { extractMethods } from '../tx/abi';
 import { PanelSkeleton } from './PanelSkeleton';
@@ -20,7 +23,7 @@ import { Icon } from './icons/Icon';
 import { copyText } from '../utils/clipboard';
 
 export function ContractPanel() {
-  const { wallet, rpc, pushToast } = useWalletStore();
+  const { wallet, rpc, settings, pushToast } = useWalletStore();
   const panelLoading = usePanelLoading();
   const [tab, setTab] = useState<'deploy' | 'call'>('deploy');
   const [source, setSource] = useState(
@@ -37,8 +40,27 @@ export function ContractPanel() {
   const [callOu, setCallOu] = useState('');
   const [confirmAction, setConfirmAction] = useState<'deploy' | 'call' | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  /** Latest accepted call estimate (drives the confirm-dialog terms block). */
+  const [callEstimate, setCallEstimate] = useState<CallEstimate | null>(null);
+  /** Round counter for the confirm-dialog loop (max 2 re-opens on 'increase'). */
+  const [callRounds, setCallRounds] = useState(0);
 
   if (!wallet) return <PanelSkeleton title="Contracts" rows={3} />;
+
+  /**
+   * Canonical params text for the estimate call: the args field is user-typed
+   * JSON (object, array or scalar); the RPC wants a JSON ARRAY text. Reuses
+   * the same normalization as the existing sign path (encrypted_data), so
+   * what was estimated is exactly what gets signed.
+   */
+  const buildParamsJson = (argsText: string): string => {
+    try {
+      const v = argsText.trim() ? JSON.parse(argsText) : undefined;
+      return JSON.stringify(v === undefined ? [] : Array.isArray(v) ? v : [v]);
+    } catch {
+      return '[]';
+    }
+  };
 
   // Fee: use the custom OU if the user set one, else the recommended default.
   const deployFee = deployOu.trim() || recommendedOu('program_deploy', 0n);
@@ -80,12 +102,42 @@ export function ContractPanel() {
     setConfirmAction('deploy');
   };
 
-  const requestCall = () => {
+  const requestCall = async () => {
     if (!rpc) return pushToast('error', 'RPC not initialized');
+    if (!wallet) return pushToast('error', 'Wallet not unlocked');
     if (!isValidAddress(contractAddr)) return pushToast('error', 'Invalid contract address');
     if (!method) return pushToast('error', 'Method name required');
     if (!pin) return pushToast('error', 'PIN required');
-    setConfirmAction('call');
+
+    setCallRounds(0);
+    panelLoading.show('Estimating call', 'Fetching the call work estimate…');
+    try {
+      const est = await measureCall(
+        rpc,
+        wallet.addr,
+        '',
+        contractAddr,
+        method,
+        buildParamsJson(args),
+        parseAmountRaw(amount || '0'),
+      );
+      if (!est.ok) {
+        if (est.code === 110 && callOu.trim()) {
+          pushToast('warning', 'Call work estimate is unavailable, explicit OU was signed');
+          setCallEstimate(null);
+          setConfirmAction('call');
+        } else {
+          pushToast('error', `Call failed: ${est.error ?? 'Call work estimate is unavailable'}`);
+        }
+        return;
+      }
+      setCallEstimate(est.estimate);
+      setConfirmAction('call');
+    } catch (e) {
+      pushToast('error', `Call failed: ${(e as Error).message}`);
+    } finally {
+      panelLoading.hide();
+    }
   };
 
   const handleDeploy = async () => {
@@ -140,12 +192,12 @@ export function ContractPanel() {
 
   const handleCall = async () => {
     setConfirmAction(null);
-    if (!rpc) return pushToast('error', 'RPC not initialized');
+    if (!rpc || !wallet) return pushToast('error', 'RPC or wallet unavailable');
     if (!isValidAddress(contractAddr)) return pushToast('error', 'Invalid contract address');
     if (!method) return pushToast('error', 'Method name required');
     if (!pin) return pushToast('error', 'PIN required');
 
-    panelLoading.show('Calling contract', 'Signing and submitting the contract call…');
+    panelLoading.show('Calling contract', 'Estimating call work and signing…');
     try {
       let argsObj: unknown = undefined;
       try {
@@ -154,29 +206,111 @@ export function ContractPanel() {
         throw new Error('Args must be valid JSON');
       }
       const amountRaw = parseAmountRaw(amount || '0');
+      const paramsJson = buildParamsJson(args);
+      const explicitOu = callOu.trim();
       const nonce = await fetchNextNonce(rpc, wallet.addr);
-      const fee = callFeeRaw;
       const encryptedData = JSON.stringify({ method, args: argsObj });
 
-      const tx = signTransaction({
-        secretKey: wallet.sk,
-        publicKeyB64: wallet.pubB64,
-        fields: {
-          from: wallet.addr,
-          to: contractAddr,
-          amount: amountRaw,
-          nonce,
-          ou: fee,
-          timestamp: nowTs(),
-          op_type: 'program_call',
-          encrypted_data: encryptedData,
+      // 1. Fresh estimate before signing (the chain may have moved since the
+      // dialog was shown). The estimate shown in the dialog (callEstimate) is
+      // the "previous" round for the gate.
+      const est = await measureCall(
+        rpc,
+        wallet.addr,
+        '',
+        contractAddr,
+        method,
+        paramsJson,
+        amountRaw,
+      );
+      const estimate = est.ok ? est.estimate : undefined;
+      if (!est.ok) {
+        if (est.code === 110 && explicitOu) {
+          pushToast('warning', 'Call work estimate is unavailable, explicit OU was signed');
+        } else {
+          throw new Error(est.error ?? 'Call work estimate is unavailable');
+        }
+      }
+
+      // 2. Gate. 'below'/'invalid' abort; 'increase' re-fetches and re-opens
+      // the dialog with the new default (max 2 rounds); 'accept' signs.
+      if (estimate) {
+        const gate = decideCallFee(
+          estimate.ou_needed,
+          estimate.parent_root,
+          callEstimate ? callEstimate.parent_root : '',
+          callEstimate ? callEstimate.ou_needed : '',
+          explicitOu,
+        );
+        if (gate.state === 'below') {
+          throw new Error(
+            `selected ${explicitOu} OU is below ou_needed ${estimate.ou_needed} OU, the transaction was not sent`,
+          );
+        }
+        if (gate.state === 'invalid') {
+          throw new Error('Invalid confirmed call fee or estimate');
+        }
+        if (gate.state === 'increase') {
+          if (callRounds >= 2) throw new Error('Invalid confirmed call fee or estimate');
+          panelLoading.show('Estimating call', 'Call work changed, re-fetching the estimate…');
+          const re = await measureCall(
+            rpc,
+            wallet.addr,
+            '',
+            contractAddr,
+            method,
+            paramsJson,
+            amountRaw,
+          );
+          if (!re.ok) throw new Error(re.error ?? 'Call work estimate is unavailable');
+          setCallEstimate(re.estimate);
+          setCallRounds((n) => n + 1);
+          setConfirmAction('call');
+          return; // the finally block hides the loading modal
+        }
+      }
+
+      // 3. Fee: explicit OU wins; empty field falls back to the fresh
+      // estimate's ou_needed (withDefault semantics).
+      const fee = estimate ? withDefault(explicitOu, estimate) : explicitOu || callFeeRaw;
+
+      // 4. Sign. Thread SignOptions when settings carry a non-empty chain id;
+      // resolve errors surface to the user — no silent fallback.
+      let signOpts: Parameters<typeof signTransaction>[1] | undefined;
+      const s = (settings ?? {}) as { chainId?: string; signingDomain?: string };
+      const chainId = (s.chainId ?? '').trim();
+      if (chainId !== '') {
+        const ctx = await resolveSigningContext(
+          { chainId, signingDomain: (s.signingDomain ?? '').trim() || chainId },
+          rpc,
+        );
+        signOpts = { profile: ctx.profile, runtime: ctx.runtime, format: ctx.format };
+      }
+
+      const tx = signTransaction(
+        {
+          secretKey: wallet.sk,
+          publicKeyB64: wallet.pubB64,
+          fields: {
+            from: wallet.addr,
+            to: contractAddr,
+            amount: amountRaw,
+            nonce,
+            ou: fee,
+            timestamp: nowTs(),
+            op_type: 'program_call',
+            encrypted_data: encryptedData,
+          },
         },
-      });
+        signOpts,
+      );
 
       const submit = await rpc.submitTx(JSON.parse(buildTxJson(tx)));
       if (!submit.ok || !submit.result) throw new Error(`Submit failed: ${submit.error}`);
 
       setResult(tx.hash);
+      setCallEstimate(null);
+      setCallRounds(0);
       pushToast('success', `Contract called (hash=${tx.hash.slice(0, 12)}...)`);
     } catch (e) {
       pushToast('error', `Call failed: ${(e as Error).message}`);
@@ -447,12 +581,15 @@ export function ContractPanel() {
         cancelLabel="Cancel"
         onConfirm={handleCall}
         onCancel={() => setConfirmAction(null)}
-        details={[
-          `Contract: ${contractAddr}`,
-          `Method:   ${method}`,
-          `Amount:   ${amount || '0'} OCT`,
-          `Fee:      ${formatAmount(callFee)} OCT`,
-        ].join('\n')}
+        details={
+          [
+            `Contract: ${contractAddr}`,
+            `Method:   ${method}`,
+            `Amount:   ${amount || '0'} OCT`,
+            `Fee:      ${formatAmount(callFee)} OCT`,
+          ].join('\n') +
+          (callEstimate ? terms(callEstimate, callOu.trim() || callEstimate.ou_needed) : '')
+        }
       />
       <ProcessingModal
         open={panelLoading.loading}

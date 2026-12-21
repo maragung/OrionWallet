@@ -6,24 +6,97 @@ import { sign, verify } from '../crypto/ed25519';
 import { base64Decode, base64Encode } from '../crypto/base64';
 import { hexEncode } from '../crypto/hex';
 import { sha256 } from '../crypto/sha256';
-import { canonicalJsonForTx, computeTxHash, type TransactionFields } from './canonical-json';
+import {
+  canonicalJsonForTx,
+  computeTxHash,
+  signingJson,
+  txHash,
+  type TransactionFields,
+} from './canonical-json';
 import { buildNodeWireJson, type SignedTxLike } from '../sdk/wire-tx';
+import {
+  txFormat,
+  txProfile,
+  txSigningBytes,
+  type FeeLimits,
+  type TxFormat,
+  type TxProfile,
+} from './tx-signing';
+import type { RpcResult } from '../rpc/client';
 
-/** Operation types supported by Octra. */
+/** Operation types supported by Octra (wire strings as of 0.07.00). */
 export type OpType =
   | 'standard'
   | 'encrypt'
   | 'decrypt'
   | 'stealth'
+  | 'claim'
   | 'key_switch'
   | 'program_deploy'
+  | 'program_exec'
+  | 'multi_exec'
+  | 'upgrade'
+  | 'program_upgrade'
   | 'program_call'
   | 'call'
-  | 'circle_deploy'
-  | 'circle_update'
+  | 'deploy_circle'
+  | 'circle_program_update'
+  | 'circle_call'
   | 'circle_asset_put'
-  | 'circle_relay'
+  | 'circle_asset_put_encrypted'
+  | 'circle_sealed_slot_put'
+  | 'circle_slot_policy_put'
+  | 'circle_state_descriptor_put'
+  | 'circle_balance_cell_put'
+  | 'circle_register_cell_put'
+  | 'circle_transport_policy_put'
+  | 'circle_hfhe_policy_put'
+  | 'circle_key_grant'
+  | 'circle_key_extend'
+  | 'circle_key_revoke'
+  | 'circle_key_erase'
+  | 'circle_key_policy_put'
+  | 'circle_outbox_open'
+  | 'circle_ingress_commit'
+  | 'circle_relay_claim'
+  | 'circle_relay_cancel'
+  | 'circle_owner'
   | 'register_pvac';
+
+/**
+ * Signing options (webcli 0.07.00): thread a network profile + runtime report
+ * through signTransaction so the signature domain can follow the node's
+ * signing profile instead of always signing the historical canonical JSON.
+ * No options -> exactly the legacy behavior (byte-identical signatures).
+ */
+export interface SignOptions {
+  /** Wallet signing profile (chain id + explicit domain). */
+  profile?: TxProfile;
+  /** Signing format; with `runtime` this is derived via txFormat. */
+  format?: TxFormat;
+  /** Fee-order limits (measured program pricing). */
+  limits?: FeeLimits | null;
+  /** Node runtime report (octra_runtimeVersion result). */
+  runtime?: unknown;
+}
+
+/**
+ * Resolve the signing context from wallet settings + a live RPC.
+ * Calls octra_runtimeVersion; a failed call means the signature domain cannot
+ * be verified, so it throws rather than signing blind.
+ */
+export async function resolveSigningContext(
+  settings: { chainId: string; signingDomain: string },
+  rpc: { getRuntimeVersion(): Promise<RpcResult<unknown>> },
+): Promise<{ profile: TxProfile; runtime: unknown; format: TxFormat }> {
+  const profile = txProfile(settings.chainId, settings.signingDomain);
+  const r = await rpc.getRuntimeVersion();
+  if (!r.ok || r.result === undefined || r.result === null) {
+    throw new Error('cannot verify transaction RPC network');
+  }
+  const runtime = r.result;
+  return { profile, runtime, format: txFormat(profile, runtime, false) };
+}
 
 /** A complete Octra transaction with signature. */
 export interface Transaction extends TransactionFields {
@@ -48,11 +121,39 @@ export interface SignTxInputs {
 /** Sign a transaction.
  * Produces the canonical JSON, signs with Ed25519, and returns the full
  * signed transaction (with signature, hash, and public_key populated).
+ *
+ * With `options`: the signature follows the node's signing profile.
+ *   - format 'opening' (derived from `runtime` when given): sign the framed
+ *     signing bytes (label+chain+domain+body) and hash via txHash.
+ *   - format 'historical': sign the raw canonical JSON (byte-identical to
+ *     the no-options path, apart from hashJson-vs-canonical hash field).
+ * Without options: exactly the legacy behavior — nothing changes for existing
+ * callers, and every existing test must stay green unmodified.
  */
-export function signTransaction(inputs: SignTxInputs): Transaction {
-  const canon = canonicalJsonForTx(inputs.fields);
-  const sig = sign(canon, inputs.secretKey);
-  const hash = hexEncode(sha256(canon));
+export function signTransaction(inputs: SignTxInputs, options?: SignOptions): Transaction {
+  const limits = options?.limits ?? null;
+  let msg: Uint8Array;
+  let hash: string;
+  let format: TxFormat;
+  if (options && options.runtime !== undefined) {
+    format =
+      options.format ??
+      txFormat(options.profile ?? txProfile('', ''), options.runtime, limits != null);
+  } else {
+    format = options?.format ?? 'historical';
+  }
+  if (format === 'opening') {
+    msg = txSigningBytes(options!.profile ?? txProfile('', ''), inputs.fields, limits);
+    hash = txHash(inputs.fields, limits);
+  } else if (limits) {
+    // Historical fee order still signs over the fee-limits body.
+    msg = signingJson(inputs.fields, limits);
+    hash = txHash(inputs.fields, limits);
+  } else {
+    msg = canonicalJsonForTx(inputs.fields);
+    hash = hexEncode(sha256(msg));
+  }
+  const sig = sign(msg, inputs.secretKey);
   return {
     ...inputs.fields,
     // Node verifies via Base64.decode_exn(tx.signature) — must be base64, not hex.
@@ -63,14 +164,30 @@ export function signTransaction(inputs: SignTxInputs): Transaction {
 }
 
 /** Verify a transaction signature. */
-export function verifyTransaction(tx: Transaction): boolean {
+export function verifyTransaction(tx: Transaction, options?: SignOptions): boolean {
   try {
     const pub = base64Decode(tx.public_key);
     if (pub.length !== 32) return false;
     const sig = base64Decode(tx.signature);
     if (sig.length !== 64) return false;
-    const canon = canonicalJsonForTx(tx);
-    return verify(canon, sig, pub);
+    const limits = options?.limits ?? null;
+    let msg: Uint8Array;
+    let format: TxFormat;
+    if (options && options.runtime !== undefined) {
+      format =
+        options.format ??
+        txFormat(options.profile ?? txProfile('', ''), options.runtime, limits != null);
+    } else {
+      format = options?.format ?? 'historical';
+    }
+    if (format === 'opening') {
+      msg = txSigningBytes(options!.profile ?? txProfile('', ''), tx, limits);
+    } else if (limits) {
+      msg = signingJson(tx, limits);
+    } else {
+      msg = canonicalJsonForTx(tx);
+    }
+    return verify(msg, sig, pub);
   } catch {
     return false;
   }
@@ -84,8 +201,8 @@ export function verifyTransaction(tx: Transaction): boolean {
  * transformation, and it was previously reachable only from inside the wallet.
  * One implementation, shared — this wrapper keeps the existing call sites.
  */
-export function buildTxJson(tx: Transaction): string {
-  return buildNodeWireJson(tx as SignedTxLike);
+export function buildTxJson(tx: Transaction, limits?: FeeLimits | null): string {
+  return buildNodeWireJson(tx as SignedTxLike, limits ?? undefined);
 }
 
 /**
@@ -229,5 +346,21 @@ export function signRegisterRequest(
   return base64Encode(sign(msg, secretKey));
 }
 
-export { canonicalJsonForTx, computeTxHash };
+export { canonicalJsonForTx, computeTxHash, signingJson, txHash };
 export type { TransactionFields };
+export {
+  txFormat,
+  txLabel,
+  txOperationLabel,
+  txProfile,
+  txReportValue,
+  txSigningBytes,
+  txSigningDomain,
+  validateTxSettings,
+  TxInputError,
+  signForNetwork,
+  signFeeFields,
+  signFeeOrder,
+  checkProgramOffer,
+} from './tx-signing';
+export type { FeeLimits, TxFormat, TxProfile } from './tx-signing';

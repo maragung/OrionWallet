@@ -99,6 +99,7 @@ describe('wire-safe network info', () => {
       explorerUrl: PRESET_NETWORKS.devnet.explorerUrl,
       icon: PRESET_NETWORKS.devnet.icon,
       custom: false,
+      chainId: PRESET_NETWORKS.devnet.chainId,
     });
   });
 

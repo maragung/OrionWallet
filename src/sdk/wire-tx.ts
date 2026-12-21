@@ -41,7 +41,16 @@ export interface SignedTxLike {
   encrypted_data?: string;
   /** Local-only; deliberately dropped from the wire payload. */
   hash?: string;
+  /** Fee-order limits (webcli 0.07.00): replace `ou` on the wire. */
+  max_fee?: string;
+  vm_budget?: string;
   [extra: string]: unknown;
+}
+
+/** Fee-order limits for wire building. */
+export interface WireFeeLimits {
+  max_fee: string;
+  vm_budget: string;
 }
 
 /**
@@ -57,6 +66,8 @@ const PLACED_KEYS: ReadonlySet<string> = new Set([
   'amount',
   'nonce',
   'ou',
+  'max_fee',
+  'vm_budget',
   'timestamp',
   'op_type',
   'signature',
@@ -72,22 +83,38 @@ const PLACED_KEYS: ReadonlySet<string> = new Set([
  * Matches the node's `Transaction.to_yojson` (lib/core/transaction.ml):
  *   from, to_, amount, nonce, ou, timestamp, signature, op_type,
  *   [public_key], [message], [encrypted_data]
+ *
+ * With `limits` (fee order): `ou` is replaced by `max_fee`/`vm_budget` in the
+ * same position (after `nonce`), and an op_type of '' is written as 'standard'
+ * — both mirror what the signature covers, so the wire payload can never
+ * disagree with the signed bytes.
  */
-export function toNodeWireTx(tx: SignedTxLike): Record<string, unknown> {
+export function toNodeWireTx(tx: SignedTxLike, limits?: WireFeeLimits): Record<string, unknown> {
   // A `to_` already on the input wins over `to`: a caller that has done the
   // rename itself must not get its value silently replaced by an absent one.
   const recipient = typeof tx.to_ === 'string' ? tx.to_ : tx.to;
+  const feeOrder = limits !== undefined && limits !== null;
+  if (feeOrder && tx.ou !== undefined && tx.ou !== '') {
+    throw new Error('fee order must not contain exact OU');
+  }
+  const opType = feeOrder && tx.op_type === '' ? 'standard' : tx.op_type;
   const ordered: Array<[string, unknown]> = [
     ['from', tx.from],
     ['to_', recipient],
     ['amount', tx.amount],
     ['nonce', tx.nonce],
-    ['ou', tx.ou],
+  ];
+  if (feeOrder) {
+    ordered.push(['max_fee', limits!.max_fee], ['vm_budget', limits!.vm_budget]);
+  } else {
+    ordered.push(['ou', tx.ou]);
+  }
+  ordered.push(
     ['timestamp', tx.timestamp],
     ['signature', tx.signature],
-    ['op_type', tx.op_type],
+    ['op_type', opType],
     ['public_key', tx.public_key],
-  ];
+  );
   if (tx.message) ordered.push(['message', tx.message]);
   if (tx.encrypted_data) ordered.push(['encrypted_data', tx.encrypted_data]);
   for (const [k, v] of Object.entries(tx)) {
@@ -100,6 +127,6 @@ export function toNodeWireTx(tx: SignedTxLike): Record<string, unknown> {
 }
 
 /** `toNodeWireTx` as a JSON string, for transports that want the raw body. */
-export function buildNodeWireJson(tx: SignedTxLike): string {
-  return JSON.stringify(toNodeWireTx(tx));
+export function buildNodeWireJson(tx: SignedTxLike, limits?: WireFeeLimits): string {
+  return JSON.stringify(toNodeWireTx(tx, limits));
 }

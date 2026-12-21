@@ -5,7 +5,14 @@
  *
  * `isValidHttpUrl` is ported verbatim from webcli (main.cpp:267-276) so URL
  * validation matches the official client exactly.
+ *
+ * Transaction identity (chain id + signing domain) is OPTIONAL here on purpose:
+ * stored settings and hand-written test fixtures predate it. The preset values
+ * come from known-networks.ts — the single source — and
+ * `normalizeNetworkSettings` (storage.ts) fills stored settings the same way,
+ * so the three can never drift apart.
  */
+import { DEVNET_NETWORK, MAINNET_NETWORK } from './known-networks';
 
 /** A network identifier. Presets use 'devnet'/'mainnet'; custom use their id. */
 export type NetworkId = 'devnet' | 'mainnet' | (string & {});
@@ -14,6 +21,13 @@ export interface NetworkDef {
   id: NetworkId;
   name: string;
   rpcUrl: string;
+  /**
+   * Transaction chain id, e.g. 'octra-mainnet'. Presets always carry it (from
+   * known-networks); user-added networks capture it in the add form.
+   */
+  chainId?: string;
+  /** Signing domain. Falls back to the chain id at signing time when unset. */
+  signingDomain?: string;
   explorerUrl: string;
   /** Circle relayer endpoint (oct:// compute). Optional. */
   relayerUrl?: string;
@@ -23,19 +37,23 @@ export interface NetworkDef {
   custom?: boolean;
 }
 
-/** Built-in networks, keyed by id. */
+/** Built-in networks, keyed by id. Identity fields come from known-networks. */
 export const PRESET_NETWORKS: Record<'devnet' | 'mainnet', NetworkDef> = {
   devnet: {
     id: 'devnet',
     name: 'Devnet',
-    rpcUrl: 'https://devnet.octrascan.io/rpc',
+    rpcUrl: DEVNET_NETWORK.rpc,
+    chainId: DEVNET_NETWORK.chain,
+    signingDomain: DEVNET_NETWORK.domain,
     explorerUrl: 'https://devnet.octrascan.io',
     icon: '🧪',
   },
   mainnet: {
     id: 'mainnet',
     name: 'Mainnet',
-    rpcUrl: 'https://octra.network/rpc',
+    rpcUrl: MAINNET_NETWORK.rpc,
+    chainId: MAINNET_NETWORK.chain,
+    signingDomain: MAINNET_NETWORK.domain,
     explorerUrl: 'https://octrascan.io',
     icon: '🚀',
   },
@@ -73,6 +91,10 @@ export interface CustomNetworkDef {
   id: string;
   name: string;
   rpcUrl: string;
+  /** Transaction chain id, required in the add form. */
+  chainId?: string;
+  /** Signing domain; falls back to the chain id at signing time when unset. */
+  signingDomain?: string;
   explorerUrl: string;
   relayerUrl?: string;
   icon?: string;
@@ -112,6 +134,8 @@ export interface NetworkInfo {
   id: NetworkId;
   name: string;
   explorerUrl: string;
+  /** Transaction chain id when known ('' = unconfigured). */
+  chainId?: string;
   icon?: string;
   /** True when the wallet's owner added this network manually. */
   custom: boolean;
@@ -123,6 +147,7 @@ export function toNetworkInfo(def: NetworkDef): NetworkInfo {
     id: def.id,
     name: def.name,
     explorerUrl: def.explorerUrl,
+    ...(def.chainId ? { chainId: def.chainId } : {}),
     ...(def.icon ? { icon: def.icon } : {}),
     custom: def.custom === true,
   };

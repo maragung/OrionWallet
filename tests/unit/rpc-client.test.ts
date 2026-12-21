@@ -238,3 +238,177 @@ describe('RpcClient (JSON-RPC)', () => {
     expect(capturedParams).toEqual([{ from: 'oct123', to: 'oct456', amount: '1000' }]);
   });
 });
+
+// ===== Extensions (webcli 0.07.00 port): cipherReply, code/body, envelope =====
+
+/** Local mockResponse for the extension blocks (the one above is describe-scoped). */
+function mockJsonResponse(data: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    text: async () => JSON.stringify(data),
+    headers: new Headers({ 'Content-Type': 'application/json' }),
+  } as Response;
+}
+
+// ===== Extension describe blocks =====
+
+describe('RpcClient cipherReply (post-validation)', () => {
+  const CIPHER_ERR = 'invalid encrypted balance response for this wallet';
+  function cipherFetch(data: unknown, status = 200): typeof fetch {
+    return (async () => mockJsonResponse(data, status)) as typeof fetch;
+  }
+
+  it('passes a good reply through untouched', async () => {
+    const c = new RpcClient({
+      url: 'https://example.com/rpc',
+      fetchImpl: cipherFetch({
+        jsonrpc: '2.0',
+        result: { cipher: 'abc', address: 'octabc' },
+        id: 1,
+      }),
+    });
+    const r = await c.getEncryptedBalance('octabc', 'sig', 'pub');
+    expect(r.ok).toBe(true);
+    expect(r.result?.cipher).toBe('abc');
+  });
+
+  it('missing cipher → exact error', async () => {
+    const c = new RpcClient({
+      url: 'https://example.com/rpc',
+      fetchImpl: cipherFetch({ jsonrpc: '2.0', result: { address: 'octabc' }, id: 1 }),
+    });
+    const r = await c.getEncryptedBalance('octabc', 'sig', 'pub');
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe(CIPHER_ERR);
+  });
+
+  it('address mismatch → exact error', async () => {
+    const c = new RpcClient({
+      url: 'https://example.com/rpc',
+      fetchImpl: cipherFetch({
+        jsonrpc: '2.0',
+        result: { cipher: 'abc', address: 'octother' },
+        id: 1,
+      }),
+    });
+    const r = await c.getEncryptedBalance('octabc', 'sig', 'pub');
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe(CIPHER_ERR);
+  });
+
+  it('non-string address → exact error', async () => {
+    const c = new RpcClient({
+      url: 'https://example.com/rpc',
+      fetchImpl: cipherFetch({
+        jsonrpc: '2.0',
+        result: { cipher: 'abc', address: 42 },
+        id: 1,
+      }),
+    });
+    const r = await c.getEncryptedBalance('octabc', 'sig', 'pub');
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe(CIPHER_ERR);
+  });
+
+  it('absent address is fine', async () => {
+    const c = new RpcClient({
+      url: 'https://example.com/rpc',
+      fetchImpl: cipherFetch({ jsonrpc: '2.0', result: { cipher: 'abc' }, id: 1 }),
+    });
+    const r = await c.getEncryptedCipher('octabc');
+    expect(r.ok).toBe(true);
+    expect(r.result?.cipher).toBe('abc');
+  });
+
+  it('empty cipher string → exact error', async () => {
+    const c = new RpcClient({
+      url: 'https://example.com/rpc',
+      fetchImpl: cipherFetch({ jsonrpc: '2.0', result: { cipher: '' }, id: 1 }),
+    });
+    const r = await c.getEncryptedCipher('octabc');
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe(CIPHER_ERR);
+  });
+});
+
+describe('RpcResult code + body populated', () => {
+  it('JSON-RPC error carries code and raw body', async () => {
+    const body = JSON.stringify({
+      jsonrpc: '2.0',
+      error: { code: 110, message: 'estimate unavailable' },
+      id: 1,
+    });
+    const fetchImpl = (async () =>
+      ({
+        ok: true,
+        status: 200,
+        text: async () => body,
+        headers: new Headers(),
+      }) as Response) as typeof fetch;
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const r = await c.rpcCall('octra_programInfo', []);
+    expect(r.ok).toBe(false);
+    expect(r.code).toBe(110);
+    expect(r.body).toBe(body);
+    expect(r.error).toBe('estimate unavailable');
+  });
+});
+
+describe('error envelope liberalization', () => {
+  it('error-key envelope: message from `error` object', async () => {
+    const fetchImpl = (async () =>
+      mockJsonResponse({
+        jsonrpc: '2.0',
+        error: { code: -32601, message: 'method not found' },
+        id: 1,
+      })) as typeof fetch;
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const r = await c.rpcCall('nope', []);
+    expect(r.error).toBe('method not found');
+  });
+
+  it('non-string data is JSON.stringify-ed and appended', async () => {
+    const fetchImpl = (async () =>
+      mockJsonResponse({
+        jsonrpc: '2.0',
+        error: { code: -32602, message: 'invalid params', data: { why: 'batch too big' } },
+        id: 1,
+      })) as typeof fetch;
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const r = await c.rpcCall('nope', []);
+    expect(r.error).toBe('invalid params: {"why":"batch too big"}');
+  });
+
+  it('string data is appended verbatim', async () => {
+    const fetchImpl = (async () =>
+      mockJsonResponse({
+        jsonrpc: '2.0',
+        error: { code: -32602, message: 'invalid params', data: 'param 0 missing' },
+        id: 1,
+      })) as typeof fetch;
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const r = await c.rpcCall('nope', []);
+    expect(r.error).toBe('invalid params: param 0 missing');
+  });
+
+  it('data identical to base is not duplicated', async () => {
+    const fetchImpl = (async () =>
+      mockJsonResponse({
+        jsonrpc: '2.0',
+        error: { code: -32602, message: 'same', data: 'same' },
+        id: 1,
+      })) as typeof fetch;
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const r = await c.rpcCall('nope', []);
+    expect(r.error).toBe('same');
+  });
+
+  it('string error envelope (non-object error)', async () => {
+    const fetchImpl = (async () =>
+      mockJsonResponse({ jsonrpc: '2.0', error: 'plain string error', id: 1 })) as typeof fetch;
+    const c = new RpcClient({ url: 'https://example.com/rpc', fetchImpl });
+    const r = await c.rpcCall('nope', []);
+    expect(r.error).toBe('plain string error');
+  });
+});

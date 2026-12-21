@@ -53,6 +53,10 @@ export interface RpcResult<T = unknown> {
   status: number;
   result?: T;
   error?: string;
+  /** JSON-RPC error code from the response envelope (dropped before; estimate flows branch on it, e.g. 110/118). */
+  code?: number;
+  /** Raw response text — lets retry surfaces quote the node verbatim. */
+  body?: string;
 }
 
 let rpcIdCounter = 1;
@@ -75,11 +79,22 @@ function extractRpcError(parsed: unknown): string | null {
   if (!parsed || typeof parsed !== 'object' || !('error' in parsed)) return null;
   const err = (parsed as { error: unknown }).error;
   if (err && typeof err === 'object') {
-    const e = err as { code?: number; message?: string; data?: unknown };
-    const base = e.message ?? `RPC error code ${e.code}`;
-    // The node puts the actionable detail in `data` (e.g. which param is
-    // missing, or the batch-size limit), so keep it.
-    return typeof e.data === 'string' ? `${base}: ${e.data}` : base;
+    const e = err as { message?: unknown; data?: unknown };
+    // Liberalized (webcli rpc_io): accept any non-empty message-like value,
+    // then append `data` verbatim (string) or JSON-stringified (non-string).
+    const base = e.message ?? `RPC error`;
+    let out = String(base);
+    let detail = '';
+    if (typeof e.data === 'string') detail = e.data;
+    else if (e.data !== undefined && e.data !== null) {
+      try {
+        detail = JSON.stringify(e.data);
+      } catch {
+        detail = '';
+      }
+    }
+    if (detail && detail !== out) out = `${out}: ${detail}`;
+    return out;
   }
   return String(err);
 }
@@ -204,14 +219,21 @@ export class RpcClient {
             ok: false,
             status: res.status,
             error: `Non-JSON response (${res.status}): ${text.slice(0, 200)}`,
+            body: text,
           },
         };
       }
 
       if (!res.ok) {
         // Hand HTTP-level transients to the retry classifier; everything else
-        // is terminal.
-        if (res.status === 429 || res.status === 503 || (res.status >= 520 && res.status <= 524)) {
+        // is terminal. 403 goes to the classifier too: retry.ts makes it a
+        // never-retried, distinctly-worded unavailability.
+        if (
+          res.status === 403 ||
+          res.status === 429 ||
+          res.status === 503 ||
+          (res.status >= 520 && res.status <= 524)
+        ) {
           return {
             kind: 'outcome',
             threw: false,
@@ -226,7 +248,10 @@ export class RpcClient {
               ? ((parsed as { error: { message?: string } }).error?.message ?? `HTTP ${res.status}`)
               : String((parsed as { error: unknown }).error)
             : `HTTP ${res.status}`;
-        return { kind: 'result', result: { ok: false, status: res.status, error: errMsg } };
+        return {
+          kind: 'result',
+          result: { ok: false, status: res.status, error: errMsg, body: text },
+        };
       }
 
       // Check for JSON-RPC error
@@ -248,7 +273,9 @@ export class RpcClient {
           result: {
             ok: false,
             status: res.status,
-            error: rpcErr?.message ?? `RPC error code ${rpcErr?.code}`,
+            error: extractRpcError(parsed) ?? `RPC error code ${rpcErr?.code}`,
+            code: typeof rpcErr?.code === 'number' ? rpcErr.code : undefined,
+            body: text,
           },
         };
       }
@@ -485,13 +512,58 @@ export class RpcClient {
     addr: string,
     sigB64: string,
     pubB64: string,
+    timeoutMs: number = 25_000,
   ): Promise<RpcResult<{ cipher: string }>> {
-    return this.rpcCall<{ cipher: string }>('octra_encryptedBalance', [addr, sigB64, pubB64]);
+    return this.cipherReply(
+      this.rpcCall<{ cipher: string }>('octra_encryptedBalance', [addr, sigB64, pubB64], timeoutMs),
+      addr,
+    );
   }
 
   /** Get the unauthenticated encrypted cipher for an address. */
-  async getEncryptedCipher(addr: string): Promise<RpcResult<{ cipher: string }>> {
-    return this.rpcCall<{ cipher: string }>('octra_encryptedCipher', [addr]);
+  async getEncryptedCipher(
+    addr: string,
+    timeoutMs: number = 25_000,
+  ): Promise<RpcResult<{ cipher: string }>> {
+    return this.cipherReply(
+      this.rpcCall<{ cipher: string }>('octra_encryptedCipher', [addr], timeoutMs),
+      addr,
+    );
+  }
+
+  /**
+   * Post-validate an encrypted-balance/cipher reply (webcli rpc_io.hpp):
+   * an ok result must carry a `cipher` string, and when the node echoes an
+   * `address` it must be a string equal to the wallet's — otherwise the body
+   * belongs to a different account and must not be decrypted into this wallet.
+   * A missing `address` is fine (some nodes omit it).
+   */
+  private async cipherReply<T extends { cipher?: unknown; address?: unknown }>(
+    call: Promise<RpcResult<T>>,
+    addr: string,
+  ): Promise<RpcResult<T>> {
+    const r = await call;
+    if (!r.ok || !r.result) return r;
+    const { cipher, address } = r.result;
+    if (typeof cipher !== 'string' || !cipher) {
+      return {
+        ...r,
+        ok: false,
+        result: undefined,
+        error: 'invalid encrypted balance response for this wallet',
+      };
+    }
+    if (address !== undefined && address !== null) {
+      if (typeof address !== 'string' || address !== addr) {
+        return {
+          ...r,
+          ok: false,
+          result: undefined,
+          error: 'invalid encrypted balance response for this wallet',
+        };
+      }
+    }
+    return r;
   }
 
   /** Get the registered PVAC (FHE) public key for an address. */
@@ -672,6 +744,115 @@ export class RpcClient {
   /** Get staging area view (pending transactions). */
   async getStagingView(): Promise<RpcResult<unknown>> {
     return this.rpcCall<unknown>('staging_view', []);
+  }
+
+  // ===== Call work estimates & quotes (webcli 0.07.00, measure_call) =====
+
+  /**
+   * Call work estimate for a plain contract call.
+   * Mirrors RpcClient::get_call_work_estimate → octra_programInfo
+   * [addr,'call_work',method,params,caller,amount]; 10 s budget.
+   */
+  async getCallWorkEstimate(
+    addr: string,
+    method: string,
+    params: string,
+    caller: string,
+    amount: string,
+  ): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>(
+      'octra_programInfo',
+      [addr, 'call_work', method, params, caller, amount],
+      10_000,
+    );
+  }
+
+  /**
+   * Call work estimate for a circle program call.
+   * Mirrors RpcClient::get_circle_call_work_estimate → octra_circleInfo
+   * [circleId,'call_work',method,params,caller,amount]; 10 s budget.
+   */
+  async getCircleCallWorkEstimate(
+    circleId: string,
+    method: string,
+    params: string,
+    caller: string,
+    amount: string,
+  ): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>(
+      'octra_circleInfo',
+      [circleId, 'call_work', method, params, caller, amount],
+      10_000,
+    );
+  }
+
+  /** Recommended fee for a contract call: octra_recommendedFee(['call']). */
+  async getCallQuote(): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_recommendedFee', ['call'], 10_000);
+  }
+
+  /** Recommended fee for a circle program call: octra_recommendedFee(['circle_call']). */
+  async getCircleCallQuote(): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_recommendedFee', ['circle_call'], 10_000);
+  }
+
+  /** Circle info (identity, work caps, OU policy): octra_circleInfo([circleId]). */
+  async getCircleInfo(circleId: string): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_circleInfo', [circleId]);
+  }
+
+  /**
+   * Authenticated circle program info.
+   * `sig` is produced by the caller over the circleClient frameV2 framing
+   * (see src/api/call-estimate.ts circleProgramInfoSig), which this method
+   * only forwards — the client never sees the wallet keys.
+   */
+  async getCircleProgramInfoAuth(
+    circleId: string,
+    addr: string,
+    pubB64: string,
+    sig: string,
+  ): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_circleProgramInfoAuth', [circleId, addr, pubB64, sig]);
+  }
+
+  /** Authenticated circle view call (read-only program method). */
+  async circleViewAuth(
+    circleId: string,
+    method: string,
+    paramsJson: string,
+    addr: string,
+    pubB64: string,
+    sig: string,
+  ): Promise<RpcResult<unknown>> {
+    return this.rpcCall<unknown>('octra_circleViewAuth', [
+      circleId,
+      method,
+      paramsJson,
+      addr,
+      pubB64,
+      sig,
+      false,
+    ]);
+  }
+
+  /**
+   * Compile AML with the program flag set. `program: true` is what makes the
+   * node return `deploy_payload` — required by the deploy flow. The legacy
+   * compileAml (no flag) is kept for callers that only need bytecode+abi.
+   */
+  async compileAmlProgram(
+    source: string,
+  ): Promise<RpcResult<{ bytecode?: string; abi?: unknown; deploy_payload?: unknown }>> {
+    return this.rpcCall<{ bytecode?: string; abi?: unknown; deploy_payload?: unknown }>(
+      'octra_compileAml',
+      [{ source, program: true }],
+    );
+  }
+
+  /** Look up a transaction by hash (alias of getTx, for outcome polling). */
+  async getTxByHash(hash: string): Promise<RpcResult<HistoryEntry>> {
+    return this.rpcCall<HistoryEntry>('octra_transaction', [hash]);
   }
 }
 

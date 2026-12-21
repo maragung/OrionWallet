@@ -13,8 +13,16 @@
 import { create } from 'zustand';
 import type { Wallet } from '../wallet/wallet';
 import { RpcClient } from '../rpc/client';
-import { loadSettings, patchSettings, saveSettings, type Settings } from '../wallet/storage';
+import {
+  loadSettings,
+  patchSettings,
+  saveSettings,
+  ensureTxCacheIdentity,
+  TX_CACHE_SCHEMA,
+  type Settings,
+} from '../wallet/storage';
 import type { NetworkDef } from '../wallet/networks';
+import { rememberedDomain } from '../wallet/known-networks';
 import {
   hasUnlockSession,
   saveUnlockSession,
@@ -34,6 +42,40 @@ export interface Toast {
 }
 
 export type PvacStatus = 'idle' | 'loading' | 'ready' | 'failed' | 'unavailable';
+
+/**
+ * The transaction profile a signature is made under: chain id plus signing
+ * domain. Local inline twin of tx/tx-signing.ts's TxProfile (owned by Agent A,
+ * created concurrently — a broken import here would take the whole store down,
+ * so the six lines are duplicated on purpose; delete when the import is safe).
+ *
+ * The domain falls back to the chain id when unset (webcli semantics), the
+ * label must be a non-empty chain label, and both are trimmed.
+ */
+export interface TxProfile {
+  chain: string;
+  domain: string;
+}
+
+/** Signed label charset: letters, digits, colon and dash (webcli label rules). */
+const TX_LABEL_RE = /^[A-Za-z0-9:-]+$/;
+
+/** Max label length accepted for chain id / signing domain (webcli: 64). */
+const TX_LABEL_MAX = 64;
+
+/**
+ * Derive the transaction profile from settings. Returns null when the chain
+ * id is unconfigured or the label is invalid — callers must refuse to sign
+ * rather than guess a network the user never chose.
+ */
+export function currentTxProfile(s: Settings): TxProfile | null {
+  const chain = (s.chainId ?? '').trim();
+  if (!chain) return null;
+  if (chain.length > TX_LABEL_MAX || !TX_LABEL_RE.test(chain)) return null;
+  const domain = (s.signingDomain ?? '').trim() || chain;
+  if (domain.length > TX_LABEL_MAX || !TX_LABEL_RE.test(domain)) return null;
+  return { chain, domain };
+}
 
 interface WalletStoreState {
   // Wallet state
@@ -132,11 +174,30 @@ type StoreGet = () => WalletStoreState;
 
 /**
  * Publish settings that are already persisted: rebuild the RPC client for the
- * endpoint they name, refresh the header badge, and re-seal the live unlock
+ * endpoint they name, refresh the header badge, re-seal the live unlock
  * session (auto-lock timing lives in settings, so a change has to reach the
- * session already open rather than only the next unlock).
+ * session already open rather than only the next unlock), and re-check the
+ * tx-cache identity so cached transactions are dropped when the network moves.
  */
 function publishSettings(s: Settings, set: StoreSet, get: StoreGet): void {
+  const prev = get().settings;
+  // Diff BEFORE set(): after set() the store's own settings ARE `s`, and the
+  // previous identity is gone. Nothing may read it later.
+  if (
+    prev &&
+    (prev.rpcUrl !== s.rpcUrl ||
+      (prev.chainId ?? '') !== (s.chainId ?? '') ||
+      (prev.signingDomain ?? '') !== (s.signingDomain ?? ''))
+  ) {
+    // Fire-and-forget by design: publishSettings is synchronous and runs on
+    // every settings write; blocking here would stall the UI on IndexedDB.
+    void ensureTxCacheIdentity(TX_CACHE_SCHEMA, s.rpcUrl, s.chainId ?? '').catch((e) =>
+      console.error('tx-cache identity check failed:', e),
+    );
+    if (prev.rpcUrl !== s.rpcUrl) {
+      console.info(`txcache cleared: rpc changed ${prev.rpcUrl} -> ${s.rpcUrl}`);
+    }
+  }
   const warning = rpcWarningFor(s);
   set({
     settings: s,
@@ -419,14 +480,24 @@ export const useWalletStore = create<WalletStoreState>((set, get) => ({
     // claiming the default network and the change event below has a real "from".
     if (!known) set({ settings: current });
     if (current.network === net.id) return;
+    // The domain for the new chain: an explicitly remembered one wins, else
+    // the network definition's own domain, else '' (falls back to the chain id
+    // at signing time).
+    const domain = net.signingDomain || rememberedDomain(current, net.chainId ?? '');
     // Patch rather than write the whole record back: the language switcher and
     // the Settings panel write independently, and putting this snapshot back
     // wholesale would silently revert whatever they changed meanwhile.
+    const signingDomains = net.chainId
+      ? { ...(current.signingDomains ?? {}), [net.chainId]: domain }
+      : current.signingDomains;
     const next = await patchSettings({
       network: net.id,
       rpcUrl: net.rpcUrl,
       explorerUrl: net.explorerUrl,
       relayerUrl: net.relayerUrl ?? '',
+      chainId: net.chainId,
+      signingDomain: domain,
+      ...(signingDomains ? { signingDomains } : {}),
     });
     publishSettings(next, set, get);
   },

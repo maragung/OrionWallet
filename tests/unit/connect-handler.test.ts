@@ -481,6 +481,7 @@ describe('ConnectHandler: custom networks', () => {
       explorerUrl: 'https://devnet.octrascan.io',
       icon: '🧪',
       custom: false,
+      chainId: 'octra-devnet-9871-cluster',
     });
   });
 

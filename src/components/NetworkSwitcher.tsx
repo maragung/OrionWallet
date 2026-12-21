@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useWalletStore } from '../store/wallet-store';
 import { useI18n } from '../i18n/useI18n';
 import { allNetworks, getNetworkDef, type NetworkDef, type NetworkId } from '../wallet/networks';
+import { knownNetwork } from '../wallet/known-networks';
 import { useAnchoredMenu } from '../hooks/useAnchoredMenu';
 import { Icon } from './icons/Icon';
 import { networkIcon } from './icons/network-icon';
@@ -37,6 +38,16 @@ export function NetworkSwitcher() {
   const currentId: NetworkId = settings?.network ?? 'devnet';
   const currentDef = getNetworkDef(currentId, settings?.customNetworks) ?? networks[0]!;
 
+  // Identity warning: the transaction chain id is missing, or it disagrees with
+  // what the current RPC endpoint is known to be. Custom networks with a chain
+  // id set cannot be verified, so they do not warn.
+  const known = settings?.rpcUrl ? knownNetwork(settings.rpcUrl) : null;
+  const identityWarning =
+    !settings?.chainId || (known !== null && known.chain !== settings.chainId);
+  const pillTitle = identityWarning
+    ? `${t('network.chainIdMissing')}${settings?.rpcUrl ? ` — ${settings.rpcUrl}` : ''}`
+    : (settings?.rpcUrl ?? '');
+
   const select = async (net: NetworkDef) => {
     setOpen(false);
     // Only skip when the active network is actually known. `currentId` falls back
@@ -62,7 +73,7 @@ export function NetworkSwitcher() {
         ref={anchorRef}
         className="chip network-pill"
         onClick={() => setOpen(!open)}
-        title={settings?.rpcUrl ?? ''}
+        title={pillTitle}
         aria-label={`${t('network.label')}: ${currentDef.name}`}
         aria-haspopup="menu"
         aria-busy={switching}
@@ -74,6 +85,7 @@ export function NetworkSwitcher() {
           className={switching ? 'icon-spin' : undefined}
         />
         <span className="chip-text">{currentDef.name.toUpperCase()}</span>
+        {identityWarning && <Icon name="alert-triangle" size={12} className="warn-text" />}
         <Icon name="chevron-down" size={14} className="muted" />
       </button>
 
@@ -105,6 +117,7 @@ export function NetworkSwitcher() {
                     <span>{net.name.toUpperCase()}</span>
                     <span className="menu-item-sub mono">
                       {net.rpcUrl.replace(/^https?:\/\//, '')}
+                      {net.chainId ? ` · ${net.chainId}` : ''}
                     </span>
                   </span>
                   {isActive && <Icon name="check" size={16} />}

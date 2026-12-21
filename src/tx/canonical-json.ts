@@ -249,3 +249,152 @@ export function computeTxHash(tx: TransactionFields): string {
   const canon = canonicalJsonForTx(tx);
   return hexEncode(sha256(canon));
 }
+
+// ─── Money / signing / hash JSON (webcli 0.07.00, spec A) ───────────────────
+
+/** Fee-order limits replacing the exact-`ou` field. */
+export interface FeeLimitsLike {
+  max_fee: string;
+  vm_budget: string;
+}
+
+/**
+ * Format a timestamp as the canonical float text (Yojson `Float`).
+ * 1700000000.0 -> '1700000000.0', 0.25 -> '0.25'.
+ */
+export function formatTimestamp(ts: number): string {
+  return formatFloat(ts);
+}
+
+/**
+ * Decimal whole-unit text: digits only, leading zeros stripped ('0012' ->
+ * '12'). Anything else throws — amounts and fees are signed as decimal whole
+ * units, and accepting '1e6' or '0x10' here would sign a different value than
+ * the one the user approved.
+ */
+export function decimalText(v: unknown): string {
+  if (typeof v !== 'string' || v.length === 0) {
+    throw new Error('transaction amount and fee must use decimal whole units');
+  }
+  if (!/^[0-9]+$/.test(v)) {
+    throw new Error('transaction amount and fee must use decimal whole units');
+  }
+  const stripped = v.replace(/^0+(?=\d)/, '');
+  return stripped;
+}
+
+/**
+ * Fee-order numeric field: decimalText plus the network length bound.
+ * max_fee / vm_budget ride in fee-order framing, where every text field is
+ * capped at 1024 bytes.
+ */
+export function feeTerm(v: unknown): string {
+  const t = decimalText(v);
+  if (t.length > 1024) {
+    throw new Error('fee order numeric field exceeds network length');
+  }
+  return t;
+}
+
+/**
+ * Money JSON (money_json): the fee-bearing subset of the canonical form.
+ * Exact field order:
+ *   {"from":…,"to_":…,"amount":<decimalText>,"nonce":<int>,
+ *    (limits ? "max_fee":"<feeTerm>","vm_budget":"<feeTerm>" : "ou":"<decimalText>"),
+ *    ,"timestamp":<formatTimestamp>
+ * With limits, an exact OU is a contradiction — the tx says "no fixed fee"
+ * and "this exact fee" at once — so it is refused rather than silently dropped.
+ */
+export function moneyJson(tx: TransactionFields, limits?: FeeLimitsLike | null): string {
+  if (limits) {
+    if (tx.ou !== undefined && tx.ou !== '') {
+      throw new Error('fee order must not contain exact OU');
+    }
+    return (
+      `{"from":${JSON.stringify(tx.from)}` +
+      `,"to_":${JSON.stringify(tx.to)}` +
+      `,"amount":${JSON.stringify(decimalText(tx.amount))}` +
+      `,"nonce":${tx.nonce}` +
+      `,"max_fee":${JSON.stringify(feeTerm(limits.max_fee))}` +
+      `,"vm_budget":${JSON.stringify(feeTerm(limits.vm_budget))}` +
+      `,"timestamp":${formatTimestamp(tx.timestamp)}`
+    );
+  }
+  return (
+    `{"from":${JSON.stringify(tx.from)}` +
+    `,"to_":${JSON.stringify(tx.to)}` +
+    `,"amount":${JSON.stringify(decimalText(tx.amount))}` +
+    `,"nonce":${tx.nonce}` +
+    `,"ou":${JSON.stringify(decimalText(tx.ou))}` +
+    `,"timestamp":${formatTimestamp(tx.timestamp)}`
+  );
+}
+
+/**
+ * Signing JSON (signing_json): moneyJson + op_type (+ encrypted_data, message).
+ * Empty op_type is signed as 'standard'. Without limits this is byte-identical
+ * to canonicalJsonForTx — asserted in tests — so historical signatures never
+ * change.
+ */
+export function signingJson(tx: TransactionFields, limits?: FeeLimitsLike | null): Uint8Array {
+  const opType = tx.op_type === '' ? 'standard' : tx.op_type;
+  let out = moneyJson(tx, limits);
+  out += `,"op_type":${JSON.stringify(opType)}`;
+  if (tx.encrypted_data !== undefined && tx.encrypted_data !== '') {
+    out += `,"encrypted_data":${JSON.stringify(tx.encrypted_data)}`;
+  }
+  if (tx.message !== undefined && tx.message !== '') {
+    out += `,"message":${JSON.stringify(tx.message)}`;
+  }
+  out += '}';
+  return new TextEncoder().encode(out);
+}
+
+/**
+ * Hash JSON (hash_json): the full signed record the node re-hashes.
+ * moneyJson + signature + op_type + public_key + message + encrypted_data.
+ * Empty/absent optional fields render as bare `null` (never omitted, never '').
+ * The signature is always the EMPTY string here: the hash field of a tx is
+ * computed before the signature exists, and it is what the signature is later
+ * verified against — including a real signature here would be circular.
+ */
+export function hashJson(
+  tx: TransactionFields,
+  limits?: FeeLimitsLike | null,
+  hashSignature?: string,
+): string {
+  const opType = tx.op_type === '' ? 'standard' : tx.op_type;
+  const sig =
+    hashSignature !== undefined
+      ? hashSignature
+      : tx.signature && tx.signature !== ''
+        ? tx.signature
+        : '';
+  const pub = tx.public_key && tx.public_key !== '' ? JSON.stringify(tx.public_key) : 'null';
+  const msg = tx.message !== undefined && tx.message !== '' ? JSON.stringify(tx.message) : 'null';
+  const enc =
+    tx.encrypted_data !== undefined && tx.encrypted_data !== ''
+      ? JSON.stringify(tx.encrypted_data)
+      : 'null';
+  return (
+    moneyJson(tx, limits) +
+    `,"signature":${JSON.stringify(sig)}` +
+    `,"op_type":${JSON.stringify(opType)}` +
+    `,"public_key":${pub}` +
+    `,"message":${msg}` +
+    `,"encrypted_data":${enc}` +
+    '}'
+  );
+}
+
+/**
+ * sha256 hex of hashJson — the `hash` field of a signed transaction.
+ * The hash input always carries the EMPTY signature: the hash is computed
+ * before the signature exists (it is what the signature is verified against),
+ * so including a real signature here would be circular. Golden (vectors):
+ *   limits (max_fee 300000, vm_budget 500, op call): 46835a7c…
+ *   no limits: d301d017…
+ */
+export function txHash(tx: TransactionFields, limits?: FeeLimitsLike | null): string {
+  return hexEncode(sha256(new TextEncoder().encode(hashJson(tx, limits, ''))));
+}

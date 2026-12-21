@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useWalletStore } from '../store/wallet-store';
-import { getHistory, HistoryFromCacheError } from '../api/send';
+import { getHistory, HistoryFromCacheError, refreshHistoryRows } from '../api/send';
 import { formatAmount } from '../tx/builder';
 import type { HistoryEntry } from '../rpc/client';
 import { InfoHint } from './Tooltip';
@@ -30,6 +30,10 @@ interface SafeEntry {
   opType: string;
   status: string;
   timestamp: number | null;
+  /** Optional settlement terms surfaced by octra_transaction lookups. */
+  stageStatus: string;
+  maxFee: string;
+  feeCharged: string;
 }
 
 function asString(value: unknown): string {
@@ -42,17 +46,32 @@ function normalizeEntry(raw: unknown, index: number): SafeEntry {
   const tx = (raw ?? {}) as Partial<HistoryEntry>;
   const hash = asString(tx.hash);
   const rawTs = typeof tx.timestamp === 'number' ? tx.timestamp : Number(tx.timestamp);
+  const terms = tx as Record<string, unknown>;
+  const stage = asString(terms.stage_status);
+  const maxFeeRaw = terms.max_fee;
+  const feeChargedRaw = terms.fee_charged_raw;
   return {
     key: hash || `entry-${index}`,
     hash,
     from: asString(tx.from),
     recipient: asString(tx.to_ ?? tx.to),
     amount: formatAmount(tx.amount),
-    fee: formatAmount(tx.ou),
+    // '' when the row carries no ou: a formatted '0' is truthy and would mask
+    // the max_fee fallback in displayFee (spec E §3 fee chain).
+    fee: asString(tx.ou) === '' ? '' : formatAmount(tx.ou),
     opType: asString(tx.op_type) || 'unknown',
     status: asString(tx.status) || 'pending',
     timestamp: Number.isFinite(rawTs) && rawTs > 0 ? rawTs : null,
+    stageStatus: stage,
+    maxFee: typeof maxFeeRaw === 'string' && maxFeeRaw ? formatAmount(maxFeeRaw) : '',
+    feeCharged:
+      typeof feeChargedRaw === 'string' && feeChargedRaw ? formatAmount(feeChargedRaw) : '',
   };
+}
+
+/** Fee shown in the UI: charged fee, else the declared ou, else the cap. */
+function displayFee(tx: SafeEntry): string {
+  return tx.feeCharged || tx.fee || tx.maxFee;
 }
 
 function shortenHash(hash: string): string {
@@ -118,6 +137,7 @@ export function HistoryView() {
             setHasMore(page.hasMore);
             setLastUpdated(new Date());
             nextOffsetRef.current = PAGE_SIZE;
+            refreshPending(page.transactions);
           } catch (e) {
             if (!isMounted()) return;
             if (e instanceof HistoryFromCacheError) {
@@ -160,6 +180,7 @@ export function HistoryView() {
       });
       setTotal(page.total);
       setHasMore(page.hasMore);
+      refreshPending(page.transactions);
     } catch (e) {
       if (isMounted()) pushToast('error', `Failed to load more: ${(e as Error).message}`);
     } finally {
@@ -171,6 +192,32 @@ export function HistoryView() {
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wallet, rpc]);
+
+  /**
+   * Fire-and-forget octra_transaction re-check of the pending rows a page
+   * just delivered. When the node has since settled them, the returned rows
+   * replace their same-hash entries in state; rows the lookup cannot resolve
+   * are left untouched. Never awaited, never blocks rendering.
+   */
+  const refreshPending = (raw: HistoryEntry[]) => {
+    if (!wallet || !rpc) return;
+    const pending = raw.filter((t) => {
+      if (!t || typeof t !== 'object') return false;
+      const rec = t as unknown as Record<string, unknown>;
+      const s = asString(rec.status);
+      if (s === 'pending' || s === 'unknown' || s === 'dropped') return true;
+      if (s === 'unaccepted' && rec.retryable === true) return true;
+      return false;
+    });
+    if (pending.length === 0) return;
+    void refreshHistoryRows(rpc, wallet.addr, pending)
+      .then((refreshed) => {
+        if (!isMounted()) return;
+        const byKey = new Map(refreshed.map(normalizeEntry).map((e) => [e.key, e]));
+        setEntries((prev) => prev.map((e) => byKey.get(e.key) ?? e));
+      })
+      .catch(() => undefined);
+  };
 
   // Render a titled skeleton rather than `null` while prerequisites resolve —
   // returning null here leaves the main content area completely empty.
@@ -348,10 +395,17 @@ export function HistoryView() {
                         <span className="list-title mono">
                           {d.self ? 'Self transfer' : shortenAddr(d.counterparty)}
                         </span>
-                        <span className={`badge ${tx.status}`}>{tx.status}</span>
+                        <span>
+                          <span className={`badge ${tx.status}`}>{tx.status}</span>
+                          {tx.status === 'pending' && tx.stageStatus && (
+                            <span className="tag" style={{ marginLeft: 4 }}>
+                              {tx.stageStatus}
+                            </span>
+                          )}
+                        </span>
                       </div>
                       <div className="list-sub">
-                        {tx.opType} · {formatTimestamp(tx.timestamp)} · fee {tx.fee}
+                        {tx.opType} · {formatTimestamp(tx.timestamp)} · fee {displayFee(tx)}
                       </div>
                     </div>
                     <div className="list-side">
@@ -407,9 +461,14 @@ export function HistoryView() {
                           {d.incoming ? '+' : ''}
                           {tx.amount}
                         </td>
-                        <td className="mono num muted">{tx.fee}</td>
+                        <td className="mono num muted">{displayFee(tx)}</td>
                         <td>
                           <span className={`badge ${tx.status}`}>{tx.status}</span>
+                          {tx.status === 'pending' && tx.stageStatus && (
+                            <span className="tag" style={{ marginLeft: 4 }}>
+                              {tx.stageStatus}
+                            </span>
+                          )}
                         </td>
                         <td className="mono muted nowrap">{formatTimestamp(tx.timestamp)}</td>
                       </tr>

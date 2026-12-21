@@ -137,6 +137,13 @@ export function rpcStep(outcome: {
     return { fault: 'network', unsent: false, status: 'reset' };
   }
   const { status, body } = outcome;
+  // An ANSWERED 403 means the node deliberately refuses this method: never
+  // retried, and worded as unavailability rather than a transport fault. This
+  // check precedes capacity/gateway so a 403 body mentioning "capacity" is
+  // not misread as a queue-able 429.
+  if (!outcome.threw && status === 403) {
+    return { fault: null, unsent: true, status: '403' };
+  }
   const capacity = rpcCapacityMessage(body);
   // 429 with a capacity message means the node saw but queued the request —
   // unsent for our purposes (it was not applied).
@@ -188,10 +195,36 @@ export function rpcCondition(fault: RpcFault): string {
     case 'deadline':
       return 'request deadline reached';
     case 'state':
-      return 'committed state changed during read; retry';
+      return 'committed state changed during read, retry';
     default:
       return 'network unreachable';
   }
+}
+
+/**
+ * Terminal message for an answered HTTP 403 (webcli rpc_unavailable).
+ * Quotes the node's own error.message when the body is a small, parseable
+ * JSON-RPC error envelope — anything else stays silent, so a huge or
+ * non-JSON 403 page never lands in a toast.
+ */
+export function rpcUnavailable(method: string, body: string): string {
+  let out = `${method} is not available on this RPC (HTTP 403), choose another RPC in settings`;
+  if (body && body.length <= 4096) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      parsed = null;
+    }
+    if (parsed && typeof parsed === 'object' && 'error' in parsed) {
+      const err = (parsed as { error: unknown }).error;
+      if (err && typeof err === 'object') {
+        const msg = (err as { message?: unknown }).message;
+        if (typeof msg === 'string' && msg) out += `, RPC reply: ${msg}`;
+      }
+    }
+  }
+  return out;
 }
 
 /** One retry log line: `event = rpc_retry method = ... attempt = ...`. */
@@ -265,13 +298,23 @@ export async function rpcWithRetry<T>(
 
     if (!rpcRepeat(step, write)) {
       // Terminal: prefer the caller's original message (which may carry the
-      // endpoint-policy hint) over the generic condition wording.
-      const message = raw.message
-        ? raw.message
-        : step.fault
-          ? `${rpcCondition(step.fault)}: ${step.status}`
-          : `RPC failed: ${step.status || 'no reply'}`;
-      return { result: { ok: false, status: raw.status, error: message }, retries };
+      // endpoint-policy hint) over the generic condition wording. An answered
+      // 403 is worded as method unavailability; a WRITE that provably never
+      // left the browser says so explicitly (comma, webcli 0.07.00 wording).
+      let message: string;
+      if (step.status === '403') {
+        message = rpcUnavailable(method, raw.body);
+      } else if (raw.message) {
+        message = raw.message;
+      } else if (step.fault) {
+        message = `${rpcCondition(step.fault)}: ${step.status}`;
+      } else {
+        message = `RPC failed: ${step.status || 'no reply'}`;
+      }
+      if (write && step.unsent) message += ', nothing was sent';
+      const result: RpcResult<T> = { ok: false, status: raw.status, error: message };
+      if (raw.body) result.body = raw.body;
+      return { result, retries };
     }
 
     const elapsed = (Date.now() - started) / 1000;

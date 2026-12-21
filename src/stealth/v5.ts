@@ -28,7 +28,13 @@
 import type { RpcClient, StealthOutput } from '../rpc/client';
 import { parseStealthCursor } from '../rpc/client';
 import type { Wallet } from '../wallet/wallet';
-import { signTransaction, buildTxJson, nowTs, type Transaction } from '../tx/builder';
+import {
+  signTransaction,
+  buildTxJson,
+  nowTs,
+  type Transaction,
+  type SignOptions,
+} from '../tx/builder';
 import { base64Decode, base64Encode } from '../crypto/base64';
 import { randomBytes } from '../crypto/random';
 import { getPvacBridge, isPvacWasmAvailable } from '../pvac';
@@ -57,6 +63,37 @@ import {
 const PAGE_LIMIT = 256;
 const OUTPUT_LIMIT = 65_536;
 const PAGE_COUNT_LIMIT = 1024;
+
+/**
+ * Resolve signing options from wallet settings + RPC (spec A call-site rule).
+ * Settings fields `chainId`/`signingDomain` are read defensively (Agent B adds
+ * them to the Settings type); when absent or empty the result is undefined and
+ * every signature stays legacy/historical. A context-resolution failure is
+ * surfaced as an error — signing under an unverifiable profile would defeat
+ * the purpose of the domain check.
+ */
+export async function resolveSigningOptionsFromRpc(
+  rpc: RpcClient,
+): Promise<SignOptions | undefined> {
+  let settings: { chainId?: string; signingDomain?: string } | null;
+  try {
+    const { useWalletStore } = await import('../store/wallet-store');
+    settings = (useWalletStore.getState().settings ?? null) as {
+      chainId?: string;
+      signingDomain?: string;
+    } | null;
+  } catch {
+    settings = null;
+  }
+  const chainId = settings?.chainId ?? '';
+  if (!chainId) return undefined;
+  const { resolveSigningContext } = await import('../tx/builder');
+  const ctx = await resolveSigningContext(
+    { chainId, signingDomain: settings?.signingDomain ?? '' },
+    rpc,
+  );
+  return { profile: ctx.profile, runtime: ctx.runtime, format: ctx.format };
+}
 
 /**
  * Default claim fee. Webcli shipped "3000", but the Nov-2026 node enforces a
@@ -345,6 +382,7 @@ export async function prepareClaim(
   viewSecret: Uint8Array,
   fee: string = CLAIM_FEE_DEFAULT,
   nonce: number,
+  options?: SignOptions,
 ): Promise<PreparedClaim> {
   if (!isPvacWasmAvailable()) {
     throw new Error('claim requires the PVAC WASM module');
@@ -405,23 +443,26 @@ export async function prepareClaim(
       zero_proof: zpStr,
     };
 
-    const tx = signTransaction({
-      secretKey: wallet.sk,
-      publicKeyB64: wallet.pubB64,
-      fields: {
-        from: wallet.addr,
-        to: wallet.addr,
-        amount: '0',
-        // `nonce` follows the fetchNextNonce convention: it already IS the
-        // next usable nonce (pending-aware). Do not add 1 here — callers that
-        // pass fetchNextNonce()'s result would otherwise skip a nonce.
-        nonce,
-        ou: fee,
-        timestamp: nowTs(),
-        op_type: 'claim',
-        encrypted_data: JSON.stringify(claimData),
+    const tx = signTransaction(
+      {
+        secretKey: wallet.sk,
+        publicKeyB64: wallet.pubB64,
+        fields: {
+          from: wallet.addr,
+          to: wallet.addr,
+          amount: '0',
+          // `nonce` follows the fetchNextNonce convention: it already IS the
+          // next usable nonce (pending-aware). Do not add 1 here — callers that
+          // pass fetchNextNonce()'s result would otherwise skip a nonce.
+          nonce,
+          ou: fee,
+          timestamp: nowTs(),
+          op_type: 'claim',
+          encrypted_data: JSON.stringify(claimData),
+        },
       },
-    });
+      options,
+    );
     return {
       tx,
       txJson: JSON.parse(buildTxJson(tx)),
@@ -496,9 +537,17 @@ export async function claimStealthOutput(
   viewSecret: Uint8Array,
   nonce: number,
   fee: string = CLAIM_FEE_DEFAULT,
+  options?: SignOptions,
 ): Promise<
   { ok: true; hash: string; nonce: number; amountRaw: bigint } | { ok: false; error: string }
 > {
+  // Signing context (spec A): when wallet settings carry a chain id, resolve
+  // the node's signing profile once and sign under it. Absent settings keep
+  // the legacy historical signature — no behavior change for existing users.
+  let signingOptions = options;
+  if (!signingOptions) {
+    signingOptions = await resolveSigningOptionsFromRpc(rpc);
+  }
   // 1. Double-claim guard.
   const { markStealthClaimPending, settleStealthClaim } = await import('../wallet/storage');
   const acquired = await markStealthClaimPending(wallet.addr, out.id);
@@ -524,7 +573,7 @@ export async function claimStealthOutput(
     // 3. Build the claim transaction (fee validated against the node's
     // private-op bounds; a node-supplied fee outside them is refused rather
     // than signed).
-    const prepared = await prepareClaim(wallet, rpc, out, viewSecret, fee, nonce);
+    const prepared = await prepareClaim(wallet, rpc, out, viewSecret, fee, nonce, signingOptions);
 
     // 4. Broadcast through the proof-policy gate.
     const submitted = await submitWithPolicyGate(

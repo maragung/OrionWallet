@@ -198,3 +198,136 @@ describe('legacy database migration (webcli-react → orion-wallet)', () => {
     await storage.closeDb();
   });
 });
+
+// ── Settings identity normalization (spec B) ─────────────────────────────────
+
+describe('normalizeNetworkSettings — records without chainId', () => {
+  beforeAll(async () => {
+    if (typeof globalThis.indexedDB === 'undefined') {
+      await import('fake-indexeddb/auto');
+    }
+  });
+
+  beforeEach(async () => {
+    await deleteDatabase(CURRENT_DB);
+  });
+
+  afterEach(async () => {
+    await deleteDatabase(CURRENT_DB);
+  });
+
+  /** Write a settings record raw (bypassing loadSettings' normalization). */
+  async function seedSettings(row: Record<string, unknown>): Promise<void> {
+    const db = await openDB(CURRENT_DB, DB_VERSION, {
+      upgrade(d) {
+        for (const { name, keyPath } of STORES) {
+          if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, { keyPath });
+        }
+      },
+    });
+    await db.put('settings', row);
+    db.close();
+  }
+
+  it('adopts devnet identity for a devnet rpcUrl without chainId', async () => {
+    await seedSettings({
+      id: 'settings',
+      rpcUrl: 'https://devnet.octrascan.io/rpc',
+      network: 'devnet',
+      theme: 'dark',
+    });
+    const storage = await freshStorageModule();
+    const s = await storage.loadSettings();
+    expect(s.chainId).toBe('octra-devnet-9871-cluster');
+    expect(s.signingDomain).toBe('octra-devnet-9871-cluster');
+    await storage.closeDb();
+  });
+
+  it('adopts mainnet identity for a mainnet rpcUrl without chainId', async () => {
+    await seedSettings({
+      id: 'settings',
+      rpcUrl: 'https://octra.network/rpc',
+      network: 'mainnet',
+      theme: 'dark',
+    });
+    const storage = await freshStorageModule();
+    const s = await storage.loadSettings();
+    expect(s.chainId).toBe('octra-mainnet');
+    expect(s.signingDomain).toBe('octra-mainnet');
+    await storage.closeDb();
+  });
+
+  it('tolerates one trailing slash on a known rpcUrl', async () => {
+    await seedSettings({
+      id: 'settings',
+      rpcUrl: 'https://octra.network/rpc/',
+      network: 'mainnet',
+      theme: 'dark',
+    });
+    const storage = await freshStorageModule();
+    const s = await storage.loadSettings();
+    expect(s.chainId).toBe('octra-mainnet');
+    await storage.closeDb();
+  });
+
+  it('leaves a custom rpcUrl unconfigured (no invented identity)', async () => {
+    await seedSettings({
+      id: 'settings',
+      rpcUrl: 'http://10.0.0.5:8080',
+      network: 'home',
+      theme: 'dark',
+    });
+    const storage = await freshStorageModule();
+    const s = await storage.loadSettings();
+    expect(s.chainId ?? '').toBe('');
+    expect(s.signingDomain ?? '').toBe('');
+    await storage.closeDb();
+  });
+
+  it('is idempotent — a second load does not change the record', async () => {
+    await seedSettings({
+      id: 'settings',
+      rpcUrl: 'https://devnet.octrascan.io/rpc',
+      network: 'devnet',
+      theme: 'dark',
+    });
+    const storage = await freshStorageModule();
+    const first = await storage.loadSettings();
+    await storage.saveSettings(first);
+    const second = await storage.loadSettings();
+    expect(second).toEqual(first);
+    await storage.closeDb();
+  });
+
+  it('never overwrites a non-empty chainId', async () => {
+    await seedSettings({
+      id: 'settings',
+      rpcUrl: 'https://devnet.octrascan.io/rpc',
+      network: 'devnet',
+      theme: 'dark',
+      chainId: 'my-own-chain',
+      signingDomain: 'my-own-domain',
+    });
+    const storage = await freshStorageModule();
+    const s = await storage.loadSettings();
+    expect(s.chainId).toBe('my-own-chain');
+    expect(s.signingDomain).toBe('my-own-domain');
+    await storage.closeDb();
+  });
+
+  it('patchSettings normalizes before it persists', async () => {
+    await seedSettings({
+      id: 'settings',
+      rpcUrl: 'https://devnet.octrascan.io/rpc',
+      network: 'devnet',
+      theme: 'dark',
+    });
+    const storage = await freshStorageModule();
+    const next = await storage.patchSettings({ theme: 'light' });
+    expect(next.chainId).toBe('octra-devnet-9871-cluster');
+    const reread = await storage.loadSettings();
+    expect(reread.chainId).toBe('octra-devnet-9871-cluster');
+    expect(reread.theme).toBe('light');
+    await storage.closeDb();
+  });
+});

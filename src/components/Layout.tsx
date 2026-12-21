@@ -408,11 +408,14 @@ export function Layout() {
     for (const h of handlersRef.current) {
       h.emitEvent(EVENTS.NETWORK_CHANGED, {
         network: activeNetwork,
-        chainId: `octra:${activeNetwork}`,
+        // The real transaction identity, not a guess: dApps compare this
+        // against their own network records, and `octra:<network>` answered
+        // wrong on mainnet and on every custom network.
+        chainId: settings?.chainId ?? '',
         networkInfo: info,
       });
     }
-  }, [activeNetwork, settings?.customNetworks]);
+  }, [activeNetwork, settings?.chainId, settings?.customNetworks]);
 
   // On lock, tear down any adopted session handlers (drops the live channel).
   const prevUnlocked = useRef(isUnlocked);

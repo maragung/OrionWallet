@@ -40,6 +40,7 @@ import {
   networkInfoList,
   type NetworkId,
 } from '../wallet/networks';
+import { rememberedDomain } from '../wallet/known-networks';
 import { MAIN_WALLET_NAME, HANDOFF_TYPE } from './handoff';
 import { requestAttention } from './attention';
 import type { Wallet } from '../wallet/wallet';
@@ -327,10 +328,14 @@ export function ConnectApp() {
       },
       getNetworks: () => networkInfoList(useWalletStore.getState().settings?.customNetworks),
       getChainId: async () => {
+        // Same order as host.ts: configured identity, then the node's own
+        // chain_id, then ''. Never a hardcoded 'octra:devnet'/'octra:unknown'.
+        const configured = useWalletStore.getState().settings?.chainId?.trim();
+        if (configured) return configured;
         const client = useWalletStore.getState().rpc;
-        if (!client) return 'octra:unknown';
+        if (!client) return '';
         const st = await client.getNodeStatus();
-        return st.ok && st.result?.chain_id ? st.result.chain_id : 'octra:devnet';
+        return st.ok && st.result?.chain_id ? st.result.chain_id : '';
       },
       getBalance: async () => {
         const s = useWalletStore.getState();
@@ -580,18 +585,26 @@ export function ConnectApp() {
       try {
         // Patch every endpoint field, exactly as the main window's NetworkSwitcher
         // does. Patching only `rpcUrl` would leave the explorer and relayer
-        // pointing at the previous network.
+        // pointing at the previous network. The transaction identity moves with
+        // them: a new chain id without it would leave getChainId() answering
+        // for the network the user just left.
+        const domain = def.signingDomain || rememberedDomain(settings ?? {}, def.chainId ?? '');
         const updated = await patchSettings({
           network: def.id,
           rpcUrl: def.rpcUrl,
           explorerUrl: def.explorerUrl,
           relayerUrl: def.relayerUrl ?? '',
+          chainId: def.chainId,
+          signingDomain: domain,
+          ...(def.chainId
+            ? { signingDomains: { ...(settings?.signingDomains ?? {}), [def.chainId]: domain } }
+            : {}),
         });
         store.setSettings(updated);
         store.initRpc().catch(() => undefined);
         handlerRef.current?.emitEvent(EVENTS.NETWORK_CHANGED, {
           network: def.id,
-          chainId: `octra:${def.id}`,
+          chainId: updated.chainId || '',
           networkInfo: activeNetworkInfo(def.id, settings?.customNetworks),
         });
       } catch (e) {
@@ -600,7 +613,7 @@ export function ConnectApp() {
         store.pushToast('error', `Network switch failed: ${(e as Error).message}`);
       }
     },
-    [settings?.network, settings?.customNetworks, store],
+    [settings, store],
   );
 
   // ── Disconnect (user-initiated from the popup) ──────────────────────────

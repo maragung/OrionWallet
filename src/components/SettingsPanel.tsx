@@ -22,6 +22,7 @@ import { useTheme, type ThemeMode } from '../hooks/useTheme';
 import { usePanelLoading } from '../hooks/usePanelLoading';
 import { ProcessingModal } from './ProcessingModal';
 import { useI18n } from '../i18n/useI18n';
+import { currentTxProfile } from '../store/wallet-store';
 import { LANGUAGES } from '../i18n/types';
 import type { LanguageCode } from '../i18n/types';
 import { checkEndpoint, normalizeOrigin } from '../wallet/endpoint-policy';
@@ -32,10 +33,12 @@ import {
   networkIdFromName,
   type CustomNetworkDef,
 } from '../wallet/networks';
+import { knownNetwork, rememberedDomain, MAINNET_NETWORK } from '../wallet/known-networks';
 
 export function SettingsPanel() {
   const {
     wallet,
+    rpc,
     patchSettingsStore,
     pushToast,
     pvacStatus,
@@ -64,8 +67,72 @@ export function SettingsPanel() {
   // Custom-network add form.
   const [cnName, setCnName] = useState('');
   const [cnRpc, setCnRpc] = useState('');
+  const [cnChainId, setCnChainId] = useState('');
+  const [cnSigningDomain, setCnSigningDomain] = useState('');
   const [cnExplorer, setCnExplorer] = useState('');
   const [cnRelayer, setCnRelayer] = useState('');
+
+  // ── Transaction identity verification ────────────────────────────────────
+  // After any identity change, ask the node what it actually is and compare.
+  // The strings match webcli's diagnostics; they are compared by users against
+  // the official client's output, so they are not localized.
+  type IdentityStatus =
+    | { kind: 'ok'; node: string }
+    | { kind: 'mismatch'; message: string }
+    | { kind: 'unreachable' }
+    | { kind: 'mainnet-unopened' }
+    | { kind: 'unconfigured' };
+  const [identityStatus, setIdentityStatus] = useState<IdentityStatus | null>(null);
+
+  const rpcUrl = settings?.rpcUrl ?? '';
+  const identityKey = `${rpcUrl}|${settings?.chainId ?? ''}|${settings?.signingDomain ?? ''}`;
+  useEffect(() => {
+    let cancelled = false;
+    setIdentityStatus(null);
+    const chainId = (settings?.chainId ?? '').trim();
+    if (!chainId) {
+      setIdentityStatus({ kind: 'unconfigured' });
+      return;
+    }
+    // Mainnet endpoint with anything but the mainnet chain id: the wallet would
+    // sign mainnet transactions with another network's identity.
+    if (
+      knownNetwork(rpcUrl)?.chain === MAINNET_NETWORK.chain &&
+      chainId !== MAINNET_NETWORK.chain
+    ) {
+      setIdentityStatus({ kind: 'mainnet-unopened' });
+      return;
+    }
+    if (!rpc) return;
+    rpc
+      .getRuntimeVersion()
+      .then((rv) => {
+        if (cancelled) return;
+        if (!rv.ok || !rv.result) {
+          setIdentityStatus({ kind: 'unreachable' });
+          return;
+        }
+        const nodeChain = (rv.result as { chain_id?: unknown }).chain_id ?? '';
+        const node = typeof nodeChain === 'string' ? nodeChain : String(nodeChain);
+        if (node && node !== chainId) {
+          setIdentityStatus({
+            kind: 'mismatch',
+            message: `transaction RPC profile differs: ${node} != ${chainId}`,
+          });
+        } else if (!node) {
+          setIdentityStatus({ kind: 'unreachable' });
+        } else {
+          setIdentityStatus({ kind: 'ok', node });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setIdentityStatus({ kind: 'unreachable' });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [identityKey, rpc]);
 
   useEffect(() => {
     loadSettings().then(setLocalSettings);
@@ -169,6 +236,8 @@ export function SettingsPanel() {
             explorerUrl: settings.explorerUrl,
             relayerUrl: settings.relayerUrl,
             rpcProxyUrl: settings.rpcProxyUrl,
+            chainId: (settings.chainId ?? '').trim(),
+            signingDomain: (settings.signingDomain ?? '').trim(),
           });
           pushToast('success', 'Settings saved');
         } catch (e) {
@@ -361,12 +430,17 @@ export function SettingsPanel() {
                 const id = e.target.value;
                 const def = getNetworkDef(id, settings.customNetworks);
                 if (!def) return;
+                // The transaction identity moves with the endpoint: without it,
+                // getChainId() would keep answering for the network just left.
+                const domain = def.signingDomain || rememberedDomain(settings, def.chainId ?? '');
                 const next = {
                   ...settings,
                   network: def.id,
                   rpcUrl: def.rpcUrl,
                   explorerUrl: def.explorerUrl,
                   relayerUrl: def.relayerUrl ?? '',
+                  chainId: def.chainId ?? '',
+                  signingDomain: domain,
                 };
                 setLocalSettings(next);
                 // Apply immediately — persists and rebuilds the RPC client.
@@ -376,6 +450,8 @@ export function SettingsPanel() {
                     rpcUrl: next.rpcUrl,
                     explorerUrl: next.explorerUrl,
                     relayerUrl: next.relayerUrl,
+                    chainId: next.chainId,
+                    signingDomain: next.signingDomain,
                   });
                   pushToast('success', `${t('network.switched')}: ${def.name}`);
                 } catch (err) {
@@ -451,6 +527,68 @@ export function SettingsPanel() {
             </div>
           </div>
 
+          {/* Transaction identity. Known networks: read-only (the table is
+              authoritative). Custom networks: editable, chain id required. */}
+          {knownNetwork(settings.rpcUrl) ? (
+            <>
+              <div className="form-row">
+                <label>{t('network.chainId')}</label>
+                <span className="mono">{settings.chainId || '—'}</span>
+              </div>
+              <div className="form-row">
+                <label>{t('network.signingDomain')}</label>
+                <span className="mono">{settings.signingDomain || settings.chainId || '—'}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="form-row">
+                <label htmlFor="chain-id">{t('network.chainId')}</label>
+                <input
+                  id="chain-id"
+                  className="mono"
+                  placeholder="octra-mainnet"
+                  value={settings.chainId ?? ''}
+                  onChange={(e) => setLocalSettings({ ...settings, chainId: e.target.value })}
+                />
+              </div>
+              <div className="form-row">
+                <label htmlFor="signing-domain">{t('network.signingDomain')}</label>
+                <input
+                  id="signing-domain"
+                  className="mono"
+                  placeholder={rememberedDomain(settings, settings.chainId ?? '')}
+                  value={settings.signingDomain ?? ''}
+                  onChange={(e) => setLocalSettings({ ...settings, signingDomain: e.target.value })}
+                />
+                <div className="field-note">{t('network.signingDomainHint')}</div>
+              </div>
+            </>
+          )}
+
+          {/* Identity verification against the live node. The diagnostic
+              strings are compared with webcli's output, so they stay English. */}
+          {identityStatus && (
+            <div
+              className={`info-box spaced ${identityStatus.kind === 'ok' ? '' : 'warn'}`}
+              role="status"
+            >
+              <Icon
+                name={identityStatus.kind === 'ok' ? 'check-circle' : 'alert-triangle'}
+                size={16}
+              />
+              <span className="mono-line">
+                {identityStatus.kind === 'ok' &&
+                  `transaction identity verified: chain ${identityStatus.node} (opening/historical)`}
+                {identityStatus.kind === 'mismatch' && identityStatus.message}
+                {identityStatus.kind === 'unreachable' && 'cannot verify transaction RPC network'}
+                {identityStatus.kind === 'mainnet-unopened' &&
+                  'transaction RPC profile differs: mainnet network identity is not configured in wallet settings'}
+                {identityStatus.kind === 'unconfigured' && t('network.chainIdMissing')}
+              </span>
+            </div>
+          )}
+
           {rpcVerdict && rpcVerdict.kind !== 'https' && (
             <div className={`info-box spaced ${rpcVerdict.allowed ? '' : 'warn'}`}>
               <Icon name={rpcVerdict.allowed ? 'info' : 'alert-triangle'} size={16} />
@@ -500,6 +638,17 @@ export function SettingsPanel() {
                     return;
                   }
                 }
+                // Transaction identity must be complete and well-formed before
+                // it is persisted: an empty chain id signs under a guess, and a
+                // bad label is rejected by the chain.
+                if (!(settings.chainId ?? '').trim()) {
+                  pushToast('error', t('network.chainIdMissing'));
+                  return;
+                }
+                if (!currentTxProfile(settings)) {
+                  pushToast('error', t('network.signingInvalid'));
+                  return;
+                }
                 handleSave();
               }}
             >
@@ -523,8 +672,16 @@ export function SettingsPanel() {
                 <div key={cn.id} className="data-row">
                   <Icon name={networkIcon(cn)} size={18} />
                   <span className="data-row-main">
-                    {cn.name}
-                    <span className="data-row-sub mono">{cn.rpcUrl}</span>
+                    {cn.name}{' '}
+                    {!cn.chainId && (
+                      <span className="warn-text" title={t('network.chainIdMissing')}>
+                        <Icon name="alert-triangle" size={12} />
+                      </span>
+                    )}
+                    <span className="data-row-sub mono">
+                      {cn.rpcUrl}
+                      {cn.chainId ? ` · ${cn.chainId}` : ''}
+                    </span>
                   </span>
                   <button
                     className="ghost danger btn-sm"
@@ -584,6 +741,26 @@ export function SettingsPanel() {
             />
           </div>
           <div className="form-row">
+            <label htmlFor="cn-chain-id">{t('network.chainId')}</label>
+            <input
+              id="cn-chain-id"
+              className="mono"
+              placeholder="octra-mainnet"
+              value={cnChainId}
+              onChange={(e) => setCnChainId(e.target.value)}
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="cn-signing-domain">{t('network.signingDomain')}</label>
+            <input
+              id="cn-signing-domain"
+              className="mono"
+              value={cnSigningDomain}
+              onChange={(e) => setCnSigningDomain(e.target.value)}
+            />
+            <div className="field-note">{t('network.signingDomainHint')}</div>
+          </div>
+          <div className="form-row">
             <label htmlFor="cn-explorer">{t('settings.explorerUrl')}</label>
             <input
               id="cn-explorer"
@@ -616,6 +793,22 @@ export function SettingsPanel() {
                   pushToast('error', `${t('settings.invalidUrl')}: ${t('settings.rpcUrl')}`);
                   return;
                 }
+                // Chain id is required on a custom network: without it every
+                // signature is made under a guess.
+                const chainId = cnChainId.trim();
+                if (!chainId) {
+                  pushToast('error', t('network.chainIdMissing'));
+                  return;
+                }
+                if (chainId.length > 64 || !/^[A-Za-z0-9:-]+$/.test(chainId)) {
+                  pushToast('error', t('network.signingInvalid'));
+                  return;
+                }
+                const domain = cnSigningDomain.trim();
+                if (domain && (domain.length > 64 || !/^[A-Za-z0-9:-]+$/.test(domain))) {
+                  pushToast('error', t('network.signingInvalid'));
+                  return;
+                }
                 if (cnExplorer && !isValidHttpUrl(cnExplorer)) {
                   pushToast('error', `${t('settings.invalidUrl')}: ${t('settings.explorerUrl')}`);
                   return;
@@ -631,6 +824,8 @@ export function SettingsPanel() {
                   rpcUrl: cnRpc.trim(),
                   explorerUrl: cnExplorer.trim() || cnRpc.trim(),
                   relayerUrl: cnRelayer.trim() || undefined,
+                  chainId,
+                  signingDomain: domain || undefined,
                   // Stored data, not a rendered glyph: `NetworkDef.icon` is
                   // persisted in settings and handed to dApps over the connect API,
                   // and `networkIcon()` maps it to one of our own stroke icons for
@@ -648,6 +843,8 @@ export function SettingsPanel() {
                   pushToast('success', `${t('settings.networkAdded')}: ${name}`);
                   setCnName('');
                   setCnRpc('');
+                  setCnChainId('');
+                  setCnSigningDomain('');
                   setCnExplorer('');
                   setCnRelayer('');
                 } catch (err) {
