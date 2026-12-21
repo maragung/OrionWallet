@@ -45,7 +45,7 @@ interface PvacModule {
   _pvac_free_pubkey(pk: number): void;
   _pvac_free_seckey(sk: number): void;
 
-  _pvac_enc_value_seeded(pk: number, sk: number, valLo: number, seedPtr: number): number;
+  _pvac_enc_value_seeded(pk: number, sk: number, val: bigint, seedPtr: number): number;
   _pvac_enc_zero_seeded(pk: number, sk: number, seedPtr: number): number;
   _pvac_dec_value_i64(pk: number, sk: number, ct: number, valueOut: number): number;
   _pvac_ct_sub(pk: number, a: number, b: number): number;
@@ -53,7 +53,7 @@ interface PvacModule {
   _pvac_free_cipher(ct: number): void;
 
   _pvac_pedersen_commit_v2(
-    amount: number,
+    amount: bigint,
     blindingPtr: number,
     outPtr: number,
     outCap: number,
@@ -71,14 +71,14 @@ interface PvacModule {
     pk: number,
     sk: number,
     ct: number,
-    amount: number,
+    amount: bigint,
     blindingPtr: number,
   ): number;
   _pvac_make_bound_range_proof(
     pk: number,
     sk: number,
     ct: number,
-    amount: number,
+    amount: bigint,
     blindingPtr: number,
   ): number;
   _pvac_verify_zero_bound(pk: number, ct: number, proof: number, commitPtr: number): number;
@@ -110,7 +110,7 @@ interface PvacModule {
     pk: number,
     sk: number,
     ct: number,
-    amount: number,
+    amount: bigint,
     blindingPtr: number,
     kind: number,
     rule: number,
@@ -487,7 +487,7 @@ export class WasmPvacBridge implements IPvacBridge {
     }
     const seedPtr = writeBytes(mod, useSeed);
     try {
-      const ct = mod._pvac_enc_value_seeded(this.pk, this.sk, amountNum, seedPtr);
+      const ct = mod._pvac_enc_value_seeded(this.pk, this.sk, BigInt(amountNum), seedPtr);
       if (!ct) throw new Error('PVAC: encrypt returned null');
       return ct;
     } finally {
@@ -584,7 +584,13 @@ export class WasmPvacBridge implements IPvacBridge {
     const outPtr = mod._malloc(32);
     const outLenPtr = mod._malloc(4);
     try {
-      const rc = mod._pvac_pedersen_commit_v2(amountNum, blindingPtr, outPtr, 32, outLenPtr);
+      const rc = mod._pvac_pedersen_commit_v2(
+        BigInt(amountNum),
+        blindingPtr,
+        outPtr,
+        32,
+        outLenPtr,
+      );
       const outLen = mod.getValue(outLenPtr, 'i32') as number;
       if (rc !== 0 || outLen !== 32) throw new Error('PVAC: pedersen_commit_v2 failed');
       return readBytes(mod, outPtr, 32);
@@ -627,7 +633,7 @@ export class WasmPvacBridge implements IPvacBridge {
           this.pk,
           this.sk,
           ct,
-          amountNum,
+          BigInt(amountNum),
           blindingPtr,
           kind,
           rule ?? this.proofRule,
@@ -649,7 +655,7 @@ export class WasmPvacBridge implements IPvacBridge {
         kind === PVAC_PROOF_KIND.RANGE
           ? mod._pvac_make_bound_range_proof
           : mod._pvac_make_zero_proof_bound;
-      const zp = fn(this.pk, this.sk, ct, amountNum, blindingPtr);
+      const zp = fn(this.pk, this.sk, ct, BigInt(amountNum), blindingPtr);
       if (!zp) throw new Error('PVAC: proof generation returned null');
       return zp;
     } finally {

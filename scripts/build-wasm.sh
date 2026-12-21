@@ -63,11 +63,17 @@ echo "Exported functions: ${EXPORTED_FUNCS:0:200}..."
 echo ""
 
 echo "Compiling PVAC to WASM..."
+# wasm32 has no AES instructions: satisfy the source's hardware-AES guard
+# with a software __m128i / AES-NI / PCLMUL shim (Intel-exact semantics,
+# verified against the library's own _pvac_aes_kat known-answer test).
 em++ \
   -O3 \
   -std=c++17 \
   -fPIC \
   -I "${SRC_DIR}/include" \
+  -D__AES__=1 \
+  -D__SSE2__=1 \
+  -include "${SCRIPT_DIR}/pvac-wasm-shim.h" \
   -s WASM=1 \
   -s MODULARIZE=1 \
   -s EXPORT_ES6=1 \
